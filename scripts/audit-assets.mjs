@@ -1,0 +1,83 @@
+import { createServer } from 'vite'
+import { readdir, stat, readFile } from 'node:fs/promises'
+import { join, extname } from 'node:path'
+import assert from 'node:assert/strict'
+
+// Vite's TS loader runs locally in middleware mode. No socket or GPU is needed.
+const vite=await createServer({configFile:false,appType:'custom',logLevel:'error',
+  server:{middlewareMode:true,hmr:false,watch:null,ws:false},optimizeDeps:{noDiscovery:true}})
+const load=name=>vite.ssrLoadModule('/src/'+name+'.ts')
+const textures=new Set()
+function stats(...models) {
+  let triangles=0,calls=0
+  for(const root of models) root.traverse(node=>{
+    if(!node.isMesh) return
+    assert(!node.castShadow)
+    const g=node.geometry, material=node.material
+    assert(!Array.isArray(material),'multi-material meshes require explicit draw accounting')
+    const n=(g.index??g.getAttribute('position')).count
+    triangles+=n/3*(node.isInstancedMesh?node.count:1)
+    calls++
+    if(material.transparent && material.side===2 && !material.forceSinglePass) calls++
+    for(const u of Object.values(material.uniforms??{})) if(u.value?.isTexture) textures.add(u.value)
+    for(const prop of Object.values(material)) if(prop?.isTexture) textures.add(prop)
+  })
+  return {triangles,calls}
+}
+function check(label,count,limit) {
+  assert(Number.isFinite(count) && count>0 && count<=limit,label+' exceeds budget: '+count+'/'+limit)
+  console.log('PASS',label,count+'/'+limit)
+}
+async function sizeOf(dir){
+  let bytes=0
+  for(const e of await readdir(dir,{withFileTypes:true})){
+    const path=join(dir,e.name)
+    if(e.isDirectory()) bytes+=await sizeOf(path)
+    else {
+      assert(['.css','.html','.js','.svg'].includes(extname(path)),'Unmeasured static asset: '+path)
+      bytes+=(await stat(path)).size
+    }
+  }
+  return bytes
+}
+try {
+  const {PERF_BUDGETS:B}=await load('types/contracts')
+  const {HeldTools,glove,ToyFishingRod}=await load('assets/Handheld')
+  const {FIRST_CATCH,ProceduralToyFishBuilder}=await load('assets/ProceduralToyFishBuilder')
+  const {Drawing}=await load('spatial/Drawing')
+  const {LivingRoom}=await load('sim/LivingRoom')
+  const {DeskPreview}=await load('assets/DeskPreview')
+  const {FishingSession}=await load('gameplay/FishingSession')
+  const {SpatialUI}=await load('interface/SpatialUI')
+  const {PerspectiveCamera}=await import('three')
+  const draw=new Drawing(()=>{}), tools=new HeldTools()
+  const {pond,desk,guide}=draw
+  const {left,right,tuner}=tools
+  const game=new FishingSession(draw,tools,new PerspectiveCamera())
+  const ui=new SpatialUI(game)
+  const {HOME_FISH}=await load('gameplay/Angling')
+  game.body.use(HOME_FISH.reduce((a,b)=>ProceduralToyFishBuilder(a).index.count>ProceduralToyFishBuilder(b).index.count?a:b))
+  const play=[pond,desk,guide,left,right,game.world,ui]
+  const room=new LivingRoom()
+  for (const [label,model,max] of [
+    ['Left glove',glove(-1),850],['Right glove',glove(1),850],
+    ['Planet tuner',tuner.root,800],['Rod',ToyFishingRod().root,950],['Reef incl. fish',pond,16000],['Desk assembly',new DeskPreview(),1800],['BoopBot',desk.bot,700],
+  ]) check(label,stats(model).triangles,max)
+  // Include both the packed stowed part (hidden when fishing) and the
+  // moving float plus all 11 ribbon segments in the 950-triangle limit.
+  check('Packed rod + both floats + working line',stats(ToyFishingRod().root,game.rig).triangles,950)
+  for(const f of FIRST_CATCH) check(f.id,ProceduralToyFishBuilder(f).index.count/3,550)
+  // Worst case, both eyes, both tools, full stroke buffer, desk and a pond.
+  // Includes hidden and culled meshes and counts all instances.
+  for(const [name,models] of [['MR',play],['VR fallback',[...play,room]]]){
+    const {triangles,calls}=stats(...models)
+    check(name+' stereo calls',calls*2,B.MR_MAX_DRAW_CALLS)
+    check(name+' stereo triangles',triangles*2,B.MR_MAX_TRIANGLES)
+  }
+  let maxDimension=0
+  for(const tex of textures) maxDimension=Math.max(maxDimension,tex.image.width,tex.image.height)
+  check('Max texture dimension (px)',maxDimension,B.MAX_TEXTURE_DIMENSION)
+  check('All dist bytes',await sizeOf('dist'),B.MAX_TOTAL_ASSET_BYTES)
+  const pkg=JSON.parse(await readFile('package.json','utf8'))
+  assert.deepEqual(Object.keys(pkg.dependencies),['three'])
+} finally { await vite.close() }

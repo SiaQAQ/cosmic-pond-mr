@@ -1,0 +1,22 @@
+{
+  "browser": "159.0.8154.113",
+  "source": "offline HTML",
+  "method": "AnalyserNode sample peaks at final gain",
+  "buses": 1,
+  "sampleRate": 48000,
+  "overall": 0.10131704062223434,
+  "peaks": {
+    "open": 0.06493394076824188,
+    "cast": 0.04273180663585663,
+    "splash": 0.10131704062223434,
+    "bite": 0.058494143187999725,
+    "hook": 0.06523172557353973,
+    "motor": 0.029886731877923012,
+    "pop": 0.0898672565817833,
+    "bounce": 0.04440351948142052,
+    "grabAndChatter": 0.06720772385597229,
+    "settle": 0.06902029365301132,
+    "mutedCastAndSplash": 0,
+    "unmute": 0.05637287348508835
+  }
+}

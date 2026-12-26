@@ -1,0 +1,31 @@
+{
+  "name": "cosmic-pond-mr",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^20.19.0 || >=22.12.0" },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build && node scripts/offline.mjs",
+    "audit:assets": "node scripts/audit-assets.mjs",
+    "capture": "node scripts/capture.mjs",
+    "test:play": "node scripts/capture.mjs --endurance",
+    "test:audio": "node scripts/capture.mjs --audio",
+    "test:stereo": "node scripts/capture.mjs --stereo"
+  },
+  "dependencies": {
+    "three": "~0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/three": "~0.180.0",
+    "@types/webxr": "^0.5.23",
+    "@vitejs/plugin-basic-ssl": "^2.1.0",
+    "playwright-core": "^1.56.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.2",
+    "vitest": "^4.0.6"
+  }
+}

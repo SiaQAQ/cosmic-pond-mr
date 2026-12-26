@@ -1,0 +1,124 @@
+.showcase #shop,.showcase #haul,.showcase #meter { display:none }
+button { touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible { outline:3px solid #ed815c; outline-offset:3px }
+button:disabled,button:disabled:hover { cursor:default; transform:none }
+#shop { gap:8px; padding:0 12px }
+#shop:disabled { opacity:.66 }
+#shop span { border-left:1px solid #c9d8cb; padding-left:11px; margin-left:3px }
+#shop svg { color:#398583; width:19px }
+.coin { display:inline-grid; place-items:center; flex:none; border-radius:50%; width:21px; height:21px; background:#ffd467; box-shadow:inset 0 0 0 1.5px #f7af3e,0 1.5px 0 #d89236; font:900 14px/1 system-ui; color:#ae6022 }
+#action { background:#ffcb54; box-shadow:inset 0 -3px 0 #e7a53f; color:#634018; padding:0 14px; touch-action:none; font-size:16px; -webkit-text-stroke:.24px }
+#action:hover { background:#ffdb75 }
+#action:active { transform:translateY(2px); box-shadow:inset 0 1px 0 #ba7d3749 }
+#action svg { transform:rotate(5deg); width:21px; height:21px }
+#action kbd { border:1px solid #90652340; box-shadow:0 1px 0 #9466194a; font:650 11px/1.35 system-ui; letter-spacing:1px; border-radius:6px; background:#fffce485; padding:2px 6px }
+#action:disabled { background:#f7ecce; box-shadow:none; color:#87684a }
+#action.bite_window, #hint.alert { background:#be4636; color:white }
+#action.bite_window { animation:beat .45s ease infinite alternate; box-shadow:inset 0 -3px 0 #993633 }
+#action.bite_window kbd { color:#734234; background:#fff8df }
+@keyframes beat {to {box-shadow:0 0 0 5px #ff92784d,inset 0 -3px 0 #ad4733;background:#d85641}}
+#summon,#grab { color:#236c70; background:#d8f6e8 }
+#summon { margin-left:4px }
+#hint { background:#22424cd6 }
+#meter, #haul { display:flex; align-items:center; color:#214857; background:#fffbee; padding:11px 16px; border:1px solid white; box-shadow:0 3px 0 #77503829,0 6px 18px #50391f1a; border-radius:32px; gap:11px; font-size:13px }
+#meter { background:#264554ed; color:white; border:none }
+.bar { border-radius:12px; height:10px; background:#112d3897; width:min(27vw,144px); overflow:hidden }
+.bar i { display:block; height:100%; transform:scaleX(0); transform-origin:left; background:#80efd1; border-radius:10px }
+.strain i { background:#ffce59 }
+.hot .strain i { background:#ff6b5b }
+.hot #strainLabel { color:#ffbdb2 }
+#haul { pointer-events:auto; padding:7px; padding-left:16px; gap:18px }
+.summary,.choices { display:flex; align-items:center; gap:7px }
+.summary strong { font-size:17px }
+.summary small { font-size:13px; font-weight:650; color:#4e7375 }
+#rarity { padding:3px 7px; color:#216867; background:#cdeddd; border-radius:9px; font-size:12px }
+#rarity.rare { background:#e9defc; color:#8657a0 }
+#rarity.legendary { background:#ffdf81; color:#905021 }
+#keep { background:#207979; color:white }
+#keep:disabled { opacity:.55 }
+#sell { background:#ffdc88; gap:6px; color:#754321 }
+#sell .coin,#baits .coin,#tracks .coin {width:17px; height:17px; font-size:11px}
+#workshop { margin:auto; padding:0; width:min(680px,95vw); max-height:94dvh; border:3px solid white; border-radius:30px; background:#fffbed; color:#244450; box-shadow:0 12px 0 #73593e24,0 19px 49px #2e424844; scrollbar-width:thin }
+#workshop::backdrop { background:#1b3d4c61; backdrop-filter:blur(4px) }
+.shop-head { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:9px; background:#fffbedfc; padding:14px 21px 9px }
+.shop-head h2 { margin:0 auto 0 1px; font-size:23px; letter-spacing:1px }
+#close { border-radius:50%; background:#deeee4; color:#276664; width:38px; height:38px; padding:0; margin-left:10px }
+.shop-body { padding:5px 22px 18px }
+#tracks,#baits,#residents { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+#tracks article { display:grid; padding:11px 14px 13px; background:#ffedc8; border-radius:21px; align-items:center; gap:7px; grid-template-columns:auto 1fr }
+#tracks article+article { background:#ece3fb }
+#tracks strong,#tracks small { display:block }
+#tracks strong { font-size:17px }
+#tracks button, #tracks p { grid-column:1/-1 }
+#tracks p { font-size:13px; margin:0 0 4px; color:#4f6266 }
+#tracks button { height:auto; min-height:37px; background:#286e71; color:white; padding:5px 8px; font-size:13px; gap:6px }
+#tracks button:disabled { background:#d5ede2; color:#246664 }
+#workshop h3 { margin:17px 0 9px; font-size:16px; display:flex; align-items:center; gap:12px }
+#workshop small { font-size:11.5px; font-weight:600; color:#567075; letter-spacing:.15px; line-height:1.55 }
+.toy-icon { width:43px; height:43px; flex:none }
+#tracks .toy-icon { width:50px; height:50px }
+#baits button { height:auto; display:flex; align-items:center; gap:8px; text-align:left; justify-content:start; padding:8px 11px 8px 6px; border:1.5px solid #dfe9df; border-radius:18px; background:#fffefa }
+#baits button:enabled:hover,#residents button:hover { border-color:#67b4a1 }
+#baits button[aria-pressed=true] { border-color:#4fb591; background:#d9f6e4 }
+#baits small { display:block }
+#baits b { display:flex; color:#93501d; gap:5px; align-items:center; margin-left:auto; font-size:13px; flex:none }
+#baits [aria-pressed=true] b {color:#287466}
+#visitTank { font-size:13px; margin-left:auto; height:31px; border-radius:17px; background:#d9efe8; color:#276765 }
+#residents { gap:6px }
+#residents button { background:#f2f7ed; border:1px solid #d7e4da; border-radius:13px; font-size:13px; padding:5px 10px; line-height:1.3; height:auto; min-height:35px; justify-content:flex-start }
+#residents button i { width:13px; height:13px; border-radius:50%; flex:none }
+#residents small { margin-left:auto; white-space:nowrap }
+.prefs { display:flex; align-items:center; justify-content:space-between; margin-top:11px; padding-top:7px; border-top:1px dashed #cbd9ce; font-size:14px }
+.prefs label { display:flex; align-items:center; gap:9px; cursor:pointer }
+#comfort { accent-color:#287577; width:17px; height:17px }
+#erase { height:32px; font-size:12px; color:#aa5b4b; padding:0 8px }
+#storage { color:#627875; font-size:12px; margin:5px }
+#storage.warning { color:#ad4f30 }
+#feedback { position:sticky; bottom:0; background:#275562; color:#fffbee; padding:8px 13px; font-size:13px; border-radius:16px; margin-top:10px }
+#feedback:empty {display:none}
+@media (max-width:680px),(max-height:590px) {
+  #shop span,#action kbd { display:none }
+  #shop { gap:6px; padding:0 9px }
+  #action { padding:0 9px; font-size:14px; white-space:nowrap }
+  #haul { flex-direction:column; padding:9px; gap:8px; border-radius:23px }
+  #workshop { border-radius:22px }
+  .shop-head { padding:8px 12px }
+  .shop-head h2 { font-size:19px }
+  .shop-body { padding:3px 10px 13px }
+  #tracks article { padding:9px; gap:4px; border-radius:15px }
+  #tracks .toy-icon { width:32px; height:32px }
+  #tracks strong { font-size:13px }
+  #tracks p,#tracks button { font-size:11px; gap:4px }
+  #tracks button { padding:4px; letter-spacing:0 }
+  #tracks .upgrade {display:none}
+  #baits { gap:5px }
+  #baits button { display:grid; grid-template-columns:auto 1fr; gap:4px; padding:7px }
+  #baits .toy-icon { width:32px; height:32px }
+  #baits b { margin:auto; grid-row:1; grid-column:2; justify-self:center; font-size:12px }
+  #baits span { grid-row:2; grid-column:1/-1; text-align:center }
+  #workshop #baits small { font-size:10px }
+  #workshop h3 { font-size:14px; gap:6px; margin:11px 0 6px }
+  #residents button { font-size:11px; padding:4px 5px }
+  #residents small { font-size:10px }
+}
+@media(max-width:540px){
+  nav { padding:4px; max-width:98vw; flex-wrap:wrap; justify-content:center }
+  nav button { white-space:nowrap; padding:0 8px; gap:4px }
+  nav svg { width:17px; height:17px }
+  #action svg, #shop svg { display:none }
+  #floor svg, #desk svg, #overhead svg { display:none }
+  #reset { width:30px }
+  #xr { position:absolute; top:47px; right:0; width:max-content }
+  .divider { margin:0 1px }
+  #notice { font-size:13px; max-width:94vw }
+  #meter { gap:7px; padding:9px 12px }
+  footer { gap:5px }
+}
+@media(max-width:390px){
+  #floor[aria-pressed=true] { display:none }
+  #desk[aria-pressed=true] {display:none}
+  #reset { width:27px }
+  .choices button { padding:0 8px }
+  #residents { grid-template-columns:1fr }
+}
+@media(prefers-reduced-motion:reduce){ #action.bite_window { animation:none } }

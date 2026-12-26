@@ -1,0 +1,1552 @@
+{
+  "type": "Synthetic XR poses in desktop Chromium. Not Quest measurements.",
+  "browser": "159.0.8154.113",
+  "eyePixels": 768,
+  "results": {
+    "synthetic_projection_pond": {
+      "filled": [
+        103878,
+        105089
+      ],
+      "clear": [
+        471977,
+        471131
+      ],
+      "edge": [
+        0,
+        0
+      ],
+      "different": 94510,
+      "actions": [
+        [
+          "left",
+          0.08,
+          65
+        ]
+      ],
+      "report": {
+        "fps": 60,
+        "drawCalls": 26,
+        "triangles": 33732,
+        "activeStencilPonds": 1,
+        "withinBudget": true,
+        "peakCalls": 26,
+        "peakTriangles": 33732,
+        "mode": "mr_passthrough",
+        "pond": {
+          "id": "pond",
+          "worldId": "shroomlight_reef",
+          "radius": 0.9579999922979228,
+          "center": [
+            4.6129268460592954e-10,
+            0,
+            -1.4699999844286116
+          ],
+          "openProgress": 1,
+          "morphProgress": 1
+        },
+        "desk": false,
+        "drawing": false,
+        "guide": true,
+        "game": {
+          "phase": "idle",
+          "body": "hidden",
+          "attached": false,
+          "tension": 0,
+          "progress": 0,
+          "charge": 0,
+          "missed": false,
+          "crank": false,
+          "braced": false,
+          "reelSpeed": 0,
+          "stencilClipped": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "bodyTime": 0,
+          "deskCount": 0,
+          "autoDesk": false,
+          "tip": [
+            0.012064571848910188,
+            0.7656079780348197,
+            -0.9078046328360376
+          ],
+          "bobber": [
+            0,
+            0,
+            0
+          ],
+          "crankHub": [
+            0.20677723988315225,
+            1.1642747163940264,
+            -0.33724279689446435
+          ],
+          "pending": null,
+          "species": null,
+          "coins": 0,
+          "rod": 1,
+          "tuner": 1,
+          "bait": "gummy_worm",
+          "auto": false,
+          "audio": true,
+          "storage": "ok",
+          "tank": [
+            0,
+            0,
+            0
+          ],
+          "bot": [
+            0,
+            0,
+            0
+          ],
+          "speech": ""
+        },
+        "stencil": true,
+        "webgl2": true
+      }
+    },
+    "synthetic_projection_desk": {
+      "filled": [
+        123068,
+        125619
+      ],
+      "clear": [
+        445067,
+        442759
+      ],
+      "edge": [
+        0,
+        0
+      ],
+      "different": 117262,
+      "actions": [
+        [
+          "left",
+          0.08,
+          65
+        ],
+        [
+          "left",
+          0.08,
+          65
+        ]
+      ],
+      "report": {
+        "fps": 60,
+        "drawCalls": 34,
+        "triangles": 37508,
+        "activeStencilPonds": 1,
+        "withinBudget": true,
+        "peakCalls": 34,
+        "peakTriangles": 37508,
+        "mode": "mr_passthrough",
+        "pond": {
+          "id": "pond",
+          "worldId": "shroomlight_reef",
+          "radius": 0.9579999922979228,
+          "center": [
+            4.6129268460592954e-10,
+            0,
+            -1.4699999844286116
+          ],
+          "openProgress": 1,
+          "morphProgress": 1
+        },
+        "desk": true,
+        "drawing": false,
+        "guide": true,
+        "game": {
+          "phase": "idle",
+          "body": "hidden",
+          "attached": false,
+          "tension": 0,
+          "progress": 0,
+          "charge": 0,
+          "missed": false,
+          "crank": false,
+          "braced": false,
+          "reelSpeed": 0,
+          "stencilClipped": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "bodyTime": 0,
+          "deskCount": 0,
+          "autoDesk": false,
+          "tip": [
+            0.012064571848910188,
+            0.7656079780348197,
+            -0.9078046328360376
+          ],
+          "bobber": [
+            0,
+            0,
+            0
+          ],
+          "crankHub": [
+            0.20677723988315225,
+            1.1642747163940264,
+            -0.33724279689446435
+          ],
+          "pending": null,
+          "species": null,
+          "coins": 0,
+          "rod": 1,
+          "tuner": 1,
+          "bait": "gummy_worm",
+          "auto": false,
+          "audio": true,
+          "storage": "ok",
+          "tank": [
+            -0.3350000033156811,
+            1.001428569668072,
+            -0.7899999892846574
+          ],
+          "bot": [
+            -0.6758417962641392,
+            0.9996428553965554,
+            -0.6922681141609756
+          ],
+          "speech": "水族台就位，谁来住？"
+        },
+        "stencil": true,
+        "webgl2": true
+      }
+    },
+    "synthetic_projection_fight": {
+      "filled": [
+        119932,
+        122655
+      ],
+      "clear": [
+        448141,
+        445702
+      ],
+      "edge": [
+        0,
+        0
+      ],
+      "different": 115197,
+      "actions": [
+        [
+          "left",
+          0.08,
+          65
+        ],
+        [
+          "left",
+          0.08,
+          65
+        ],
+        [
+          "right",
+          0.11,
+          36
+        ],
+        [
+          "right",
+          0.18,
+          30
+        ],
+        [
+          "right",
+          0.48,
+          62
+        ],
+        [
+          "right",
+          0.7,
+          75
+        ],
+        [
+          "right",
+          0.09313027903961386,
+          22
+        ],
+        [
+          "right",
+          0.09985265320219966,
+          22
+        ],
+        [
+          "right",
+          0.1074412456021997,
+          22
+        ],
+        [
+          "right",
+          0.11502414940219968,
+          22
+        ],
+        [
+          "right",
+          0.12231522285146473,
+          22
+        ],
+        [
+          "right",
+          0.12788184677615141,
+          22
+        ],
+        [
+          "right",
+          0.13107347499906552,
+          22
+        ],
+        [
+          "right",
+          0.13253397498233205,
+          22
+        ],
+        [
+          "right",
+          0.13373447478233205,
+          22
+        ],
+        [
+          "right",
+          0.13493587518233205,
+          22
+        ],
+        [
+          "right",
+          0.13613637498233203,
+          22
+        ]
+      ],
+      "report": {
+        "fps": 60,
+        "drawCalls": 34,
+        "triangles": 38580,
+        "activeStencilPonds": 1,
+        "withinBudget": true,
+        "peakCalls": 36,
+        "peakTriangles": 38624,
+        "mode": "mr_passthrough",
+        "pond": {
+          "id": "pond",
+          "worldId": "shroomlight_reef",
+          "radius": 0.9579999922979228,
+          "center": [
+            4.6129268460592954e-10,
+            0,
+            -1.4699999844286116
+          ],
+          "openProgress": 1,
+          "morphProgress": 1
+        },
+        "desk": true,
+        "drawing": false,
+        "guide": false,
+        "game": {
+          "phase": "reeling_fight",
+          "body": "hooked",
+          "attached": true,
+          "tension": 0.44597986622280017,
+          "progress": 0.36211271975180925,
+          "charge": 0.46500000000000064,
+          "missed": false,
+          "crank": false,
+          "braced": false,
+          "reelSpeed": 0.82,
+          "stencilClipped": true,
+          "position": [
+            0.13342008259006105,
+            -0.20676677118740222,
+            -1.4241034635444534
+          ],
+          "bodyTime": 1.566600000000001,
+          "deskCount": 0,
+          "autoDesk": false,
+          "tip": [
+            0.012180955875309318,
+            0.7574360329020545,
+            -0.9032640410866776
+          ],
+          "bobber": [
+            0.16475143232894682,
+            -0.03659917036010123,
+            -1.4241034635444534
+          ],
+          "crankHub": [
+            0.20670169244249886,
+            1.163115059729406,
+            -0.33760052782303174
+          ],
+          "pending": null,
+          "species": null,
+          "coins": 0,
+          "rod": 1,
+          "tuner": 1,
+          "bait": "gummy_worm",
+          "auto": false,
+          "audio": true,
+          "storage": "ok",
+          "tank": [
+            -0.3350000033156811,
+            1.001428569668072,
+            -0.7899999892846574
+          ],
+          "bot": [
+            -0.6758417962641392,
+            0.9996428553965554,
+            -0.6922681141609756
+          ],
+          "speech": ""
+        },
+        "stencil": true,
+        "webgl2": true
+      }
+    },
+    "synthetic_projection_pop": {
+      "filled": [
+        123252,
+        125877
+      ],
+      "clear": [
+        444753,
+        442434
+      ],
+      "edge": [
+        0,
+        0
+      ],
+      "different": 119189,
+      "actions": [
+        [
+          "left",
+          0.08,
+          65
+        ],
+        [
+          "left",
+          0.08,
+          65
+        ],
+        [
+          "right",
+          0.11,
+          36
+        ],
+        [
+          "right",
+          0.18,
+          30
+        ],
+        [
+          "right",
+          0.48,
+          62
+        ],
+        [
+          "right",
+          0.7,
+          75
+        ],
+        [
+          "right",
+          0.09313027903961386,
+          22
+        ],
+        [
+          "right",
+          0.09985265320219966,
+          22
+        ],
+        [
+          "right",
+          0.1074412456021997,
+          22
+        ],
+        [
+          "right",
+          0.11502414940219968,
+          22
+        ],
+        [
+          "right",
+          0.12231522285146473,
+          22
+        ],
+        [
+          "right",
+          0.12788184677615141,
+          22
+        ],
+        [
+          "right",
+          0.13107347499906552,
+          22
+        ],
+        [
+          "right",
+          0.13253397498233205,
+          22
+        ],
+        [
+          "right",
+          0.13373447478233205,
+          22
+        ],
+        [
+          "right",
+          0.13493587518233205,
+          22
+        ],
+        [
+          "right",
+          0.13613637498233203,
+          22
+        ],
+        [
+          "right",
+          0.13733687478233203,
+          22
+        ],
+        [
+          "right",
+          0.1387645889035881,
+          22
+        ],
+        [
+          "right",
+          0.1422778019344256,
+          22
+        ],
+        [
+          "right",
+          0.14812142807764225,
+          22
+        ],
+        [
+          "right",
+          0.1564800924956214,
+          22
+        ],
+        [
+          "right",
+          0.16406299629562138,
+          22
+        ],
+        [
+          "right",
+          0.1715886881053081,
+          22
+        ],
+        [
+          "right",
+          0.17783539058620737,
+          22
+        ],
+        [
+          "right",
+          0.1818431170343028,
+          22
+        ],
+        [
+          "right",
+          0.18354014147847797,
+          22
+        ],
+        [
+          "right",
+          0.18474064127847797,
+          22
+        ],
+        [
+          "right",
+          0.18594114107847795,
+          22
+        ],
+        [
+          "right",
+          0.18729204107847794,
+          22
+        ],
+        [
+          "right",
+          0.18849254087847794,
+          22
+        ],
+        [
+          "right",
+          0.1897068038741617,
+          22
+        ],
+        [
+          "right",
+          0.32,
+          54
+        ],
+        [
+          "right",
+          0.19239800245135744,
+          22
+        ],
+        [
+          "right",
+          0.19517174721624786,
+          22
+        ],
+        [
+          "right",
+          0.19543553296562924,
+          22
+        ],
+        [
+          "right",
+          0.19599412536562888,
+          22
+        ],
+        [
+          "right",
+          0.19649009914769833,
+          22
+        ],
+        [
+          "right",
+          0.19555400007260673,
+          22
+        ],
+        [
+          "right",
+          0.1946861395623422,
+          22
+        ],
+        [
+          "right",
+          0.42,
+          88
+        ]
+      ],
+      "report": {
+        "fps": 60,
+        "drawCalls": 34,
+        "triangles": 38472,
+        "activeStencilPonds": 1,
+        "withinBudget": true,
+        "peakCalls": 36,
+        "peakTriangles": 38624,
+        "mode": "mr_passthrough",
+        "pond": {
+          "id": "pond",
+          "worldId": "shroomlight_reef",
+          "radius": 0.9579999922979228,
+          "center": [
+            4.6129268460592954e-10,
+            0,
+            -1.4699999844286116
+          ],
+          "openProgress": 1,
+          "morphProgress": 1
+        },
+        "desk": true,
+        "drawing": false,
+        "guide": false,
+        "game": {
+          "phase": "popped_into_room",
+          "body": "leaping",
+          "attached": false,
+          "tension": 0,
+          "progress": 1,
+          "charge": 0.46500000000000064,
+          "missed": false,
+          "crank": false,
+          "braced": false,
+          "reelSpeed": 0,
+          "stencilClipped": false,
+          "position": [
+            -0.12844914431670892,
+            0.7161602528530572,
+            -0.8497567916780249
+          ],
+          "bodyTime": 0.48329999999999934,
+          "deskCount": 0,
+          "autoDesk": false,
+          "tip": [
+            0.012066285905956375,
+            0.7654813467873383,
+            -0.9077352457228941
+          ],
+          "bobber": [
+            0.017095641466880154,
+            0.024797548755832885,
+            -1.4907931487047656
+          ],
+          "crankHub": [
+            0.2067760645437997,
+            1.1642568384699195,
+            -0.33724842787683934
+          ],
+          "pending": "my4cs4ml-1",
+          "species": "comet_loach",
+          "coins": 0,
+          "rod": 1,
+          "tuner": 1,
+          "bait": "gummy_worm",
+          "auto": false,
+          "audio": true,
+          "storage": "ok",
+          "tank": [
+            -0.3350000033156811,
+            1.001428569668072,
+            -0.7899999892846574
+          ],
+          "bot": [
+            -0.6758417962641392,
+            0.9996428553965554,
+            -0.6922681141609756
+          ],
+          "speech": "憋了三天的泡泡，归你了。"
+        },
+        "stencil": true,
+        "webgl2": true
+      }
+    },
+    "synthetic_projection_held": {
+      "filled": [
+        120104,
+        122180
+      ],
+      "clear": [
+        447739,
+        446128
+      ],
+      "edge": [
+        0,
+        0
+      ],
+      "different": 115407,
+      "actions": [
+        [
+          "left",
+          0.08,
+          65
+        ],
+        [
+          "left",
+          0.08,
+          65
+        ],
+        [
+          "right",
+          0.11,
+          36
+        ],
+        [
+          "right",
+          0.18,
+          30
+        ],
+        [
+          "right",
+          0.48,
+          62
+        ],
+        [
+          "right",
+          0.7,
+          75
+        ],
+        [
+          "right",
+          0.09313027903961386,
+          22
+        ],
+        [
+          "right",
+          0.09985265320219966,
+          22
+        ],
+        [
+          "right",
+          0.1074412456021997,
+          22
+        ],
+        [
+          "right",
+          0.11502414940219968,
+          22
+        ],
+        [
+          "right",
+          0.12231522285146473,
+          22
+        ],
+        [
+          "right",
+          0.12788184677615141,
+          22
+        ],
+        [
+          "right",
+          0.13107347499906552,
+          22
+        ],
+        [
+          "right",
+          0.13253397498233205,
+          22
+        ],
+        [
+          "right",
+          0.13373447478233205,
+          22
+        ],
+        [
+          "right",
+          0.13493587518233205,
+          22
+        ],
+        [
+          "right",
+          0.13613637498233203,
+          22
+        ],
+        [
+          "right",
+          0.13733687478233203,
+          22
+        ],
+        [
+          "right",
+          0.1387645889035881,
+          22
+        ],
+        [
+          "right",
+          0.1422778019344256,
+          22
+        ],
+        [
+          "right",
+          0.14812142807764225,
+          22
+        ],
+        [
+          "right",
+          0.1564800924956214,
+          22
+        ],
+        [
+          "right",
+          0.16406299629562138,
+          22
+        ],
+        [
+          "right",
+          0.1715886881053081,
+          22
+        ],
+        [
+          "right",
+          0.17783539058620737,
+          22
+        ],
+        [
+          "right",
+          0.1818431170343028,
+          22
+        ],
+        [
+          "right",
+          0.18354014147847797,
+          22
+        ],
+        [
+          "right",
+          0.18474064127847797,
+          22
+        ],
+        [
+          "right",
+          0.18594114107847795,
+          22
+        ],
+        [
+          "right",
+          0.18729204107847794,
+          22
+        ],
+        [
+          "right",
+          0.18849254087847794,
+          22
+        ],
+        [
+          "right",
+          0.1897068038741617,
+          22
+        ],
+        [
+          "right",
+          0.32,
+          54
+        ],
+        [
+          "right",
+          0.19239800245135744,
+          22
+        ],
+        [
+          "right",
+          0.19517174721624786,
+          22
+        ],
+        [
+          "right",
+          0.19543553296562924,
+          22
+        ],
+        [
+          "right",
+          0.19599412536562888,
+          22
+        ],
+        [
+          "right",
+          0.19649009914769833,
+          22
+        ],
+        [
+          "right",
+          0.19555400007260673,
+          22
+        ],
+        [
+          "right",
+          0.1946861395623422,
+          22
+        ],
+        [
+          "right",
+          0.42,
+          88
+        ],
+        [
+          "left",
+          0.21,
+          39
+        ]
+      ],
+      "report": {
+        "fps": 56,
+        "drawCalls": 34,
+        "triangles": 38372,
+        "activeStencilPonds": 1,
+        "withinBudget": true,
+        "peakCalls": 36,
+        "peakTriangles": 38624,
+        "mode": "mr_passthrough",
+        "pond": {
+          "id": "pond",
+          "worldId": "shroomlight_reef",
+          "radius": 0.9579999922979228,
+          "center": [
+            4.6129268460592954e-10,
+            0,
+            -1.4699999844286116
+          ],
+          "openProgress": 1,
+          "morphProgress": 1
+        },
+        "desk": true,
+        "drawing": false,
+        "guide": false,
+        "game": {
+          "phase": "popped_into_room",
+          "body": "held",
+          "attached": false,
+          "tension": 0,
+          "progress": 1,
+          "charge": 0.46500000000000064,
+          "missed": false,
+          "crank": false,
+          "braced": false,
+          "reelSpeed": 0,
+          "stencilClipped": false,
+          "position": [
+            -0.32515149517975755,
+            0.923108003562844,
+            -0.28844972366830834
+          ],
+          "bodyTime": 0.3334000000000014,
+          "deskCount": 0,
+          "autoDesk": false,
+          "tip": [
+            0.012064583384745642,
+            0.7656071250984193,
+            -0.9078041655745696
+          ],
+          "bobber": [
+            0.017095641466880154,
+            0.024797548755832885,
+            -1.4907931487047656
+          ],
+          "crankHub": [
+            0.2067772319660578,
+            1.164274595985244,
+            -0.337242834831631
+          ],
+          "pending": "my4cs4ml-1",
+          "species": "comet_loach",
+          "coins": 0,
+          "rod": 1,
+          "tuner": 1,
+          "bait": "gummy_worm",
+          "auto": false,
+          "audio": true,
+          "storage": "ok",
+          "tank": [
+            -0.3350000033156811,
+            1.001428569668072,
+            -0.7899999892846574
+          ],
+          "bot": [
+            -0.6758417962641392,
+            0.9996428553965554,
+            -0.6922681141609756
+          ],
+          "speech": "别碰刘海，那是氧气！"
+        },
+        "stencil": true,
+        "webgl2": true
+      }
+    },
+    "synthetic_projection_tank": {
+      "filled": [
+        123562,
+        126154
+      ],
+      "clear": [
+        444879,
+        442572
+      ],
+      "edge": [
+        0,
+        0
+      ],
+      "different": 118556,
+      "actions": [
+        [
+          "left",
+          0.08,
+          65
+        ],
+        [
+          "left",
+          0.08,
+          65
+        ],
+        [
+          "right",
+          0.11,
+          36
+        ],
+        [
+          "right",
+          0.18,
+          30
+        ],
+        [
+          "right",
+          0.48,
+          62
+        ],
+        [
+          "right",
+          0.7,
+          75
+        ],
+        [
+          "right",
+          0.09313027903961386,
+          22
+        ],
+        [
+          "right",
+          0.09985265320219966,
+          22
+        ],
+        [
+          "right",
+          0.1074412456021997,
+          22
+        ],
+        [
+          "right",
+          0.11502414940219968,
+          22
+        ],
+        [
+          "right",
+          0.12231522285146473,
+          22
+        ],
+        [
+          "right",
+          0.12788184677615141,
+          22
+        ],
+        [
+          "right",
+          0.13107347499906552,
+          22
+        ],
+        [
+          "right",
+          0.13253397498233205,
+          22
+        ],
+        [
+          "right",
+          0.13373447478233205,
+          22
+        ],
+        [
+          "right",
+          0.13493587518233205,
+          22
+        ],
+        [
+          "right",
+          0.13613637498233203,
+          22
+        ],
+        [
+          "right",
+          0.13733687478233203,
+          22
+        ],
+        [
+          "right",
+          0.1387645889035881,
+          22
+        ],
+        [
+          "right",
+          0.1422778019344256,
+          22
+        ],
+        [
+          "right",
+          0.14812142807764225,
+          22
+        ],
+        [
+          "right",
+          0.1564800924956214,
+          22
+        ],
+        [
+          "right",
+          0.16406299629562138,
+          22
+        ],
+        [
+          "right",
+          0.1715886881053081,
+          22
+        ],
+        [
+          "right",
+          0.17783539058620737,
+          22
+        ],
+        [
+          "right",
+          0.1818431170343028,
+          22
+        ],
+        [
+          "right",
+          0.18354014147847797,
+          22
+        ],
+        [
+          "right",
+          0.18474064127847797,
+          22
+        ],
+        [
+          "right",
+          0.18594114107847795,
+          22
+        ],
+        [
+          "right",
+          0.18729204107847794,
+          22
+        ],
+        [
+          "right",
+          0.18849254087847794,
+          22
+        ],
+        [
+          "right",
+          0.1897068038741617,
+          22
+        ],
+        [
+          "right",
+          0.32,
+          54
+        ],
+        [
+          "right",
+          0.19239800245135744,
+          22
+        ],
+        [
+          "right",
+          0.19517174721624786,
+          22
+        ],
+        [
+          "right",
+          0.19543553296562924,
+          22
+        ],
+        [
+          "right",
+          0.19599412536562888,
+          22
+        ],
+        [
+          "right",
+          0.19649009914769833,
+          22
+        ],
+        [
+          "right",
+          0.19555400007260673,
+          22
+        ],
+        [
+          "right",
+          0.1946861395623422,
+          22
+        ],
+        [
+          "right",
+          0.42,
+          88
+        ],
+        [
+          "left",
+          0.21,
+          39
+        ],
+        [
+          "left",
+          0.13,
+          30
+        ],
+        [
+          "right",
+          0.18,
+          30
+        ]
+      ],
+      "report": {
+        "fps": 60,
+        "drawCalls": 38,
+        "triangles": 38640,
+        "activeStencilPonds": 1,
+        "withinBudget": true,
+        "peakCalls": 38,
+        "peakTriangles": 38640,
+        "mode": "mr_passthrough",
+        "pond": {
+          "id": "pond",
+          "worldId": "shroomlight_reef",
+          "radius": 0.9579999922979228,
+          "center": [
+            4.6129268460592954e-10,
+            0,
+            -1.4699999844286116
+          ],
+          "openProgress": 1,
+          "morphProgress": 1
+        },
+        "desk": true,
+        "drawing": false,
+        "guide": true,
+        "game": {
+          "phase": "idle",
+          "body": "hidden",
+          "attached": false,
+          "tension": 0,
+          "progress": 0,
+          "charge": 0,
+          "missed": false,
+          "crank": false,
+          "braced": false,
+          "reelSpeed": 0,
+          "stencilClipped": false,
+          "position": [
+            -0.3350000033156811,
+            1.001428569668072,
+            -0.7899999892846574
+          ],
+          "bodyTime": 0,
+          "deskCount": 1,
+          "autoDesk": false,
+          "tip": [
+            0.012064571848968308,
+            0.7656079780305256,
+            -0.9078046328336852
+          ],
+          "bobber": [
+            0.017095641466880154,
+            0.024797548755832885,
+            -1.4907931487047656
+          ],
+          "crankHub": [
+            0.2067772398831124,
+            1.1642747163934202,
+            -0.3372427968946553
+          ],
+          "pending": null,
+          "species": null,
+          "coins": 0,
+          "rod": 1,
+          "tuner": 1,
+          "bait": "gummy_worm",
+          "auto": false,
+          "audio": true,
+          "storage": "ok",
+          "tank": [
+            -0.3350000033156811,
+            1.001428569668072,
+            -0.7899999892846574
+          ],
+          "bot": [
+            -0.6758417962641392,
+            0.9996428553965554,
+            -0.6922681141609756
+          ],
+          "speech": "包吃包住，不包早起。"
+        },
+        "stencil": true,
+        "webgl2": true
+      }
+    },
+    "synthetic_base_pond": {
+      "filled": [
+        104601,
+        105736
+      ],
+      "clear": [
+        472761,
+        471914
+      ],
+      "edge": [
+        0,
+        0
+      ],
+      "different": 93633,
+      "actions": [
+        [
+          "left",
+          0.08,
+          65
+        ]
+      ],
+      "report": {
+        "fps": 60,
+        "drawCalls": 26,
+        "triangles": 33732,
+        "activeStencilPonds": 1,
+        "withinBudget": true,
+        "peakCalls": 26,
+        "peakTriangles": 33732,
+        "mode": "mr_passthrough",
+        "pond": {
+          "id": "pond",
+          "worldId": "shroomlight_reef",
+          "radius": 0.9579999922979228,
+          "center": [
+            4.6129268460592954e-10,
+            0,
+            -1.4699999844286116
+          ],
+          "openProgress": 1,
+          "morphProgress": 1
+        },
+        "desk": false,
+        "drawing": false,
+        "guide": true,
+        "game": {
+          "phase": "idle",
+          "body": "hidden",
+          "attached": false,
+          "tension": 0,
+          "progress": 0,
+          "charge": 0,
+          "missed": false,
+          "crank": false,
+          "braced": false,
+          "reelSpeed": 0,
+          "stencilClipped": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "bodyTime": 0,
+          "deskCount": 0,
+          "autoDesk": false,
+          "tip": [
+            0.012064571848910188,
+            0.7656079780348197,
+            -0.9078046328360376
+          ],
+          "bobber": [
+            0,
+            0,
+            0
+          ],
+          "crankHub": [
+            0.20677723988315225,
+            1.1642747163940264,
+            -0.33724279689446435
+          ],
+          "pending": null,
+          "species": null,
+          "coins": 0,
+          "rod": 1,
+          "tuner": 1,
+          "bait": "gummy_worm",
+          "auto": false,
+          "audio": true,
+          "storage": "ok",
+          "tank": [
+            0,
+            0,
+            0
+          ],
+          "bot": [
+            0,
+            0,
+            0
+          ],
+          "speech": ""
+        },
+        "stencil": true,
+        "webgl2": true
+      }
+    },
+    "synthetic_vr_pond": {
+      "filled": [
+        589824,
+        589824
+      ],
+      "clear": [
+        0,
+        0
+      ],
+      "edge": [
+        930,
+        930
+      ],
+      "different": 163081,
+      "actions": [
+        [
+          "left",
+          0.08,
+          65
+        ]
+      ],
+      "report": {
+        "fps": 60,
+        "drawCalls": 30,
+        "triangles": 37616,
+        "activeStencilPonds": 1,
+        "withinBudget": true,
+        "peakCalls": 30,
+        "peakTriangles": 37616,
+        "mode": "vr_living_room_fallback",
+        "pond": {
+          "id": "pond",
+          "worldId": "shroomlight_reef",
+          "radius": 0.9579999922979228,
+          "center": [
+            4.6129268460592954e-10,
+            0,
+            -1.4699999844286116
+          ],
+          "openProgress": 1,
+          "morphProgress": 1
+        },
+        "desk": false,
+        "drawing": false,
+        "guide": true,
+        "game": {
+          "phase": "idle",
+          "body": "hidden",
+          "attached": false,
+          "tension": 0,
+          "progress": 0,
+          "charge": 0,
+          "missed": false,
+          "crank": false,
+          "braced": false,
+          "reelSpeed": 0,
+          "stencilClipped": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "bodyTime": 0,
+          "deskCount": 0,
+          "autoDesk": false,
+          "tip": [
+            0.012064571848910188,
+            0.7656079780348197,
+            -0.9078046328360376
+          ],
+          "bobber": [
+            0,
+            0,
+            0
+          ],
+          "crankHub": [
+            0.20677723988315225,
+            1.1642747163940264,
+            -0.33724279689446435
+          ],
+          "pending": null,
+          "species": null,
+          "coins": 0,
+          "rod": 1,
+          "tuner": 1,
+          "bait": "gummy_worm",
+          "auto": false,
+          "audio": true,
+          "storage": "ok",
+          "tank": [
+            0,
+            0,
+            0
+          ],
+          "bot": [
+            0,
+            0,
+            0
+          ],
+          "speech": ""
+        },
+        "stencil": true,
+        "webgl2": true
+      }
+    }
+  }
+}

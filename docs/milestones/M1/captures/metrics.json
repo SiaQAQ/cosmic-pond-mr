@@ -1,0 +1,192 @@
+{
+  "browser": "159.0.8154.113",
+  "width": 1600,
+  "height": 960,
+  "offlinePreview": true,
+  "loopbackHttps": true,
+  "results": {
+    "sim_floor_pond": {
+      "fps": 60,
+      "drawCalls": 20,
+      "triangles": 19216,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 22,
+      "peakTriangles": 19454,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.0550000026951376,
+        "center": [
+          5.345821344621138e-9,
+          0,
+          -1.6437233392302888e-8
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_underwater": {
+      "fps": 60,
+      "drawCalls": 14,
+      "triangles": 15952,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 22,
+      "peakTriangles": 19454,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.0550000026951376,
+        "center": [
+          5.345821344621138e-9,
+          0,
+          -1.6437233392302888e-8
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_side": {
+      "fps": 60,
+      "drawCalls": 14,
+      "triangles": 15952,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 22,
+      "peakTriangles": 19454,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_drawing": {
+      "fps": 60,
+      "drawCalls": 22,
+      "triangles": 19446,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 22,
+      "peakTriangles": 19454,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": true,
+      "guide": true,
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_desk_preview": {
+      "fps": 60,
+      "drawCalls": 19,
+      "triangles": 18624,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 22,
+      "peakTriangles": 19454,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 0.7699999915382719,
+        "center": [
+          -0.2300000200209475,
+          0,
+          -0.1699999799312056
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "stencil": true,
+      "webgl2": true
+    },
+    "showcase_assets": {
+      "fps": 60,
+      "drawCalls": 20,
+      "triangles": 9312,
+      "activeStencilPonds": 0,
+      "withinBudget": true,
+      "peakCalls": 20,
+      "peakTriangles": 9312,
+      "mode": "showcase",
+      "pond": null,
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "stencil": true,
+      "webgl2": true
+    },
+    "showcase_king": {
+      "fps": 60,
+      "drawCalls": 2,
+      "triangles": 908,
+      "activeStencilPonds": 0,
+      "withinBudget": true,
+      "peakCalls": 20,
+      "peakTriangles": 9312,
+      "mode": "showcase",
+      "pond": null,
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "stencil": true,
+      "webgl2": true
+    },
+    "showcase_toaster": {
+      "fps": 60,
+      "drawCalls": 2,
+      "triangles": 932,
+      "activeStencilPonds": 0,
+      "withinBudget": true,
+      "peakCalls": 20,
+      "peakTriangles": 9312,
+      "mode": "showcase",
+      "pond": null,
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "stencil": true,
+      "webgl2": true
+    }
+  }
+}

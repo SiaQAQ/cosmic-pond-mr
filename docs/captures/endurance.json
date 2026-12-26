@@ -1,0 +1,525 @@
+{
+  "browser": "159.0.8154.113",
+  "width": 1600,
+  "height": 960,
+  "summary": {
+    "missed": true,
+    "snapped": true,
+    "manual": true,
+    "drag": true,
+    "caught": 17,
+    "sold": 17,
+    "earned": 619,
+    "spent": 579,
+    "tankPeak": 8,
+    "allSpecies": {
+      "orchid_octo": 3,
+      "crooked_king": 5,
+      "comet_loach": 4,
+      "mint_moon": 3,
+      "dew_guppy": 2
+    },
+    "upgrades": 6,
+    "baits": 6
+  },
+  "results": {
+    "sim_snap": {
+      "fps": 60,
+      "drawCalls": 13,
+      "triangles": 18720,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 16,
+      "peakTriangles": 19366,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "phase": "line_snapped",
+        "body": "hidden",
+        "attached": false,
+        "tension": 1,
+        "progress": 0.19630930826060022,
+        "charge": 0,
+        "missed": false,
+        "crank": false,
+        "braced": false,
+        "reelSpeed": 3.8,
+        "stencilClipped": false,
+        "position": [
+          -0.12121878994490592,
+          -0.24954350427191282,
+          0.14816387506276402
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": false,
+        "tip": [
+          0.06574250864303033,
+          0.9585048251726924,
+          0.7772961075947156
+        ],
+        "bobber": [
+          -0.08326225294938597,
+          -0.06113752818057885,
+          0.14816387506276402
+        ],
+        "crankHub": [
+          0.19269870347399656,
+          1.0244564372056957,
+          1.4857602982665445
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 0,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "auto": false,
+        "audio": false,
+        "storage": "ok",
+        "tank": [
+          0,
+          0,
+          0
+        ],
+        "bot": [
+          0,
+          0,
+          0
+        ],
+        "speech": "线先下班了！松一松。"
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_tank_full": {
+      "fps": 60,
+      "drawCalls": 16,
+      "triangles": 21252,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 19,
+      "peakTriangles": 24528,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "progress": 0,
+        "charge": 0,
+        "missed": false,
+        "crank": false,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          0.157,
+          0.9846,
+          1.2053626530508181
+        ],
+        "bodyTime": 0,
+        "deskCount": 8,
+        "autoDesk": true,
+        "tip": [
+          0.06264071738450405,
+          0.9692490931473423,
+          0.7780907587025305
+        ],
+        "bobber": [
+          -0.1507266491923282,
+          -0.00987395186530142,
+          -0.05361972334946785
+        ],
+        "crankHub": [
+          0.19246017644571906,
+          1.0253541783523328,
+          1.4868841894446574
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 0,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "auto": true,
+        "audio": false,
+        "storage": "ok",
+        "tank": [
+          0.157,
+          0.9846,
+          1.2053626530508181
+        ],
+        "bot": [
+          -0.16008253402288494,
+          0.98295,
+          1.122904453078796
+        ],
+        "speech": "八位住客！满房啦！"
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_residents": {
+      "fps": 60,
+      "drawCalls": 15,
+      "triangles": 21246,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 19,
+      "peakTriangles": 24528,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "progress": 0,
+        "charge": 0,
+        "missed": false,
+        "crank": false,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          0.157,
+          0.9846,
+          1.2053626530508181
+        ],
+        "bodyTime": 0,
+        "deskCount": 8,
+        "autoDesk": true,
+        "tip": [
+          0.06264071734060767,
+          0.9692490932994721,
+          0.7780907587149293
+        ],
+        "bobber": [
+          -0.1507266491923282,
+          -0.00987395186530142,
+          -0.05361972334946785
+        ],
+        "crankHub": [
+          0.1924601764423738,
+          1.0253541783649402,
+          1.486884189460673
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 0,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "auto": true,
+        "audio": false,
+        "storage": "ok",
+        "tank": [
+          0.157,
+          0.9846,
+          1.2053626530508181
+        ],
+        "bot": [
+          -0.16008253402288494,
+          0.98295,
+          1.122904453078796
+        ],
+        "speech": "八位住客！满房啦！"
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_ninth_fish": {
+      "fps": 60,
+      "drawCalls": 17,
+      "triangles": 21794,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 17,
+      "peakTriangles": 21806,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "phase": "popped_into_room",
+        "body": "bouncing",
+        "attached": false,
+        "tension": 0,
+        "progress": 1,
+        "charge": 0,
+        "missed": false,
+        "crank": false,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          -1.24236,
+          0.1917745640000003,
+          0.21042000000000013
+        ],
+        "bodyTime": 0.5666999999999992,
+        "deskCount": 8,
+        "autoDesk": true,
+        "tip": [
+          0.06264071734317495,
+          0.9692490932905748,
+          0.7780907587142042
+        ],
+        "bobber": [
+          -0.15381496940498302,
+          -0.008455961336769388,
+          -0.1068779079050467
+        ],
+        "crankHub": [
+          0.19246017644256946,
+          1.0253541783642028,
+          1.4868841894597362
+        ],
+        "pending": "my4cqily-1",
+        "species": "orchid_octo",
+        "coins": 0,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0.157,
+          0.9846,
+          1.2053626530508181
+        ],
+        "bot": [
+          -0.16008253402288494,
+          0.98295,
+          1.122904453078796
+        ],
+        "speech": "满员啦！还能交给我结算。"
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_upgraded": {
+      "fps": 55,
+      "drawCalls": 12,
+      "triangles": 18704,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 12,
+      "peakTriangles": 18704,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "progress": 0,
+        "charge": 0,
+        "missed": false,
+        "crank": false,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": false,
+        "tip": [
+          0.06264071734060472,
+          0.9692490932994824,
+          0.7780907587149302
+        ],
+        "bobber": [
+          0,
+          0,
+          0
+        ],
+        "crankHub": [
+          0.19246017644237357,
+          1.0253541783649411,
+          1.4868841894606741
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 40,
+        "rod": 4,
+        "tuner": 4,
+        "bait": "catnip_marble",
+        "auto": true,
+        "audio": false,
+        "storage": "ok",
+        "tank": [
+          0,
+          0,
+          0
+        ],
+        "bot": [
+          0,
+          0,
+          0
+        ],
+        "speech": ""
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_upgrades_full": {
+      "fps": 60,
+      "drawCalls": 12,
+      "triangles": 18704,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 12,
+      "peakTriangles": 18704,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "progress": 0,
+        "charge": 0,
+        "missed": false,
+        "crank": false,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": false,
+        "tip": [
+          0.06264071734060472,
+          0.9692490932994824,
+          0.7780907587149302
+        ],
+        "bobber": [
+          0,
+          0,
+          0
+        ],
+        "crankHub": [
+          0.19246017644237357,
+          1.0253541783649411,
+          1.4868841894606741
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 40,
+        "rod": 4,
+        "tuner": 4,
+        "bait": "catnip_marble",
+        "auto": true,
+        "audio": false,
+        "storage": "ok",
+        "tank": [
+          0,
+          0,
+          0
+        ],
+        "bot": [
+          0,
+          0,
+          0
+        ],
+        "speech": "换上了猫薄荷玻璃珠！"
+      },
+      "stencil": true,
+      "webgl2": true
+    }
+  }
+}
