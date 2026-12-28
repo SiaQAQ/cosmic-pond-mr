@@ -62,3 +62,17 @@ nav button[aria-pressed=true] svg { color:#a0f4dc }
 @media (max-width:540px) {
   #hint { font-size:11px; max-width:96vw; text-align:center }
 }
+
+.showcase #shelf {pointer-events:auto; display:flex; background:#fffbeeef; border-radius:27px; padding:4px; box-shadow:0 2px 0 #85603c2c}
+#shelf [aria-pressed="true"] {background:#207979;color:white}
+.showcase #shelf button {height:33px;padding:0 13px}
+.showcase .specimen.legendary span {color:#91541a;background:#ffe4ae;border-color:#deb56e}
+.showcase .specimen.cosmic_oddity span {color:#993652;background:#ffd9e2;border-color:#de98ad}
+.showcase .specimen.common span {color:#24746f;background:#e1f3eb;border-color:#8acec0}
+@media (max-width:680px){
+  .showcase #shelf button {padding:0 9px}
+  .showcase .specimen {height:auto;max-width:46vw;white-space:normal;line-height:1.55;padding:0 4px}
+}
+@media(max-height:590px){
+  .showcase #shelf:not([hidden]) + #hint {display:none}
+}

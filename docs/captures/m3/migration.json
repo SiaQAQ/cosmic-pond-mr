@@ -1,0 +1,168 @@
+{
+  "browser": "159.0.8154.113",
+  "offlineSHA256": "dd1fc8d7a573e77ab7d8c651deb3e600636d89ca465254ae731e68f7c0157b02",
+  "runs": [
+    {
+      "name": "M2",
+      "beforeSHA256": "af2058ec11a517fa9dea3bc1d7dec836a95a6cb427b2d971b79ff3c5e4198f6f",
+      "coins": 8,
+      "catches": {
+        "dew_guppy": 1,
+        "comet_loach": 1,
+        "crooked_king": 1
+      },
+      "tank": [
+        {
+          "instanceId": "my6eb1ub-2",
+          "speciesId": "comet_loach",
+          "weightKg": 0.45,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "pendingBefore": {
+        "instanceId": "my6eb1ub-3",
+        "speciesId": "crooked_king",
+        "weightKg": 3.3,
+        "crown": "none",
+        "quirk": "none",
+        "caughtInPond": "shroomlight_reef"
+      },
+      "basketAfter": [
+        {
+          "instanceId": "my6eb1ub-3",
+          "speciesId": "crooked_king",
+          "weightKg": 3.3,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "restoredBody": "dangling",
+      "oldFieldsPreserved": true,
+      "unusedPending": null,
+      "errors": []
+    },
+    {
+      "name": "prototype",
+      "beforeSHA256": "6083190fb315ea6acee48b330bbde2784417e910482347763035bd960788b58a",
+      "coins": 24,
+      "catches": {
+        "orchid_octo": 2,
+        "dew_guppy": 1
+      },
+      "tank": [
+        {
+          "instanceId": "my6ebqkj-2",
+          "speciesId": "dew_guppy",
+          "weightKg": 0.25,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "pendingBefore": {
+        "instanceId": "my6ebqkj-3",
+        "speciesId": "orchid_octo",
+        "weightKg": 1.29,
+        "crown": "none",
+        "quirk": "none",
+        "caughtInPond": "shroomlight_reef"
+      },
+      "basketAfter": [
+        {
+          "instanceId": "my6ebqkj-3",
+          "speciesId": "orchid_octo",
+          "weightKg": 1.29,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "restoredBody": "dangling",
+      "oldFieldsPreserved": true,
+      "unusedPending": null,
+      "errors": []
+    },
+    {
+      "name": "M2.5",
+      "beforeSHA256": "43ba58fc37152e746aa8e87db12413a724a88faf4cdb2ba44d269ec48512e540",
+      "normalCatchesToStamp": 10,
+      "balanceBeforeTicket": 197,
+      "coins": 77,
+      "preserved": {
+        "schema": 1,
+        "basket": [
+          {
+            "instanceId": "my6ecck0-c",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.39,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          }
+        ],
+        "locked": [
+          "my6ecck0-c"
+        ],
+        "activeChum": null,
+        "unlockedPasses": [
+          "pass_p1",
+          "pass_p2"
+        ],
+        "ordersCompleted": 1,
+        "orderProgress": 0,
+        "stardust": 1,
+        "clueMisses": 0
+      },
+      "initialPonds": [
+        "shroomlight_reef"
+      ],
+      "loadedPonds": [
+        "shroomlight_reef",
+        "cosmic_ramen_bowl"
+      ],
+      "selectedPond": "cosmic_ramen_bowl",
+      "tank": [
+        {
+          "instanceId": "my6ecck0-b",
+          "speciesId": "mint_moon",
+          "weightKg": 0.47,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "pendingBefore": {
+        "instanceId": "my6ecck0-d",
+        "speciesId": "comet_loach",
+        "weightKg": 0.54,
+        "crown": "none",
+        "quirk": "none",
+        "caughtInPond": "shroomlight_reef"
+      },
+      "basketAfter": [
+        {
+          "instanceId": "my6ecck0-c",
+          "speciesId": "dew_guppy",
+          "weightKg": 0.39,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        },
+        {
+          "instanceId": "my6ecck0-d",
+          "speciesId": "comet_loach",
+          "weightKg": 0.54,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "oldFieldsPreserved": true,
+      "secondCharge": 0,
+      "errors": []
+    }
+  ]
+}

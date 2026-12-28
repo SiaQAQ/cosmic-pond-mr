@@ -1,6 +1,6 @@
 import { describe,it,expect } from 'vitest'
 import { FishingLoopEngine, FLICK_SPEED, NODES, crankTurn } from '../src/gameplay/FishingLoopEngine'
-import { HOME, OPEN_WATER, chooseSpecies } from '../src/gameplay/Angling'
+import { HOME, OPEN_WATER, chooseSpecies, tensionLevel } from '../src/gameplay/Angling'
 
 const e=()=>new FishingLoopEngine(()=>.99)
 const cast=(f:FishingLoopEngine)=>{
@@ -123,5 +123,22 @@ describe('M2 casting and catching',()=>{
     }
     expect(ordinary.size).toBe(5)
     expect(boosted).toBeGreaterThan(4*basic)
+  })
+  it('classifies diegetic line tension cues, solves dangling line, and supports multi-stage & food buffs',()=>{
+    expect(tensionLevel(0.1)).toBe(0)
+    expect(tensionLevel(0.5)).toBe(1)
+    expect(tensionLevel(0.75)).toBe(2)
+    expect(tensionLevel(0.9)).toBe(3)
+    const f=new FishingLoopEngine(()=>.12)
+    f.setPond(0,0,-1,.9,'cosmic_ramen_bowl')
+    f.frenzyActive=true
+    f.oddityActive=true
+    f.castLine([.2,1.4,0],[.1,0,-1],'cosmic_ramen_bowl',FLICK_SPEED)
+    expect(f.fish.rarity).toBe('cosmic_oddity')
+    f.solveDangle(0,1.2,-.5)
+    expect(f.nodes[0]).toBeCloseTo(.2)
+    expect(f.nodes[NODES*3-3]).toBeCloseTo(0)
+    expect(f.nodes[NODES*3-2]).toBeCloseTo(1.2)
+    expect(f.nodes[NODES*3-1]).toBeCloseTo(-.5)
   })
 })

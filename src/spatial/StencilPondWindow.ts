@@ -1,11 +1,13 @@
 import {
   AlwaysStencilFunc, CircleGeometry, Group, Mesh, MeshBasicMaterial, ReplaceStencilOp, RingGeometry, Vector3,
 } from 'three'
+import { PondMorphTransition } from './PondMorphTransition'
 import { ShroomlightReef } from '../assets/ShroomlightReef'
+import { STAGE_BY_ID } from '../gameplay/Angling'
 import { PastelPortalRimShader } from '../shaders/PondShaders'
 import { clockTime, floorLevel } from '../shaders/ToyFlatCelShader'
 import { pondRadius } from './FloorDeskCircleRecognizer'
-import type { ActivePondWindowState, IStencilPondWindow, PondWorldId, Vec3Tuple } from '../types/contracts'
+import { POND_WORLD_IDS, type ActivePondWindowState, type IStencilPondWindow, type PondWorldId, type Vec3Tuple } from '../types/contracts'
 
 export class StencilPondWindow extends Group implements IStencilPondWindow {
   readonly reef=new ShroomlightReef()
@@ -15,7 +17,9 @@ export class StencilPondWindow extends Group implements IStencilPondWindow {
   private radius=1
   private startRadius=0
   private progress=1
-  private readonly worldId='shroomlight_reef'
+  readonly morph=new PondMorphTransition()
+  get travelling(){return this.morph.progress<1}
+  private worldId:PondWorldId='shroomlight_reef'
 
   constructor() {
     super()
@@ -45,18 +49,34 @@ export class StencilPondWindow extends Group implements IStencilPondWindow {
     this.reef.ripple(0,0)
   }
   switchPondWorld(id:PondWorldId) {
-    if(id!==this.worldId) throw new RangeError('This build contains the Shroomlight reef only.')
+    if(!POND_WORLD_IDS.includes(id)) throw new RangeError('Unknown pond world: '+id)
+    if(this.worldId===id) return
+    this.worldId=id
+    this.reef.prepare(id)
+    if(this.visible){
+      this.morph.start()
+      this.reef.ripple(0,0)
+    }else this.arrive()
+  }
+  private arrive(){
+    this.reef.arrive()
+    const stage=STAGE_BY_ID.get(this.worldId)!
+    this.rim.uniforms.uRimA!.value.fromArray(stage.rimA)
+    this.rim.uniforms.uRimB!.value.fromArray(stage.rimB)
   }
   getState():ActivePondWindowState|null {
     return this.visible ? {id:'pond',worldId:this.worldId,radius:this.radius,center:[this.target.x,this.target.y,this.target.z],
-      openProgress:this.progress,morphProgress:1} : null
+      openProgress:this.progress,morphProgress:this.morph.progress} : null
   }
   update(dt:number) {
     if(!this.visible) return
     this.progress=Math.min(1,this.progress+dt/.45)
+    if(this.morph.update(dt)) this.arrive()
+    this.reef.wash(this.morph.progress)
     const t=this.progress, s=1-(1-t)**3
     this.position.lerpVectors(this.from,this.target,t*t*(3-2*t))
-    const r=Math.max(.001,this.startRadius+(this.radius-this.startRadius)*s+this.radius*.045*Math.sin(t*Math.PI)*t)
+    const bounce=this.morph.scale
+    const r=Math.max(.001,(this.startRadius+(this.radius-this.startRadius)*s+this.radius*.045*Math.sin(t*Math.PI)*t)*bounce)
     this.scale.set(r,1,r)
     this.rim.uniforms.uRadius!.value=r
     floorLevel.value=this.position.y

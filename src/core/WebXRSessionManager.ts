@@ -8,6 +8,8 @@ import { XRFishingInput, type TriggerAction } from './XRFishingInput'
 
 class HandInput {
   readonly grip?:XRGripSpace
+  readonly fingertip=new Vector3()
+  trackedFinger=false
   action:TriggerAction='none'
   readonly ray:XRTargetRaySpace
   source?:XRInputSource
@@ -27,6 +29,7 @@ class HandInput {
     this.ray.addEventListener('squeezestart',()=>{this.desk=true;session.fishing?.squeeze(this,true)})
     this.ray.addEventListener('squeezeend',()=>{this.desk=false;session.fishing?.squeeze(this,false)})
     this.ray.addEventListener('selectstart',()=>{
+      if(this.pressed || !this.ray.visible) return
       this.pressed=true
       this.action=session.fishing?.triggerStart(this)??'draw'
     })
@@ -100,7 +103,7 @@ export class WebXRSessionManager {
     try {
       session=await navigator.xr.requestSession(this.mode,{
         requiredFeatures:['local-floor'],
-        optionalFeatures:['plane-detection','bounded-floor'],
+        optionalFeatures:['plane-detection','bounded-floor','hand-tracking'],
       })
       await this.renderer.xr.setSession(session)
     } catch {
@@ -124,6 +127,16 @@ export class WebXRSessionManager {
       if(!hand.source || !hand.ray.visible) continue
       const l=hand.source.handedness==='left'
       const model=l?left:right
+      hand.trackedFinger=false
+      if(l && hand.source.hand && frame.getJointPose){
+        const index=hand.source.hand.get('index-finger-tip')
+        const space=this.renderer.xr.getReferenceSpace()
+        const tip=index && space && frame.getJointPose(index,space)
+        if(tip){
+          hand.fingertip.copy(tip.transform.position)
+          hand.trackedFinger=true
+        }
+      }
       if(l) aux=hand
       else main=hand
       const pose=hand.source.gripSpace && hand.grip?.visible?hand.grip:hand.ray

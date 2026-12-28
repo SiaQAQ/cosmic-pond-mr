@@ -14,15 +14,17 @@
     <header>
       <div class="brand">
         <img src="./pond.svg" alt="" width="58" height="53">
-        <div><h1>星塘开洞</h1><div id="subtitle">蘑菇星湖</div></div>
+        <div><h1>星塘开洞</h1><div id="subtitle">Stage 1 · 蘑菇星湖</div></div>
       </div>
       <div id="metrics" title="实际帧率 / 每帧绘制调用 / 每帧三角面数">
         <i></i><span><b>–</b> FPS</span><span><b>–</b> DC</span><span><b>–</b> TRI</span>
       </div>
+      <div id="stationCue" hidden></div>
+      <div id="buffs" hidden></div>
       <div id="xr-summary" hidden></div>
     </header>
     <aside>
-      <button id="shop" title="改装台与水族箱 (E)" aria-haspopup="dialog"><i class="coin" aria-hidden="true">★</i><b id="coins">0</b><span>改装台</span><svg viewBox="0 0 24 24"><path d="M4 8h5m5 0h6M4 16h9m5 0h2"/><circle cx="11" cy="8" r="2.4"/><circle cx="16" cy="16" r="2.4"/></svg></button>
+      <button id="shop" title="啵啵商店 (K) · 卖鱼、鱼食、通行证和改装" aria-haspopup="dialog"><i class="coin" aria-hidden="true">★</i><b id="coins">0</b><span>啵啵商店</span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 20h8M12 17v3M8 10h2m4 0h2"/></svg></button>
       <button id="xr" hidden>进入 MR 开塘</button>
       <button id="audio" aria-label="开始试玩，开启开塘音效" title="开始试玩，开启开塘音效">
         <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="mute" d="M17 10l4 4m0-4-4 4"/><path class="sound" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
@@ -36,20 +38,21 @@
       <section id="haul" aria-live="polite" hidden>
         <div class="summary"><span id="rarity"></span><strong id="species"></strong><small id="mass"></small></div>
         <div class="choices">
-          <button id="grab" title="抓起或放下 (G)">抓起来</button>
-          <button id="keep" title="把这条鱼放进水族箱 (F)">放入缸</button>
-          <button id="sell" title="交给啵啵机结算 (S)"><span>结算</span><i class="coin">★</i><b id="price"></b></button>
+          <button id="grab" title="点鱼或按 G 摘鱼" aria-keyshortcuts="G">左手摘鱼 <kbd>G</kbd></button>
+          <button id="keep" title="把这条鱼放进水族箱 (T)" aria-keyshortcuts="T">放入鱼缸</button>
+          <button id="basket" title="收进待售鱼篓 (B)" aria-keyshortcuts="B">收入鱼篓 <kbd>B</kbd></button>
         </div>
       </section>
-      <section id="meter" hidden>
-        <span id="meterLabel"></span><div class="bar"><i id="progress"></i></div>
-        <span id="strainLabel">张力</span><div class="bar strain"><i id="tension"></i></div>
-      </section>
+      <div id="shelf" role="group" aria-label="切换玩具陈列" hidden></div>
       <div id="hint"></div>
       <nav aria-label="模拟器控制">
         <button id="action" title="按住蓄力，松开抛竿 (空格)" aria-keyshortcuts="Space">
           <svg viewBox="0 0 24 24"><path d="m3.7 14.4 4.8 4.8M5.3 13a8.6 8.6 0 0 0 4 6l7.2-7.1a5.9 5.9 0 1 0-8.4-8.2zM3 21l3-3M17 6l3-3"/></svg>
           <span>抛竿</span><kbd>空格</kbd>
+        </button>
+        <button id="nudge" title="轻弹烤面包机 (Q)" aria-keyshortcuts="Q" hidden>轻弹波 <kbd>Q</kbd></button>
+        <button id="tune" title="切到下一星塘 ( ] )，按 [ 返回，P 打开通行证" aria-keyshortcuts="[ ]">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M5 11Q-2 17 2 17Q9 18 21 9Q25 5 18 7M10 8l.5 1"/></svg><span>换星</span>
         </button>
         <button id="cancel" title="收钩重抛 (B)" hidden>收钩</button>
         <button id="summon" title="把水族台放在面前 (T)" hidden>移到面前</button>
@@ -72,22 +75,57 @@
     </footer>
     <dialog id="workshop" aria-labelledby="shopName">
       <div class="shop-head">
-        <h2 id="shopName">水族改装台</h2><i class="coin">★</i><b id="purse">0</b>
-        <button id="close" title="返回星湖 (Esc)" aria-label="关闭改装台"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+        <div class="brand-bot" id="mascot"></div>
+        <h2 id="shopName">啵啵商店<small>BOOPMART</small></h2>
+        <span class="wallet" aria-label="星币"><i class="coin">★</i><b id="purse">0</b></span>
+        <span class="dust" title="星尘可用来换冒泡香香粉">✦ <b id="dust">0</b><span>星尘</span></span>
+        <button id="close" title="返回星塘 (Esc)" aria-label="关闭啵啵商店"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      </div>
+      <div class="shop-tabs" role="tablist" aria-label="商店分区">
+        <button role="tab" data-tab="market" aria-controls="tab-market" aria-selected="true">卖鱼<span>与</span>悬赏 <em id="badgeMarket"></em></button>
+        <button role="tab" data-tab="food" aria-controls="tab-food" aria-selected="false">特殊鱼食</button>
+        <button role="tab" data-tab="pass" aria-controls="tab-pass" aria-selected="false">星际通行证 <em id="badgePass"></em></button>
+        <button role="tab" data-tab="gear" aria-controls="tab-gear" aria-selected="false">装备改装</button>
       </div>
       <div class="shop-body">
-        <div id="tracks"></div>
-        <h3 id="baitTitle">挑选诱饵 <small>解锁一次，反复使用</small></h3>
-        <div id="baits"></div>
-        <h3>水族箱 <small id="capacity"></small><button id="visitTank">去水族台</button></h3>
-        <div id="residents"></div>
-        <div class="prefs">
-          <label><input id="comfort" type="checkbox" role="switch">扬竿后自动收线</label>
-          <button id="erase">重置存档</button>
-        </div>
-        <div id="storage"></div>
-        <div id="feedback" role="status"></div>
+        <section id="tab-market" class="shop-pane" role="tabpanel">
+          <div id="order"></div>
+          <div id="pendingBox"></div>
+          <div class="inventory"><h3>我的渔获</h3><span id="capacity"></span><button id="visitTank">去水族台 ↗</button></div>
+          <div id="residents"></div>
+          <div id="pages"></div>
+          <div id="checkOut">
+            <small id="protect"></small>
+            <button id="sellAll"></button>
+          </div>
+          <div id="verify" hidden>
+            <span id="receipt"></span><button id="backSale">取消</button><button id="confirmSale">确认收款</button>
+          </div>
+        </section>
+        <section id="tab-food" class="shop-pane" role="tabpanel" hidden>
+          <div id="foodPicker">
+            <button id="special" aria-pressed="true">撒窝鱼食 <small>3 竿</small></button>
+            <button id="lures" aria-pressed="false">挂钩诱饵 <small>永久</small></button>
+          </div>
+          <div id="foodStatus"></div>
+          <div id="foods"></div>
+          <div id="baits" hidden></div>
+        </section>
+        <section id="tab-pass" class="shop-pane" role="tabpanel" hidden>
+          <div id="passIntro"></div>
+          <div id="passes"></div>
+        </section>
+        <section id="tab-gear" class="shop-pane" role="tabpanel" hidden>
+          <div id="tracks"></div>
+          <div id="tankFood"></div>
+          <div class="prefs">
+            <label><input id="comfort" type="checkbox" role="switch">扬竿后自动收线</label>
+            <button id="erase">重置存档</button>
+          </div>
+          <div id="storage"></div>
+        </section>
       </div>
+      <div id="feedback" role="status"></div>
     </dialog>
   </main>
   <script type="module" src="/src/main.ts"></script>

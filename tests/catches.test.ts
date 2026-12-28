@@ -58,8 +58,10 @@ describe('moving catches and safe transfers',()=>{
       }
       previous=b.position.y
     }
-    expect(b.phase).toBe('bouncing')
-    expect(Math.hypot(b.position.x,b.position.z+1)).toBeGreaterThan(.89)
+    expect(b.phase).toBe('dangling')
+    expect(b.onLine).toBe(true)
+    expect(b.canGrab).toBe(true)
+    expect(b.position.y).toBeGreaterThan(floor+.3)
     expect(b.mesh.material.stencilWrite).toBe(false)
   })
 
@@ -80,13 +82,14 @@ describe('moving catches and safe transfers',()=>{
     expect(b.phase).toBe('bouncing')
     expect(b.position.x).toBeLessThan(-1.1)
   })
-  it('registers physical releases at the tank and bot as single persistent transactions',async()=>{
+  it('registers physical release into the tank and sells via the BoopBot computer store instead of throwing at BoopBot',async()=>{
     const {g,draw,frames}=play()
     const value=record(0)
     g.workshop.register(value)
     g.recenter(false)
     g.showDesk()
     frames(36)
+    expect(g.body.phase).toBe('dangling')
     expect(g.grab()).toBe(true)
     g.body.position.copy(g.tankPoint)
     g.body.position.y+=.36
@@ -99,10 +102,16 @@ describe('moving catches and safe transfers',()=>{
     expect(g.take(0)).toBe(true)
     g.body.position.copy(g.botPoint)
     g.body.velocity.setScalar(0)
-    const payout=g.transferValue
+    const payout=g.workshop.unitPrice(value)
     g.release()
-    expect(g.send(false)).toBe(false)
     frames(65)
+    await Promise.resolve()
+    // Throwing a fish at the computer no longer auto-sells it; sell via computer shop UI instead.
+    expect(g.workshop.state.starCoins).toBe(0)
+    expect(g.workshop.pending).toBeNull()
+    expect(g.workshop.basket).toEqual([value])
+    expect(g.sale(value.instanceId).coins).toBe(payout)
+    expect(g.sale(value.instanceId).coins).toBe(0)
     await Promise.resolve()
     expect(g.workshop.state.starCoins).toBe(payout)
     expect(g.workshop.pending).toBe(null)

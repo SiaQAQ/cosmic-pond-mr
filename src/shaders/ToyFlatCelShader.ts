@@ -1,3 +1,4 @@
+import { CanvasArt } from './CanvasArt'
 import { DataTexture, RedFormat, RepeatWrapping, ShaderMaterial, Vector3 } from 'three'
 
 // Palette math is in display colours. Convert back to linear before Three's
@@ -27,9 +28,40 @@ export const paper = new DataTexture(pixels,256,256,RedFormat)
 paper.wrapS=paper.wrapT=RepeatWrapping
 paper.needsUpdate=true
 
+/** Two tiny labels painted once on the programmatic mug and ticket. */
+function toyLabels(){
+  const ink=new CanvasArt(256,128)
+  const c=ink.ctx
+  if(c){
+    c.fillStyle='#fffbdb'
+    c.fillRect(0,0,256,64)
+    c.fillStyle='#1f6464'
+    c.textAlign='center'
+    c.textBaseline='middle'
+    c.font='900 34px system-ui, sans-serif'
+    c.fillText('世界第一钓鱼佬',128,32,237)
+    c.fillStyle='#fff0c2'
+    c.fillRect(0,64,256,64)
+    c.font='900 45px system-ui, sans-serif'
+    c.fillStyle='#b84843'
+    c.fillText('★ 777',65,96,116)
+    c.fillStyle='#ae3c58'
+    c.fillRect(136,70,111,53)
+    c.font='900 25px system-ui, sans-serif'
+    c.fillStyle='#fff7da'
+    c.fillText('昨日过期',191,97,103)
+    ink.refresh()
+  }
+  return ink.texture
+}
+const labels=toyLabels()
+
 const vertexShader=/* glsl */`
 #include <common>
-uniform float uTime, uSquash, uWigglePhase;
+uniform float uTime, uSquash, uWigglePhase, uShiny;
+#ifdef ROD
+  uniform vec2 uFlex;
+#endif
 attribute vec4 tint,detail;
 #ifdef SLOT_COUNT
   attribute float slot;
@@ -58,6 +90,13 @@ void main(){
     }
     wiggle=state.x;
     squash=state.y;
+    #ifdef ROD
+      // Same local tip as HeldTools.resolveRod. Reel and grip stay rigid.
+      if(j==1){
+        float lever=clamp((p.y-.16)/.454,0.,1.);
+        p.xy+=vec2(uFlex.x,-uFlex.y)*lever*lever;
+      }
+    #endif
     #ifdef GEAR
       if(slot>.5 && state.w>1.5){
         float band=smoothstep(.15,.83,sin(position.y*131.+position.x*37.));
@@ -71,6 +110,17 @@ void main(){
     #endif
   #endif
   #ifdef FISH
+    if(abs(detail.w-35.)<.1) p.y+=.179*sin(wiggle*.65);
+    if(abs(detail.w-15.)<.1) p.y+=.179*sin(wiggle*.65)*(detail.y+.5);
+    float glint=uShiny;
+    #ifdef SLOT_COUNT
+      glint=step(1.5,state.w);
+    #endif
+    if(glint>.5 && tint.r+tint.g+tint.b>.93){
+      vec3 pearl=.75+.24*cos(vec3(.2,2.4,4.4)+position.z*3.+uTime*2.);
+      float stripe=pow(.5+.5*sin(uTime*4.+position.z*4.-position.y*2.),9.);
+      vTint.rgb=mix(tint.rgb,pearl,.44)+.26*stripe;
+    }
     float z=p.z;
     if(detail.w>19.5) z-=(transpose(inverse(axes))*detail.xyz).z;
     p.x+=sin(wiggle+z*2.)*smoothstep(.28,1.73,-z)*.30;
@@ -109,9 +159,21 @@ void main(){
 const fragmentShader=/* glsl */`
 varying vec4 vTint,vDetail;
 varying vec3 vNormal,vWorld;
-uniform float uTime,uFloor,uSoftGloss;
+uniform float uTime,uFloor,uSoftGloss,uFossil;
 uniform sampler2D uPaper;
+#ifdef FISH
+  uniform sampler2D uLabels;
+#endif
 uniform vec3 uLightDir;
+#ifdef SUBMERGED
+  uniform vec3 uVeil;
+#endif
+#ifdef TUNER
+  uniform float uStation;
+#endif
+#ifdef SUN_FACE
+  uniform float uGasp;
+#endif
 #ifdef BOT_SCREEN
   uniform sampler2D uFaceAtlas;
   uniform float uFace;
@@ -165,6 +227,18 @@ void main(){
     float bands=sin(q.x*4.+sin(q.z*6.))+sin(q.y*8.-q.x*3.)+cos(q.z*6.);
     base=mix(base,vec3(.62,.974,.78),smoothstep(.27,.34,bands));
     base=mix(base,vec3(.92,.98,1.),smoothstep(.81,.87,abs(q.y)));
+    #ifdef TUNER
+      if(uStation==2.){
+        base=mix(vec3(.4,.886,.735),vec3(1.,.945,.794),step(.31,q.y));
+        base=mix(base,vec3(1.,.647,.182),smoothstep(.70,.77,q.y));
+      }else if(uStation==3.){
+        base=mix(vec3(1.,.755,.212),vec3(.944,.371,.21),smoothstep(.765,.865,bands*.42));
+      }else if(uStation==4.){
+        base=mix(vec3(.75,.655,.96),vec3(.49,.39,.732),smoothstep(.56,.73,.45*bands));
+      }else if(uStation==5.){
+        base=mix(vec3(.338,.876,.735),vec3(1.,.5,.648),smoothstep(-.1,.1,sin(q.y*11.)));
+      }
+    #endif
   } else if (abs(kind-5.)<.1) {
     float a=atan(q.x,q.y);
     base=mix(base,vec3(1.,1.,.91),dotMask(q.xy,.43+.115*cos(5.*a))*step(0.,q.z));
@@ -190,6 +264,78 @@ void main(){
     base=mix(vec3(.86,.47,.23),base,1.-smoothstep(.74,.82,length(q.xy)));
   }
 
+
+  #ifdef FISH
+    if(abs(kind-17.)<.1){
+      float r=length(q.xz),stripe=sin(atan(q.z,q.x)-r*16.);
+      base=mix(base,vec3(1.,.452,.557),smoothstep(.20,.42,stripe)*(1.-smoothstep(.626,.74,r)));
+    }else if(abs(kind-18.)<.1){
+      // Three distinct banded fish: an aged brass patina, fried sesame
+      // sprinkles, and the creamy white rings of the orbital goldfish.
+      if(base.g>base.r){
+        float scale=cos(17.*q.z+2.7*cos(12.*q.y));
+        base=mix(base,vec3(.97,.721,.411),.71*step(.872,scale)*step(q.z,.51));
+      }else if(base.r>.93){
+        float band=abs(q.z-.085*sin(q.y*4.));
+        base=mix(base,vec3(1.,.955,.813),.941*(1.-smoothstep(.149,.192,abs(band-.39))));
+      }else{
+        float spot=sin(q.x*9.+q.y*2.)+sin(q.z*9.-q.x*3.)+cos(q.y*14.);
+        base=mix(base,vec3(.709,.268,.181),.65*smoothstep(.647,.982,spot));
+      }
+      base=mix(base,vec3(1.,.906,.66),.9*(1.-smoothstep(-.4,-.347,q.y-.24*q.z)));
+    }else if(abs(kind-19.)<.1){
+      vec3 cell=floor(q*4.);
+      base=mix(base,vec3(.36,.44,.735),.56*step(.32,sin(cell.x*3.+cell.z*5.+cell.y)));
+      base=mix(base,vec3(1.,.964,.751),step(cell.y,-2.5));
+    }else if(abs(kind-14.)<.1){
+      vec2 uv=vec2(atan(q.x,q.z)*.457+.5,(vDetail.y+.19)*2.635+.5);
+      if(max(abs(uv.x-.5),abs(uv.y-.5))<.5)base=texture2D(uLabels,vec2(uv.x,.507+.486*uv.y)).rgb;
+    }else if(abs(kind-16.)<.1 && vDetail.z>.05){
+      vec2 uv=vec2(vDetail.x*.846+.5,(vDetail.y-.212)*2.394+.5);
+      if(max(abs(uv.x-.5),abs(uv.y-.5))<.5)base=texture2D(uLabels,vec2(uv.x,.007+.486*uv.y)).rgb;
+    }
+  #endif
+  #ifdef SUN_FACE
+    if(abs(kind-15.)<.1) {
+      vec3 ink=vec3(.236,.161,.218);
+      float heat=min(uGasp,1.),open=max(uGasp-1.,0.);
+      base=mix(base,vec3(1.,.51,.25),heat*(.74-.25*q.y));
+      if(q.z>.0){
+        vec2 face=vec2(abs(q.x),q.y);
+        vec2 e=face-vec2(.362,.122+.043*heat);
+        vec2 brow=face-vec2(.366,.428-.115*heat);
+        float white=dotMask(e*vec2(1.,.93),.201+.044*open);
+        float iris=dotMask((e-vec2(-.024,.012+.036*heat))*vec2(1.,.94),.108-.033*heat);
+        float eyebrow=dotMask(vec2(brow.x,(brow.y+.54*brow.x-.22*brow.x*brow.x)*4.),.166);
+        float cheek=dotMask((face-vec2(.568,-.112))*vec2(.86,1.42),.156+.12*heat);
+        base=mix(base,vec3(1.,.327,.34),cheek*(.716+.284*heat));
+        base=mix(base,vec3(1.,.989,.91),white);
+        base=mix(base,ink,max(iris,eyebrow));
+        vec2 mouth=vec2(q.x,(q.y+.214+.097*open)*(.714+.78*(1.-open)));
+        float o=dotMask(mouth,.079+.073*heat+.105*open);
+        base=mix(base,ink,o);
+        base=mix(base,vec3(.987,.415,.445),o*dotMask(mouth+vec2(.07,.252),.164));
+        shine=dotMask(e-vec2(-.061,.071+.042*heat),.034)+dotMask(q.xy-vec2(-.131,.663),.089);
+      }
+    }
+  #endif
+  #ifdef SEASCAPE
+    if(abs(kind-16.)<.1){
+      float a=atan(q.x,q.z),w=sin(9.*a+q.y*2.);
+      float marble=w+cos(q.y*13.+.7*w)+.6*sin(14.*a-q.y*4.);
+      base=mix(base,vec3(.982,.597,.316),.64*smoothstep(.86,1.38,marble));
+      base=mix(base,vec3(.584,.228,.15),.62*smoothstep(.819,.917,cos(14.*q.x+5.*q.z)));
+    }else if(abs(kind-17.)<.1){
+      float r=length(q.xz),stripe=sin(atan(q.z,q.x)-r*16.);
+      base=mix(base,vec3(1.,.452,.557),smoothstep(.20,.42,stripe)*(1.-smoothstep(.566,.64,r)));
+    }else if(abs(kind-18.)<.1){
+      float holes=sin(q.x*8.+q.y*3.)+cos(q.z*7.-q.x*3.);
+      base=mix(base,vec3(.92,.51,.164),.77*smoothstep(1.41,1.53,holes));
+    }else if(abs(kind-19.)<.1){
+      base=mix(base,vec3(1.,.816,.214),smoothstep(.08,.98,q.y));
+      shine=.88*dotMask(q.xz-vec2(-.32,.19),.143)+.84*dotMask(q.xz-vec2(-.522,-.052),.077);
+    }
+  #endif
   float grain=texture2D(uPaper,gl_FragCoord.xy/256.).r-.5;
   float wrapped=clamp((dot(N,uLightDir)+.45)/1.45+grain*.027,0.,1.);
   float band=smoothstep(.36,.48,wrapped*vTint.a);
@@ -211,8 +357,11 @@ void main(){
   #ifdef SUBMERGED
     float depth=max(0.,uFloor-vWorld.y);
     float veil=smoothstep(.08,1.92,depth);
-    col=mix(col,vec3(.111,.53,.645),veil*.74);
+    col=mix(col,uVeil,veil*.74);
     col+=vec3(.085,.15,.13)*caustic(vWorld.xz+vWorld.y*.3,uTime)*(.55+.45*N.y);
+  #endif
+  #ifdef FISH
+    if(uFossil>.0) col+=vec3(.11,.35,.29)*(.71+.29*sin(uTime*6.))*uFossil;
   #endif
   #ifdef BOT_SCREEN
     if(abs(kind-14.)<.1) {
@@ -232,8 +381,8 @@ export function ToyFlatCelShader(underwater=false, fish=false, rounded=fish) {
   return new ShaderMaterial({
     name:'ToyFlatCelShader', vertexShader, fragmentShader, defines,
     uniforms:{
-      uTime:clockTime, uFloor:floorLevel, uPaper:{value:paper},
-      uSoftGloss:{value:fish?.18:0}, uWigglePhase:{value:0}, uSquash:{value:0},
+      uTime:clockTime, uLabels:{value:labels}, uFossil:{value:0}, uShiny:{value:0}, uFloor:floorLevel, uPaper:{value:paper},
+      uVeil:{value:new Vector3(.111,.53,.645)},uSoftGloss:{value:fish?.18:0}, uWigglePhase:{value:0}, uSquash:{value:0},
       uLightDir:{value:new Vector3(-.44,.82,.39).normalize()},
     },
   })

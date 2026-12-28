@@ -1,0 +1,107 @@
+> cosmic-pond-mr@0.1.0 typecheck
+> tsc --noEmit
+
+
+> cosmic-pond-mr@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 .
+
+
+ Test Files  15 passed (15)
+      Tests  217 passed (217)
+   Start at  23:24:39
+   Duration  4.20s (transform 2.86s, setup 0ms, import 9.28s, tests 7.77s, environment 3ms)
+
+
+> cosmic-pond-mr@0.1.0 build
+> vite build && node scripts/offline.mjs
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 53 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/pond-Cls_r2pW.svg     1.00 kB │ gzip:   0.44 kB
+dist/index.html                   9.28 kB │ gzip:   3.53 kB
+dist/assets/index-CPozSS3n.css   24.09 kB │ gzip:   6.99 kB
+dist/assets/index-BK_vdiKP.js   273.01 kB │ gzip: 101.38 kB
+dist/assets/three-ClSvpKRU.js   490.02 kB │ gzip: 122.98 kB
+✓ built in 1.04s
+
+> cosmic-pond-mr@0.1.0 audit:assets
+> node scripts/audit-assets.mjs
+
+PASS Left glove 828/850
+PASS Right glove 764/850
+PASS Planet tuner 796/800
+PASS Rod 832/950
+PASS Reef incl. fish 14208/16000
+PASS Desk assembly 1316/1800
+PASS BoopBot 570/700
+PASS Packed rod + both floats + working line 940/950
+PASS dew_guppy 458/550
+PASS mint_moon 382/550
+PASS orchid_octo 540/550
+PASS comet_loach 532/550
+PASS crooked_king 524/550
+PASS scallion_fry 518/550
+PASS naruto_disc 490/550
+PASS sesame_puff 538/550
+PASS noodle_octo 546/550
+PASS onsen_eel 540/550
+PASS crumb_carp 534/550
+PASS meatball_skipper 458/550
+PASS fondue_ray 408/550
+PASS sunbeam_eel 532/550
+PASS shy_cheese_whale 540/550
+PASS dust_minnow 532/550
+PASS satellite_ray 450/550
+PASS toast_squid 540/550
+PASS lunar_ribbon 546/550
+PASS orbit_goldfish 532/550
+PASS pixel_perch 382/550
+PASS pager_eel 518/550
+PASS cassette_octo 546/550
+PASS second_hand 510/550
+PASS rewind_coelacanth 550/550
+PASS suds_puffer 390/550
+PASS bath_slipper 450/550
+PASS towel_squid 540/550
+PASS shower_comet 532/550
+PASS ducky_leviathan 452/550
+PASS pink_toaster 548/550
+PASS lonely_sock 428/550
+PASS rubber_carp 466/550
+PASS tiny_ufo_mug 548/550
+PASS expired_ticket 320/550
+PASS mini_angler_toy 500/550
+PASS Glowing fossil 504/550
+PASS P1 pond incl. actors and full school 14208/16000
+PASS P1 MR stereo calls 44/50
+PASS P1 MR stereo triangles 50260/55000
+PASS P1 VR fallback stereo calls 48/50
+PASS P1 VR fallback stereo triangles 54144/55000
+PASS P2 pond incl. actors and full school 12924/16000
+PASS P2 MR stereo calls 46/50
+PASS P2 MR stereo triangles 47692/55000
+PASS P2 VR fallback stereo calls 50/50
+PASS P2 VR fallback stereo triangles 51576/55000
+PASS P3 pond incl. actors and full school 13686/16000
+PASS P3 MR stereo calls 46/50
+PASS P3 MR stereo triangles 49216/55000
+PASS P3 VR fallback stereo calls 50/50
+PASS P3 VR fallback stereo triangles 53100/55000
+PASS P4 pond incl. actors and full school 14144/16000
+PASS P4 MR stereo calls 46/50
+PASS P4 MR stereo triangles 50132/55000
+PASS P4 VR fallback stereo calls 50/50
+PASS P4 VR fallback stereo triangles 54016/55000
+PASS P5 pond incl. actors and full school 12378/16000
+PASS P5 MR stereo calls 44/50
+PASS P5 MR stereo triangles 46600/55000
+PASS P5 VR fallback stereo calls 48/50
+PASS P5 VR fallback stereo triangles 50484/55000
+PASS Max texture dimension (px) 512/512
+PASS All dist bytes 1594965/12582912

@@ -63,8 +63,8 @@ export class Parts {
     return this.part(new SphereGeometry(shell,s,h),c,x,y,z,rx,ry,rz,ax,ay,az,this.rounded?tag+20:tag)
   }
 
-  box(c:number,x:number,y:number,z:number,w:number,h:number,d:number,r=0,ax=0,ay=0,az=0) {
-    return this.part(r ? new RoundedBoxGeometry(w,h,d,1,r) : new BoxGeometry(w,h,d),c,x,y,z,1,1,1,ax,ay,az)
+  box(c:number,x:number,y:number,z:number,w:number,h:number,d:number,r=0,ax=0,ay=0,az=0,tag=0) {
+    return this.part(r ? new RoundedBoxGeometry(w,h,d,1,r) : new BoxGeometry(w,h,d),c,x,y,z,1,1,1,ax,ay,az,tag)
   }
 
   stick(c:number,x:number,y:number,z:number,X:number,Y:number,Z:number,r:number,end=r,segments=8,caps=true,tag=0) {

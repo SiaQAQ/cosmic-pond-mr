@@ -48,6 +48,7 @@ export class ToyComedyAudioSynth implements IToyComedyAudioHaptics {
     try {
       if(!this.ctx){
         const ctx=this.ctx=new AudioContext()
+        this.renderBoop(ctx)
         this.output=ctx.createGain()
         this.output.gain.value=.58
         this.output.connect(ctx.destination)
@@ -138,17 +139,89 @@ export class ToyComedyAudioSynth implements IToyComedyAudioHaptics {
     this.chirp(913,455,.15,.087,.07,true)
     this.pulseHaptic('left',.21,39)
   }
-  playBoopBotGibberish(reversed:boolean) {
+  private syllables?:AudioBuffer
+  private backwards?:AudioBuffer
+  private nextBackwards=false
+  private readonly speak=()=>{
+    const ctx=this.ctx,clip=this.nextBackwards?this.backwards:this.syllables
+    if(!ctx||!this.enabled||!this.output||!clip)return
+    const voice=ctx.createBufferSource()
+    voice.buffer=clip
+    voice.connect(this.output)
+    voice.start()
+  }
+  /** Render the bot's own five nonsensical chirps once on audio unlock.
+   * The tape plays those exact samples in reverse (including the envelope). */
+  private renderBoop(ctx:AudioContext){
+    const sr=ctx.sampleRate,n=Math.ceil(sr*.524)
+    const forward=this.syllables=ctx.createBuffer(1,n,sr)
+    const backward=this.backwards=ctx.createBuffer(1,n,sr)
+    const a=forward.getChannelData(0),b=backward.getChannelData(0)
     for(let i=0;i<5;i++){
-      const n=284+Math.random()*245
-      this.chirp(n,n*(i%2?.63:1.75),.114,.061,i*.078,true,reversed?.073:.014)
-      this.chirp(n*1.93,n*1.84,.106,.028,i*.078,false,reversed?.067:.017)
+      const hz=302+191*Math.random(),start=Math.floor(i*.097*sr)
+      for(let j=0;j<sr*.124;j++){
+        const t=j/sr,u=t/.124,ph=6.283185*hz*t*(1+(i%2?-.23:.395)*u)
+        const envelope=Math.sin(Math.PI*Math.min(1,u*2.9)*.5)*(1-u)**2
+        a[start+j]=a[start+j]!+envelope*(.102*Math.sin(ph)+.047*Math.sin(1.93*ph))
+      }
     }
+    for(let i=0;i<n;i++) b[n-1-i]=a[i]!
+  }
+  playBoopBotGibberish(reversed:boolean) {
+    if(!this.enabled)return
+    this.nextBackwards=reversed
+    queueMicrotask(this.speak)
+  }
+  playGasp(){
+    this.spray(.19,.62)
+    for(let i=0;i<3;i++) this.chirp(211+i*68,529+i*96,.31,.11,.25*i,true,.094)
+    this.pulseHaptic('left',.17,103)
+  }
+  playScream(){
+    this.chirp(261,648,.29,.116,0,true,.039)
+    this.chirp(621,875,.434,.099,.206,true,.128)
+    this.chirp(886,338,.623,.096,.502,true,.088)
+    this.chirp(1385,602,.662,.047,.55,false,.109)
+    this.pulseHaptic('right',.32,143)
+  }
+  playDeflect(){
+    this.spray(.24,.173)
+    this.chirp(206,915,.191,.11)
+    this.chirp(356,1148,.175,.094,.084,true)
+    this.pulseHaptic('left',.32,63)
+  }
+  playRewind(){
+    this.chirp(1022,103,.467,.091,0,true,.105)
+    this.chirp(1362,521,.418,.058,.071)
+    this.playBoopBotGibberish(true)
+    this.pulseHaptic('left',.21,116)
+  }
+  playChicken(){
+    for(let i=0;i<3;i++) this.chirp(971-56*i,468+i*66,.236,.102,i*.127,true,.015)
+    this.pulseHaptic('left',.21,86)
   }
   playMiss(){
     this.chirp(606,302,.219,.087,0,true)
     this.chirp(373,136,.277,.072,.126,true)
     this.pulseHaptic('right',.21,64)
+  }
+  playLineStrain(){
+    this.chirp(683,1630,.105,.065,0,true,.012)
+    this.chirp(1410,1094,.19,.052,.082,true,.018)
+    this.chirp(1177,1567,.078,.038,.16,true,.014)
+  }
+  playSprinkle(){
+    this.spray(.24,.45)
+    for(let i=0;i<6;i++) this.chirp(320+87*i,600+137*i,.135,.081,.066*i)
+    this.pulseHaptic('left',.18,65)
+  }
+  playStamp(){
+    this.spray(.42,.27)
+    this.chirp(231,66,.19,.19,0,true,.003)
+    this.chirp(482,656,.27,.11,.08)
+    this.chirp(982,1202,.29,.089,.15)
+    this.chirp(1690,2113,.4,.06,.22)
+    this.pulseHaptic('left',.42,88)
   }
   playCoin(){
     this.chirp(1048,1135,.131,.071)

@@ -1,3 +1,7 @@
+import { frameEvidence } from './frame-evidence.mjs'
+import { oddityEvidence } from './oddity-evidence.mjs'
+import { playVoyage } from './play-voyage.mjs'
+import { worldEvidence } from './world-evidence.mjs'
 import { chromium } from 'playwright-core'
 import { fishingEvidence } from './fishing-evidence.mjs'
 import { endurance } from './endurance.mjs'
@@ -14,9 +18,9 @@ import { once } from 'node:events'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
 
-const path=resolve('docs/captures')
+const path=resolve('docs/captures/m3')
 await mkdir(path,{recursive:true})
-const dist=resolve('dist')
+const dist=resolve(process.env.POND_CAPTURE_DIST??'dist')
 assert(existsSync(resolve(dist,'index.html')), 'Run npm run build first')
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'}
 const server=createServer(async (req,res)=>{
@@ -114,7 +118,21 @@ try {
     await page.waitForFunction(()=>window.pondReport().pond?.openProgress===1)
   }
 
-  if(process.argv.includes('--audio')){
+  if(process.argv.includes('--voyage')){
+    const run=await playVoyage({page,visit,read,shoot,width,height})
+    assert.deepEqual(errors,[])
+    await writeFile(resolve(path,'voyage.json'),JSON.stringify({browser:browser.version(),run,results},null,2)+'\n')
+  }else if(process.argv.includes('--frames')){
+    const frames=await frameEvidence({page,visit,read})
+    assert.deepEqual(errors,[])
+    await writeFile(resolve(path,'frames.json'),JSON.stringify({browser:browser.version(),width,height,...frames},null,2)+'\n')
+  }else if(process.argv.includes('--oddities')){
+    await oddityEvidence({page,visit,read,shoot})
+    assert.deepEqual(errors,[])
+  }else if(process.argv.includes('--worlds')){
+    await worldEvidence({page,visit,read,shoot,width,height,path})
+    assert.deepEqual(errors,[])
+  }else if(process.argv.includes('--audio')){
     const meter=await audioEvidence(page,pathToFileURL(resolve(dist,'星塘开洞.html')).href)
     assert.deepEqual(errors,[])
     await writeFile(resolve(path,'audio.json'),JSON.stringify({browser:browser.version(),...meter},null,2)+'\n')
@@ -149,6 +167,8 @@ try {
   assert((await read()).desk,'desk preview was not placed')
   await shoot('sim_desk_preview')
   await fishingEvidence({visit,page,read,shoot,c,width,height})
+  await worldEvidence({page,visit,read,shoot,width,height,path})
+  await oddityEvidence({page,visit,read,shoot})
   await visit('showcase=1')
   await shoot('showcase_assets',0)
   await page.locator('.specimen').first().click()
@@ -160,6 +180,17 @@ try {
   await shoot('showcase_toaster',0)
   await page.click('#all')
   assert.equal(await page.locator('.specimen:visible').count(),8)
+  const inspected=new Set()
+  for(let rack=0;rack<6;rack++){
+    await page.click('[data-rack="'+rack+'"]')
+    const visible=page.locator('.specimen:visible')
+    assert.equal(await visible.count(),rack?6:8)
+    for(const text of (await visible.allTextContents()).slice(0,rack?6:5))inspected.add(text)
+    if(rack)await shoot(rack<5?'showcase_p'+(rack+1):'showcase_oddities',0,false,330)
+  }
+  assert.equal(inspected.size,31)
+  await page.locator('.specimen:visible').last().click()
+  await shoot('showcase_angler',0,false,320)
   await visit('')
   assert.equal((await read()).mode,'desktop_sim')
   // A second entry can be opened from Finder with no listening server.
@@ -181,16 +212,22 @@ try {
   assert(offlineId)
   await page.keyboard.press('g')
   await page.waitForFunction(()=>window.pondReport().game.body==='held')
-  await page.keyboard.press('f')
+  await page.keyboard.press('t')
   await page.waitForFunction(()=>window.pondReport().game.deskCount===1)
   await page.reload()
   await page.waitForFunction(()=>window.pondReport?.().fps>0)
   assert.equal((await read()).game.deskCount,1)
-  await page.keyboard.press('e')
-  await page.click('[data-fish="0"]')
+  await page.keyboard.press('s')
+  await page.waitForSelector('#workshop[open]')
+  await page.click('[data-fish]')
   await page.waitForFunction(()=>window.pondReport().game.body==='held')
   assert.equal((await read()).game.pending,offlineId)
-  await page.keyboard.press('s')
+  await page.keyboard.press('b')
+  await page.waitForFunction(()=>window.pondReport().game.basket===1)
+  await page.keyboard.press('k')
+  await page.waitForSelector('#workshop[open]')
+  await page.click('[data-sell-fish]')
+  await page.click('#close')
   await page.waitForFunction(()=>window.pondReport().game.coins>0)
   console.log('PASS offline cast, hook, motor, grab, tank, reload, recover and settle')
   await page.click('#route')

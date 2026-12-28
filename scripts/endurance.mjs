@@ -21,35 +21,70 @@ export async function endurance({visit,page,read,shoot,c,width,height}){
   }
   const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('cosmic-pond-mr.v1')))
   const summary={missed:false,snapped:false,manual:false,drag:false,caught:0,sold:0,
-    earned:0,spent:0,tankPeak:0,allSpecies:{},upgrades:0,baits:1}
+    earned:0,spent:0,clue:false,chums:0,orders:0,tankPeak:0,allSpecies:{},upgrades:0,baits:1}
   const shot=async(name,delay=240)=>shoot(name,1,false,delay)
   const hit=async()=>{
     if((await read()).desk) await page.click('#stow')
-    await page.mouse.click(...screen([-.41,0,-.256]))
+    const clue=(await game()).kingReady
+    if(clue) summary.clue=true
+    await page.mouse.click(...screen(clue?[.57*1.07,0,-.19*1.07]:[-.41,0,-.256]))
     await phase('bite_window')
+    if(clue) assert((await game()).kingStrike,'cast into the gold ring did not attract the king')
     await page.keyboard.press('Space')
     await phase('reeling_fight')
   }
   const landed=async()=>{
-    await body('leaping')
+    await body('dangling')
     const s=await game()
     assert(s.pending && s.species)
+    if(s.kingStrike) assert.equal(s.species,'crooked_king')
     summary.caught++
     summary.allSpecies[s.species]=(summary.allSpecies[s.species]??0)+1
     return s
   }
-  const sell=async()=>{
-    const s=await game()
-    const value=Number(await page.textContent('#price'))
-    assert(value>0)
-    await page.keyboard.press('s')
-    await page.keyboard.press('s')
-    await phase('idle')
+  const sale=async(all=false,confirm=false)=>{
+    const s=await game(),q=s.quote
+    assert(q.coins>0 && q.count)
+    if(!all) assert.equal(q.count,1)
+    if(all) {
+      await page.click('#sellAll')
+      assert.equal((await game()).coins,s.coins)
+      if(confirm){
+        await shot('sim_confirm_sale')
+        await page.click('#backSale')
+        assert.deepEqual((await game()).quote,q)
+        await page.click('#sellAll')
+      }
+      await page.click('#confirmSale')
+    } else await page.click('[data-sell-fish]:enabled')
     const after=await game()
-    assert.equal(after.coins,s.coins+value)
+    assert.equal(after.coins,s.coins+q.coins)
+    assert.equal(after.shop.stardust,s.shop.stardust+q.dust)
+    assert.equal(after.quote.count,0)
     assert.equal(after.pending,null)
-    summary.sold++
-    summary.earned+=value
+    if(q.dust) {
+      assert.notEqual(after.order.speciesId,s.order.speciesId)
+      assert.equal(after.shop.orderProgress,0)
+      summary.orders++
+    }
+    summary.sold+=q.count
+    summary.earned+=q.coins
+    return q
+  }
+  const catchAndSell=async()=>{
+    assert(summary.caught<120,'unexpectedly slow upgrade progression')
+    await hit()
+    await landed()
+    await page.keyboard.press('g')
+    await body('held')
+    await page.keyboard.press('b')
+    await phase('idle')
+    await page.keyboard.press('k')
+    await sale()
+    await page.click('#close')
+  }
+  const afford=async cost=>{
+    while((await game()).coins<cost) await catchAndSell()
   }
   const enableAuto=async()=>{
     await page.keyboard.press('e')
@@ -98,13 +133,15 @@ export async function endurance({visit,page,read,shoot,c,width,height}){
   await crank(false)
   const first=await landed()
   summary.manual=true
-  await body('bouncing')
-  await page.click('#summon')
-  await page.waitForTimeout(590)
-  const {tank,position}=await game()
-  await page.mouse.move(...screen(position))
+  // Drag the actual suspended fish. Crossing the drag threshold brings
+  // the aquarium into reach, so the drop only needs one pointer gesture.
+  const start=screen((await game()).position)
+  await page.mouse.move(...start)
   await page.mouse.down()
-  await page.mouse.move(...screen(tank),{steps:18})
+  await page.mouse.move(start[0]+16,start[1]+4)
+  await body('held')
+  await page.waitForTimeout(510)
+  await page.mouse.move(...screen((await game()).tank),{steps:18})
   await page.mouse.up()
   await phase('idle')
   assert.equal((await save()).m2.tank[0].instanceId,first.pending)
@@ -114,7 +151,9 @@ export async function endurance({visit,page,read,shoot,c,width,height}){
   for(let i=1;i<8;i++){
     await hit()
     const s=await landed()
-    await page.keyboard.press('f')
+    await page.keyboard.press('g')
+    await body('held')
+    await page.keyboard.press('t')
     await phase('idle')
     const current=await save()
     assert.equal(current.m2.tank[i].instanceId,s.pending)
@@ -124,47 +163,99 @@ export async function endurance({visit,page,read,shoot,c,width,height}){
   }
   await shot('sim_tank_full',850)
   await page.click('#shop')
-  assert.equal(await page.locator('#residents button').count(),8)
+  assert.equal(await page.locator('#residents [data-fish]').count(),4)
+  await page.click('[data-turn="1"]')
+  assert.equal(await page.locator('#residents [data-fish]').count(),4)
+  await page.click('[data-turn="-1"]')
+  await page.click('[data-lock][data-row="0"]')
+  assert.equal((await game()).quote.count,7)
   await shot('sim_residents')
   await page.click('#close')
   await visit('sim=1')
   const saved=await save()
   assert.equal(saved.m2.tank.length,8)
   assert.equal(new Set(saved.m2.tank.map(f=>f.instanceId)).size,8)
+  assert.deepEqual(saved.shop.locked,[first.pending])
   assert((await game()).auto)
   await hit()
   const ninth=await landed()
-  await page.keyboard.press('f')
-  assert.equal((await game()).pending,ninth.pending)
-  assert(await page.isDisabled('#keep'))
-  await body('bouncing')
-  await page.click('#summon')
+  await page.keyboard.press('g')
+  await body('held')
   await shot('sim_ninth_fish',520)
-  await sell()
+  assert(await page.locator('#keep').isHidden())
+  await page.keyboard.press('t')
+  await phase('idle')
   assert.equal((await game()).deskCount,8)
-  for(let i=7;i>=0;i--){
-    await page.click('#shop')
-    await page.click('[data-fish="'+i+'"]')
-    await body('held')
-    assert.equal((await game()).pending,saved.m2.tank[i].instanceId)
-    await sell()
-  }
+  assert.equal((await game()).coins,0)
+  assert.equal((await save()).shop.basket[0].instanceId,ninth.pending)
+  await page.mouse.click(...screen((await game()).bot))
+  await page.waitForSelector('#workshop[open]')
+  await shot('sim_basket_and_tank',365)
+  const bulk=await sale(true,true)
+  assert.equal(bulk.count,8)
+  assert.equal(bulk.tankCount,7)
+  assert.equal((await game()).deskCount,1)
+  assert.equal((await save()).m2.tank[0].instanceId,first.pending)
+  await shot('sim_order_receipt')
+  await page.click('[data-lock]')
+  await sale()
+  await page.click('#close')
   assert.equal((await game()).deskCount,0)
   console.log('PASS 8 residents, reload, overflow protection, 9 exact-once sales, earned',summary.earned)
+  while(!(await game()).pass.canBuy) {
+    assert(summary.caught<24,'first stage could not be completed')
+    await catchAndSell()
+  }
+  const qualified=await game()
+  assert(qualified.pass.caught>=4 && qualified.pass.hasKing)
+  await page.keyboard.press('k')
+  await page.click('[data-tab="pass"]')
+  await shot('sim_pass_eligible',320)
+  await page.click('[data-pass="pass_p2"]')
+  await page.waitForSelector('.stamp.issued')
+  await shot('sim_pass_stamp',670)
+  await page.click('#close')
+  summary.spent+=120
+  summary.passCatch=summary.caught
+  assert.equal((await game()).coins,qualified.coins-120)
+  await visit('sim=1')
+  assert.deepEqual((await game()).shop.unlockedPasses,['pass_p1','pass_p2'])
+  assert.deepEqual((await game()).unlockedPonds,['shroomlight_reef','cosmic_ramen_bowl'])
+  assert.equal((await game()).worldId,'shroomlight_reef')
+  assert((await game()).auto)
+  console.log('PASS P2 activation, stamp, save and +10% badge after',summary.caught,'catches')
+  for(const [id,price] of [['bubble_chum',25],['calm_mint_drops',35],['giant_puff_treat',50],['rainbow_shiny_flakes',70]]){
+    await afford(price)
+    if((await read()).desk) await page.click('#stow')
+    const before=(await game()).coins
+    await page.keyboard.press('k')
+    await page.click('[data-tab="food"]')
+    await page.click('[data-food="'+id+'"].buy')
+    await page.waitForSelector('#workshop[open]',{state:'detached'})
+    await shot('sim_chum_'+id,410)
+    assert.deepEqual((await game()).shop.activeChum,{id,castsLeft:3})
+    assert.equal((await game()).coins,before-price)
+    summary.spent+=price
+    await visit('sim=1')
+    for(let i=0;i<3;i++){
+      assert.equal((await game()).shop.activeChum.castsLeft,3-i)
+      await catchAndSell()
+    }
+    assert.equal((await game()).shop.activeChum,null)
+    summary.chums++
+    console.log('PASS',id,'3 casts over reload')
+  }
   const buys=[
     ['bait','rewind_battery',32],['rod',2,28],['rod',3,65],['tuner',2,24],['tuner',3,58],
     ['bait','mini_duck_lure',65],['rod',4,135],['tuner',4,120],['bait','cheese_puff',12],
     ['bait','noodle_knot',16],['bait','catnip_marble',24],
   ]
   for(const [key,value,cost] of buys){
-    while((await game()).coins<cost){
-      assert(summary.caught<90,'unexpectedly slow upgrade progression')
-      await hit()
-      await landed()
-      await sell()
-    }
+    await afford(cost)
     const before=(await game()).coins
     await page.click('#shop')
+    await page.click(key==='bait'?'[data-tab="food"]':'[data-tab="gear"]')
+    if(key==='bait') await page.click('#lures')
     await page.click(key==='bait'?'[data-bait="'+value+'"]':'[data-track="'+key+'"]')
     assert.equal((await game())[key],value)
     assert.equal((await game()).coins,before-cost)
@@ -182,10 +273,14 @@ export async function endurance({visit,page,read,shoot,c,width,height}){
   assert.equal((await save()).m2.baits.length,6)
   await shot('sim_upgraded')
   await page.click('#shop')
+  await page.click('[data-tab="food"]')
+  await page.click('#lures')
   for(const id of (await save()).m2.baits){
     if(id!==(await game()).bait) await page.click('[data-bait="'+id+'"]')
   }
   assert.equal((await game()).coins,end.coins)
+  await shot('sim_all_lures')
+  await page.click('[data-tab="gear"]')
   await shot('sim_upgrades_full')
   await page.click('#close')
   const state=await save()

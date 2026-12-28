@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星塘开洞 · 五站试玩手册</title>
+<link rel="icon" href="../pond.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#193f49;--muted:#54707a;--sea:#076b67;--milk:#fffdf5;--shade:0 10px 24px #204a4710,0 2px 3px #204a470b}
+body{margin:0;color:var(--ink);font:16px/1.53 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(ellipse at 2% 12%,#ccefe6b8,transparent 56%),radial-gradient(ellipse at 88% 110%,#ffdec29c,transparent 53%),#faf6e9;min-height:100svh}
+button,a{font:inherit;font-weight:650;color:inherit;cursor:pointer;text-decoration:none}
+button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #bf633a;outline-offset:3px}
+a,button{transition:background .15s,transform .15s}
+.wrap{width:min(1280px,94%);margin:auto;padding:26px 0 34px}
+header,.brand,.play,.bar,.subhead,footer,.facts,.device,.shots{display:flex;align-items:center}
+header,.bar,.subhead,footer{justify-content:space-between;gap:12px}
+.brand{gap:14px}
+.brand img{width:62px;height:62px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,2.4vw,35px);line-height:1.28;letter-spacing:.055em;font-weight:850}
+.brand p{font-size:13px;font-weight:650;color:var(--sea);letter-spacing:.11em}
+.play{justify-content:center;gap:12px;border-radius:22px;background:#156a66;color:white;padding:13px 22px;box-shadow:0 4px #0e4b4d}
+.play:hover{background:#0b7874;transform:translateY(-1px)}
+.play span{font-size:20px;line-height:1}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:27px 0 21px}
+nav a{display:flex;align-items:center;justify-content:center;gap:clamp(5px,.68vw,14px);border:2px solid #fffaf0;border-radius:21px;padding:12px 4px;background:var(--milk);box-shadow:0 3px 4px #29463d09}
+nav a:hover{background:var(--tint)}
+nav a[aria-current]{background:var(--tint);border-color:#26655e;box-shadow:0 3px #26655e;transform:translateY(-2px)}
+nav svg{width:clamp(36px,3.8vw,54px);max-width:33%;height:auto}
+nav small{display:block;color:#426367;font-size:12px;line-height:1.5;white-space:nowrap;letter-spacing:.01em}
+nav b{display:block;white-space:nowrap;font-size:clamp(14px,1.22vw,18px)}
+.layout{display:grid;grid-template-columns:1.95fr 1fr;gap:20px}
+figure,article,.controls{background:var(--milk);border-radius:26px;box-shadow:var(--shade);overflow:hidden;margin:0;border:1px solid #ffffffa1}
+figure{display:flex;flex-direction:column;justify-content:center}
+.screen{background:#f8ecd5;position:relative;display:grid;place-items:center;aspect-ratio:5/3;width:100%;isolation:isolate;overflow:hidden}
+.screen img,video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+video{background:#152e37}
+[hidden]{display:none!important}
+#openPicture{position:absolute;right:13px;bottom:13px;color:white;background:#193f49d9;padding:5px 12px;border-radius:30px;font-size:13px}
+.bar{margin:auto 0 0;padding:14px;flex-wrap:wrap}
+.shots{gap:4px;flex-wrap:wrap}
+.shots button,.device button{border-radius:60px;font-size:14px;padding:8px 13px}
+.shots button[aria-pressed=true],.shots button:hover{background:#d7eee6;color:#105652}
+#watch{font-size:14px;background:#ffdd7d;border-radius:16px;padding:9px 16px;flex-shrink:0}
+#watch:hover{background:#ffcb54}
+#watch:disabled{opacity:.55;cursor:default}
+article{padding:24px 25px;display:flex;flex-direction:column;gap:15px;position:relative}
+article{background:radial-gradient(circle at calc(100% - 40px) 25px,color-mix(in srgb,var(--color),white 23%) 0,transparent 133px),var(--milk)}
+.device button{transition:none}
+#join{font-size:14px;line-height:1.75;color:#244e55;border-radius:15px;padding:12px 15px;margin-top:12px;background:#e1f3eb;overflow-wrap:anywhere}
+#join b{color:#145853}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+.switch .device button{font-size:13px;padding:5px 11px}
+article>*{position:relative}
+.overline{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;letter-spacing:.065em;color:#3b625e}
+#station{background:var(--color);padding:4px 11px;border-radius:11px}
+h2{font-size:clamp(23px,2.1vw,30px);line-height:1.25;letter-spacing:.02em}
+#entry{font-size:14px;color:var(--muted);margin-top:7px;line-height:1.65}
+.target{border-radius:16px;background:#f8f2e3;padding:13px 16px;display:grid;gap:3px}
+.target b{font-size:17px}
+.target span{font-size:14px;color:#865221;font-weight:670}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:12px;line-height:1.67;font-size:15px}
+li{padding-left:21px;position:relative}
+li:before{content:"";background:#efa551;width:9px;height:9px;border-radius:50%;position:absolute;top:.51em;left:1px}
+li:last-of-type:before{background:#37a595}
+#action{font-weight:680}
+#caption{margin-top:auto;padding-top:13px;border-top:1px dashed #c3cdc5;font-size:13px;color:var(--muted)}
+.controls{margin-top:20px;padding:17px 23px}
+.device{background:#e8eee7;border-radius:40px;padding:3px;white-space:nowrap}
+.device button{padding:6px 16px;color:#46605c}
+.device button[aria-pressed=true]{color:white;background:#1f625e}
+.subhead{font-size:18px;font-weight:800}
+.facts{justify-content:space-between;align-items:stretch;gap:20px;margin-top:12px}
+.facts p{flex:1;font-size:14px;color:#385a61;line-height:1.72}
+.facts b{display:block;color:var(--sea);margin-bottom:2px}
+footer{padding:17px 5px 0;font-size:12px;color:var(--muted)}
+footer a{border-bottom:1px solid #9fae9e;white-space:nowrap}
+@media(min-width:1040px) and (max-width:1170px){article{gap:10px;padding:19px}.shots button{font-size:13px;padding:7px 9px}#watch{padding:8px 10px}}
+@media(max-width:1039px){
+ .wrap{width:min(900px,95%);padding-top:18px}
+ nav{grid-template-columns:repeat(3,1fr);margin:18px 0;gap:9px}
+ nav a{justify-content:start;padding:9px 18px;gap:12px}
+ nav b{font-size:16px}
+ .layout{display:flex;flex-direction:column;gap:15px}
+ article{gap:11px}
+ .facts{gap:12px}
+}
+@media(max-width:660px){
+ .wrap{width:94%;padding:13px 0 21px}
+ .brand{gap:7px}
+ .brand img{width:39px;height:39px}
+ h1{font-size:20px}
+ .brand p{font-size:10px;letter-spacing:.02em}
+ .play{font-size:12px;padding:8px 11px;gap:4px;border-radius:14px}
+ .play span{font-size:14px}
+ nav{gap:6px;margin:16px 0 13px}
+ nav a{flex-direction:column;padding:7px 2px;text-align:center;gap:1px;border-radius:16px}
+ nav b{font-size:13px}
+ nav small{font-size:10px}
+ nav svg{width:35px}
+ figure,article,.controls{border-radius:18px}
+ .bar{gap:8px;padding:9px 9px 11px;flex-direction:column}
+ .shots{width:100%;justify-content:space-between;gap:1px}
+ .shots button{font-size:12px;padding:7px 6px}
+ #watch{width:100%;font-size:13px;padding:9px}
+ #openPicture{font-size:11px;right:7px;bottom:7px;padding:3px 7px}
+ article{padding:16px}
+ .controls{padding:15px;margin-top:15px}
+ .subhead{font-size:16px}
+ .device button{padding:6px 10px;font-size:13px}
+ .facts,footer{flex-direction:column;align-items:start}
+ .facts{gap:7px}
+ .facts b{display:inline;margin-right:8px}
+}
+@media(max-width:395px){.switch .device button{font-size:12px;padding:4px 8px}.overline{gap:4px;letter-spacing:0;font-size:11px}}
+@media(max-width:365px){.brand img{display:none}.play{font-size:11px}nav b{font-size:12px}.shots button{font-size:11px;padding:7px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="../pond.svg" alt=""><div><h1>星塘开洞</h1><p>M3　五站试玩手册</p></div></div>
+    <a class="play" href="../dist/星塘开洞.html">打开桌面游戏 <span>↗</span></a>
+  </header>
+  <nav aria-label="选一个星塘查看">
+      <a href="#p1" style="--tint:#c9efe2"><svg class="toy-icon" aria-hidden="true" viewBox="0 0 52 52" style="stroke:none"><path d="M21 18h10l4 24H17z" fill="#ffefc2"/><path d="M5 26A21 21 0 0 1 47 26Q25 32 5 26" fill="#ff8589"/><circle cx="17" cy="17" r="5" fill="#fff0d0"/><circle cx="33" cy="14" r="4" fill="white"/><path d="M23 33v2m6-2v2" stroke="#254855" stroke-width="2.5"/></svg><span><small>P1　初始开放</small><b>蘑菇星湖</b></span></a>
+      <a href="#p2" style="--tint:#ffedb3"><svg class="toy-icon" aria-hidden="true" viewBox="0 0 52 52" style="stroke:none"><path d="M33 25 44 5m-6 22L50 9" stroke="#b26338" stroke-width="3"/><path d="M6 22Q14 7 24 14t20 8" stroke="#ffbd45" stroke-width="7"/><circle cx="19" cy="18" r="10" fill="#fffae9"/><circle cx="19" cy="18" r="6" fill="#ffab31"/><path d="M4 21q4 25 22 25t22-25z" fill="#ef7561"/><path d="M4 22h44M11 35h30M19 46h14" stroke="#fff8d9" stroke-width="3"/><path d="M20 28v2m12-2v2" stroke="#7e353b" stroke-width="3"/></svg><span><small>P2　120 星币</small><b>拉面浓汤池</b></span></a>
+      <a href="#p3" style="--tint:#ffdbc0"><svg class="toy-icon" aria-hidden="true" viewBox="0 0 52 52" style="stroke:none"><path d="m26 1 6 9 11-2 1 11 8 7-8 7-1 11-11-2-6 9-6-9-11 2-1-11-8-7 8-7L9 8l11 2z" fill="#ee9747"/><circle cx="26" cy="26" r="17" fill="#ffd867"/><path d="M19 20v4m14-4v4" stroke="#733f38" stroke-width="4"/><ellipse cx="26" cy="32" rx="4" ry="5" fill="#733f38"/></svg><span><small>P3　260 星币</small><b>太阳芝士湾</b></span></a>
+      <a href="#p4" style="--tint:#e5dcff"><svg class="toy-icon" aria-hidden="true" viewBox="0 0 52 52" style="stroke:none"><circle cx="24" cy="27" r="21" fill="#968fdb"/><circle cx="17" cy="18" r="6" fill="#6d67a9"/><circle cx="33" cy="32" r="4" fill="#766db3"/><circle cx="17" cy="36" r="3" fill="#7465a8"/><circle cx="39" cy="10" r="9" fill="#60d7e5"/><circle cx="36" cy="7" r="3" fill="white"/></svg><span><small>P4　420 星币</small><b>水泡月球坑</b></span></a>
+      <a href="#p5" style="--tint:#bde9eb"><svg class="toy-icon" aria-hidden="true" viewBox="0 0 52 52" style="stroke:none"><rect x="2" y="8" width="48" height="36" rx="8" fill="#62b8a7"/><rect x="6" y="12" width="40" height="20" rx="5" fill="#fff1cb"/><circle cx="16" cy="22" r="6" fill="#274d58"/><circle cx="36" cy="22" r="6" fill="#274d58"/><path d="M16 37h20" stroke="#205a65" stroke-width="4"/></svg><span><small>P5　620 星币</small><b>时光复古池</b></span></a>
+      <a href="#toys" style="--tint:#f9deea"><svg class="toy-icon" aria-hidden="true" viewBox="0 0 52 52" style="stroke:none"><path d="m15 19-4-12m26 12 4-12" stroke="#326469" stroke-width="3"/><circle cx="11" cy="6" r="4" fill="#ff988b"/><circle cx="41" cy="6" r="4" fill="#ffcf4f"/><rect x="1" y="21" width="50" height="16" rx="7" fill="#77decb"/><rect x="5" y="12" width="42" height="34" rx="10" fill="#fff4d8"/><rect x="9" y="16" width="34" height="24" rx="7" fill="#254c59"/><path d="m18 19 2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1zm16 0 2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#ffcf4f"/><path d="M23 32q3 4 6 0" stroke="#a5f4e1"/></svg><span><small>✦　6 件藏品</small><b>星际奇物</b></span></a>
+  </nav>
+  <main>
+    <div class="layout">
+      <figure>
+        <div class="screen">
+          <img id="shot" alt="">
+          <video hidden id="film" controls playsinline preload="metadata" src="captures/m3/preview.mp4"></video>
+          <a id="openPicture" target="_blank" rel="noopener">看原图 ↗</a>
+        </div>
+        <figcaption class="bar">
+          <div class="shots" aria-label="选择画面"></div>
+          <button id="watch"></button>
+        </figcaption>
+      </figure>
+      <article aria-live="polite">
+        <div class="switch"><div class="overline"><span id="station"></span> <span id="ticket"></span></div><div class="device" aria-label="切换操作说明"><button id="pc">电脑</button><button id="xr">Quest 3S</button></div></div>
+        <div><h2 id="name"></h2><p id="entry"></p></div>
+        <div class="target"><b id="species"></b><span id="part"></span></div>
+        <ul><li id="spot"></li><li id="action"></li></ul>
+        <p id="caption"></p>
+      </article>
+    </div>
+    <section class="controls">
+      <div class="subhead"><span id="inputName">电脑操作</span></div>
+      <p id="join" hidden><b>进入 MR　</b>电脑和头显接入同一局域网。在项目根目录双击 start-dev.command，Windows 双击 start-dev.cmd。用头显浏览器打开终端打印的 Quest 3S HTTPS 根地址，点「进入 MR 开塘」。继续旧档请使用原来的地址。</p>
+      <div class="facts">
+        <p><b>01　抛竿与收线</b><span id="cast"></span></p>
+        <p><b>02　摘鱼与安置</b><span id="hold"></span></p>
+        <p><b>03　卖鱼与换星</b><span id="shop"></span></p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>桌面实拍与双眼模拟来自独立测试。实录使用已开五站的存档。手册只展示画面，不会修改游戏进度。</span>
+    <a href="captures/m3/preview.mp4">完整实录 · 1 分 22 秒 ↗</a>
+  </footer>
+</div>
+<script>
+const stops=[
+  {name:'蘑菇星湖',cost:0,at:0,entry:'初始开放。旧档已盖拉面池印章的话，可以直接去第二站。',
+  fish:'歪皇冠长脚呆王鱼',part:'软木浮标芯',
+  tip:'攒够 4 种本塘鱼还缺它？找紫蘑菇旁的星形金圈。投进圈里，等它把浮标拉下去。',
+  how:['按住空格看落点，松手抛进金圈。咬钩时再按一下空格，随后按住收线。','左扳机朝地板画个圈。右扳机瞄准金圈，轻甩松手。听见咬钩声就抬腕。'],
+  shots:[['实景','sim_p1_reef'],['金圈','sim_king_clue'],['传说鱼','voyage_p1_part'],['玩具','showcase_assets'],['双眼','synthetic_tour_pond']]},
+  {name:'拉面浓汤池',cost:120,at:2.08,entry:'在蘑菇星湖钓到 4 种本塘鱼，含歪皇冠长脚呆王鱼。M2.5 买过的票继续有效。',
+  fish:'溏心温泉拉面大鳗',part:'防烫弹簧圈',
+  tip:'挂上打结拉面团。蛋黄岛冒出热泡时投进金圈，能精准引来大鳗。收得慢，天上的巨筷就会把鱼夹走。',
+  how:['上钩后马上按住 A 收线。试着等巨筷靠近再收，看看能不能抢回来。','瞄准热泡放开右扳机。上钩后马上按住 A，或左手移到轮轴按扳机快摇。'],
+  shots:[['实景','sim_p2_ramen'],['抢鱼','sim_p2_stolen'],['传说鱼','voyage_p2_part'],['玩具','showcase_p2'],['双眼','synthetic_tour_ramen']]},
+  {name:'惊恐太阳芝士湾',cost:260,at:11.05,entry:'持有前站印章，在拉面浓汤池钓到 3 种本塘鱼，全程累计完成 2 单悬赏。',
+  fish:'社恐拉丝芝士圆鲸',part:'静音软耳塞',
+  tip:'挂膨化芝士球。太阳脸红吸气时，朝它下方的金圈抛竿。每 18 秒一轮，吸气 3 秒后尖叫 3 秒。',
+  how:['尖叫时松开收线键，停转滚轮。太阳一闭嘴，马上按住 A 收线。','尖叫时松开 A，左手停摇。张力上升速度变为三倍，等太阳闭嘴再收。'],
+  shots:[['实景','sim_p3_cheese'],['尖叫','sim_p3_scream'],['传说鱼','voyage_p3_part'],['玩具','showcase_p3'],['双眼','synthetic_tour_sun']]},
+  {name:'失重水泡月球坑',cost:420,at:39.76,entry:'持有前站印章，在太阳芝士湾钓到 4 种本塘鱼，全程累计完成 3 单悬赏。',
+  fish:'反重力太空泡金鱼',part:'微型失重环',
+  tip:'等两颗水球升进客厅，找到裹着橙色金鱼的那颗。泡破之后鱼会留在空中，等咬钩再扬竿。',
+  how:['按住高处的水球，金圈亮起就松手。烤面包机逼近时点它，或按 Q 弹开。','右扳机瞄准水球，亮起金圈后松开。左手离开轮轴，瞄准烤面包机按左扳机。'],
+  shots:[['实景','sim_p4_moon'],['弹开','sim_p4_boop'],['传说鱼','voyage_p4_part'],['玩具','showcase_p4'],['双眼','synthetic_tour_aim']]},
+  {name:'时光倒流复古池',cost:620,at:62.23,entry:'持有前站印章，在月球坑钓到 4 种本塘鱼，全程累计完成 4 单悬赏。',
+  fish:'逆时钟发条腔棘鱼',part:'倒转小发条',
+  tip:'装复古 5 号电池，投进磁带旁的金圈。每 20 秒里有 8 秒倒放。让鱼骨挂在眼前等倒放，它会长成活鱼。',
+  how:['看到 ◀◀ REWIND 就松开收线键，或把滚轮向上滚。等复活后再按 G 摘鱼。','倒放时松开 A，或把轮轴反着摇。鱼骨复活后，左手靠近握住 Grip 摘鱼。'],
+  shots:[['倒放','sim_p5_rewind'],['鱼骨','sim_p5_fossil'],['复活','voyage_p5_part'],['玩具','showcase_p5'],['双眼','synthetic_tour_rewind']]},
+  {name:'星际奇物',cost:0,at:null,entry:'六件奇物会随机闯进五座星塘。想更常遇见它们，可以在商店撒彩虹闪光碎屑。',
+  fish:'会叫的小黄鸡，爱跳水的钓鱼人',part:'奇物不占通行证的本塘鱼种名额',
+  tip:'还有飘丢的粉色烤面包机、失踪的左脚条纹袜、印着头衔的马克杯和昨天过期的彩票。',
+  how:['捧着小黄鸡再按 G，听它叫一声。手里是迷你钓鱼人时按 B，他会跳回洞里，手办仍在篓中。','握住小黄鸡，再扣左扳机。握着迷你钓鱼人时在缸外松开 Grip，看他跳水后去鱼篓找手办。'],
+  shots:[['全家福','showcase_oddities'],['捏鸡','sim_squeak'],['跳水','sim_angler_dive'],['迷你冠','sim_mini_crown'],['巨无霸','sim_giant_crown']]}
+]
+const steps=[
+  ['按住空格看落点，松开抛竿。BOOP! 时按一下扬竿。YOINK! 后长按收线，闪红时松手。','鱼停在眼前后按 G 摘下，拖动旋转。T 入缸，B 进篓。鱼缸最多 8 条。','点小电脑或按 K 开店，P 看通行证。按 [ 和 ] 换星。购票后往返免费。'],
+  ['按住右扳机瞄准，轻甩松开。咬钩抬腕，按住右手 A 辅助收线。左手靠近轮轴可按扳机手摇。','轻提右竿，等鱼挂在眼前。左手靠近后握 Grip，在缸口松开入缸，别处松手进篓。','轻按 X 摆台，左扳机点小电脑。左手离开轮轴和水族台，横拨左摇杆换星。回中再拨可换下一站。']
+]
+const el=id=>document.getElementById(id)
+const text=(id,value)=>{el(id).textContent=value}
+const links=[...document.querySelectorAll('nav a')]
+const set=(b,on)=>b.setAttribute('aria-pressed',String(on))
+const film=el('film')
+const watch=el('watch')
+let index=0,device=0
+function controls(mode){
+  device=mode
+  set(el('xr'),!!device)
+  set(el('pc'),!device)
+  el('join').hidden=!device
+  text('inputName',device?'Quest 3S 手柄操作':'电脑操作')
+  text('action',stops[index].how[device])
+  const inputs=['cast','hold','shop']
+  inputs.forEach((id,i)=>text(id,steps[mode][i]))
+}
+function showShot(i){
+  film.pause()
+  film.hidden=true
+  watch.textContent=stops[index].at===null?'▶　播放五站实录':'▶　从本站播放'
+  el('shot').hidden=el('openPicture').hidden=false
+  const [label,file]=stops[index].shots[i]
+  el('shot').src=el('openPicture').href='captures/m3/'+file+'.png'
+  el('shot').alt=stops[index].name+' · '+label
+  document.querySelectorAll('.shots button').forEach((b,j)=>set(b,j===i))
+  text('caption',file.startsWith('synthetic_')?'合成双眼示意，白色区域在 MR 中显示真实房间。':
+    file.startsWith('voyage_')?'空存档实玩渔获，所有星币与印章均在游戏内取得。':
+    file.startsWith('showcase_')?'在游戏中点「玩具陈列」，选择展台后可点单件放大。':
+    index===5?'以八件藏品的测试存档复核互动与尺寸差异。':'桌面 WebGL2 实拍。点「看原图」可放大左上角的性能读数。')
+}
+function navigate(){
+  index=Math.max(0,links.findIndex(a=>a.hash===location.hash))
+  links.forEach((a,i)=>i===index?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+  document.querySelector('article').style.setProperty('--color',links[index].style.getPropertyValue('--tint'))
+  const s=stops[index],odd=index===5
+  text('station',odd?'特别展台':'第 '+(index+1)+' 站')
+  text('ticket',s.cost?'通行证　'+s.cost+' 星币':odd?'跨星系随机出现':'出发地')
+  text('name',s.name)
+  text('entry',s.entry)
+  text('species',s.fish)
+  text('part',odd?s.part:'零件 0'+(index+1)+'　'+s.part)
+  text('spot',s.tip)
+  const buttons=s.shots.map(([name],i)=>{
+    const b=document.createElement('button')
+    b.textContent=name
+    b.onclick=()=>showShot(i)
+    return b
+  })
+  document.querySelector('.shots').replaceChildren(...buttons)
+  showShot(0)
+  controls(device)
+}
+watch.onclick=async()=>{
+  if(!film.hidden){
+    const active=[...document.querySelectorAll('.shots button')].findIndex(b=>b.getAttribute('aria-pressed')==='true')
+    showShot(Math.max(0,active))
+    return
+  }
+  film.hidden=false
+  el('shot').hidden=el('openPicture').hidden=true
+  film.currentTime=stops[index].at??0
+  text('watch','返回实拍图')
+  text('caption','实录使用预先开通五站的测试档。可拖动进度条，也可以点击上方切换星塘。')
+  try{await film.play()}catch{text('caption','使用播放器上的播放键，或打开下方的完整实录。')}
+}
+el('xr').onclick=()=>controls(1)
+el('pc').onclick=()=>controls(0)
+window.addEventListener('hashchange',navigate)
+navigate()
+</script>
+</body>
+</html>

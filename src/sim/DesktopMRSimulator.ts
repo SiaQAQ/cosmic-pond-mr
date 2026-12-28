@@ -4,10 +4,11 @@ import type { Drawing } from '../spatial/Drawing'
 import { LivingRoom } from './LivingRoom'
 import { DESK_Y } from '../spatial/FloorDeskCircleRecognizer'
 import { BOT, TANK, FIRST_FISH, FishingSession } from '../gameplay/FishingSession'
+import { MOON,SUN,RAMEN } from '../gameplay/Voyage'
 import { crankTurn } from '../gameplay/FishingLoopEngine'
 import { DesktopFishingUI } from '../interface/DesktopFishingUI'
 
-type Gesture='rotate'|'draw'|'pick'|'lift'|'turn'|'move'|'crank'
+type Gesture='rotate'|'draw'|'pick'|'lift'|'turn'|'move'|'crank'|'orb'|'boop'
 export class DesktopMRSimulator {
   readonly room=new LivingRoom()
   readonly tools=new HeldTools()
@@ -15,6 +16,8 @@ export class DesktopMRSimulator {
   readonly game:FishingSession
   readonly ui:DesktopFishingUI
   private readonly ray=new Vector3()
+  private readonly palm=new Vector3()
+  private readonly handStart=new Vector3()
   private readonly startPos=new Vector3()
   private readonly focus=new Vector3()
   private readonly pivot=new Vector3()
@@ -24,6 +27,9 @@ export class DesktopMRSimulator {
   private readonly draw:Drawing
   private readonly canvas:HTMLCanvasElement
   private yaw=0
+  private sky=0
+  private lastSky=0
+  private viewChanging=false
   private pitch=.81
   private distance=2.46
   private mode:Gesture|null=null
@@ -63,7 +69,8 @@ export class DesktopMRSimulator {
       if(this.mode || this.inXR || this.ui.open) return
       const g=this.game
       if(g.engine.getPhase()==='reeling_fight'){
-        g.manualDelta+=Math.min(.94,Math.abs(e.deltaY||e.deltaX)*(e.deltaMode===0?.008:.18))
+        const step=e.deltaY||e.deltaX
+        g.manualDelta+=Math.min(.94,Math.abs(step)*(e.deltaMode===0?.008:.18))*(g.rules.timeReversed&&step<0?-1:1)
       }else if(g.body.phase==='held'){
         g.body.zoom(Math.exp(-e.deltaY*.0012))
       }else{
@@ -98,7 +105,12 @@ export class DesktopMRSimulator {
     if(code==='Space'||code==='KeyA') e.preventDefault()
     if(e.repeat) return
     if(code==='Escape'){this.end();g.clearInput();return}
-    if(code==='KeyB'){this.end();g.recast();return}
+    if(code==='KeyB'){
+      this.end()
+      if(g.body.phase==='held') g.send(false)
+      else g.recast()
+      return
+    }
     if(code==='Space'||code==='KeyA'){
       if(this.keyHeld || this.mode) return
       if(code==='KeyA' && g.engine.getPhase()!=='reeling_fight') return
@@ -108,14 +120,22 @@ export class DesktopMRSimulator {
     }
     if(code==='ShiftLeft'||code==='ShiftRight') g.engine.braced=true
     if(this.mode || g.body.transferring) return
+    if(code==='KeyQ') g.nudge()
     if(code==='KeyG') this.grab()
-    if(code==='KeyF') g.send(true)
-    if(code==='KeyS') g.send(false)
+    if(code==='KeyF') g.liftCatch()
+    if(code==='KeyS' || code==='KeyK') this.ui.show('market')
     if(g.engine.attached || g.engine.getPhase()==='charging_cast') return
-    if(code==='KeyE') this.ui.show()
+    if(code==='BracketLeft'||code==='BracketRight'){
+      if(g.cycle(code==='BracketRight'?1:-1))this.stow()
+    }
+    if(code==='KeyP'&&!g.catchRecord) this.ui.show('pass')
+    if(code==='KeyE') this.ui.show('gear')
     if(code==='KeyR') this.reset()
     if(code==='KeyV') this.top()
-    if(code==='KeyT') this.summon()
+    if(code==='KeyT'){
+      if(g.body.phase==='held') g.send(true)
+      else if(!g.catchRecord) this.summon()
+    }
     if(code==='KeyD') this.changeSurface(!this.desk)
     if(code==='KeyH') {this.hideTools=!this.hideTools;this.showTools()}
     if(code==='ArrowRight' || code==='ArrowLeft') {
@@ -128,6 +148,7 @@ export class DesktopMRSimulator {
       if(state) this.draw.pond.openOrMovePond(state.center,Math.min(this.draw.maxRadius,state.radius+(code==='Equal'?.08:-.08)),state.worldId)
     }
   }
+  startSound(){this.play()}
   press(){
     const g=this.game,p=g.engine.getPhase()
     if(this.inXR || this.ui.open || g.body.transferring || g.catchRecord) return
@@ -145,8 +166,7 @@ export class DesktopMRSimulator {
     if(this.game.engine.getPhase()==='charging_cast') this.game.cast()
   }
   grab(){
-    if(this.game.body.phase==='held') this.game.release()
-    else this.game.grab()
+    this.game.grab()
   }
   private makeRay(e:PointerEvent){
     this.ray.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2,.5)
@@ -162,8 +182,14 @@ export class DesktopMRSimulator {
     this.moved=false
     this.makeRay(e)
     this.selected=g.pickDesk(c.position,this.ray)
+    const fishRadius=g.body.phase==='dangling'?.30:.22
     if(e.button!==0 || e.shiftKey && p!=='reeling_fight') this.mode='rotate'
-    else if(p==='bite_window') this.mode='lift'
+    else if(p==='bite_window' || g.body.phase==='lift_wait') this.mode='lift'
+    else if(!this.desk && this.selected<0 && g.canCast && g.rules.target(c.position,this.ray)>=0 && g.charge()){
+      this.mode='orb'
+      g.aimCast(c.position,this.ray)
+    }else if(!this.desk && !g.catchRecord && (this.selected<0 || p==='reeling_fight')
+      && g.rules.obstacle(c.position,this.ray,g.engine.tunerTier>=2) && g.nudge()) this.mode='boop'
     else if(p==='reeling_fight'){
       this.mode='crank'
       this.reel.copy(this.tools.hub).project(c)
@@ -173,8 +199,9 @@ export class DesktopMRSimulator {
         this.reel.x=innerWidth*.5;this.reel.y=innerHeight*.5
       }
     }else if(g.body.phase==='held'){
-      this.mode=this.selected>=BOT?'pick':'turn'
-    }else if(g.body.canGrab && g.offset(c.position,this.ray,g.body.position)<.22){
+      const onFish=g.offset(c.position,this.ray,g.body.position)<.141
+      this.mode=this.selected>=BOT && !onFish?'pick':'turn'
+    }else if(g.body.canGrab && g.offset(c.position,this.ray,g.body.position)<fishRadius){
       this.mode='move'
     }else if(this.selected>=0) this.mode='pick'
     else if(!g.engine.attached && (this.desk || g.canCast) && !this.keyHeld){
@@ -188,9 +215,13 @@ export class DesktopMRSimulator {
     if(this.inXR || this.ui.open || (this.pointer!==-1 && e.pointerId!==this.pointer)) return
     const g=this.game,c=this.camera
     if(!this.mode){
-      if(this.pointer===-1 && this.draw.desk.visible){
+      if(g.body.phase==='lift_wait' && e.movementY<-4) g.liftCatch()
+      if(this.pointer===-1){
         this.makeRay(e)
-        this.canvas.style.cursor=g.pickDesk(c.position,this.ray)>=0?'pointer':'crosshair'
+        const hitFish=g.body.canGrab && g.offset(c.position,this.ray,g.body.position)<(g.body.phase==='dangling'?.30:.22)
+        const hitDesk=this.draw.desk.visible && g.pickDesk(c.position,this.ray)>=0
+        const hitSky=g.rules.obstacle(c.position,this.ray,g.engine.tunerTier>=2)||g.canCast&&g.rules.target(c.position,this.ray)>=0
+        this.canvas.style.cursor=hitFish || hitDesk || hitSky?'pointer':'crosshair'
       }
       return
     }
@@ -203,6 +234,9 @@ export class DesktopMRSimulator {
       this.showTools()
       this.topBtn.setAttribute('aria-pressed','false')
       this.pose()
+    }else if(this.mode==='orb'){
+      this.makeRay(e)
+      g.aimCast(c.position,this.ray)
     }else if(this.mode==='turn'){
       g.body.rotate(dx*.014,dy*.012)
     }else if(this.mode==='move' && this.moved){
@@ -216,13 +250,15 @@ export class DesktopMRSimulator {
       this.cursor.copy(c.position).addScaledVector(this.ray,distance)
       g.body.dragTo(this.cursor)
     }else if(this.mode==='lift' && this.initialY-e.clientY>17){
-      g.hook()
+      if(!g.hook()) g.liftCatch()
     }else if(this.mode==='crank'){
+      if(dy<-9) g.liftCatch()
       const r=this.reel
       if(Math.hypot(e.clientX-r.x,e.clientY-r.y)>14){
         const prev=Math.atan2(this.y-r.y,this.x-r.x)
         const now=Math.atan2(e.clientY-r.y,e.clientX-r.x)
-        g.manualDelta+=Math.abs(crankTurn(prev,now))
+        const delta=crankTurn(prev,now)
+        g.manualDelta+=g.rules.timeReversed?delta:Math.abs(delta)
       }
     }else if(this.mode==='draw' || this.mode==='pick' && this.moved && this.desk && g.body.phase!=='held'){
       this.mode='draw'
@@ -237,20 +273,23 @@ export class DesktopMRSimulator {
     if(e.pointerId!==this.pointer) return
     const g=this.game,c=this.camera
     this.makeRay(e)
-    if(this.mode==='lift') g.hook()
+    if(this.mode==='orb'){
+      this.play()
+      g.cast(c.position,this.ray)
+    }
+    if(this.mode==='lift' && !g.hook()) g.liftCatch()
     if(this.mode==='move'){
       if(!this.moved) g.grab()
       else{
         const pick=g.pickDesk(c.position,this.ray,false)
         g.dragging=false
-        if(pick===BOT || pick===TANK) g.send(pick===TANK)
-        else {g.body.velocity.setScalar(0);g.release()}
+        g.send(pick===TANK)
       }
     }
     if(this.mode==='pick' && !this.moved){
       const target=this.selected
-      if(g.catchRecord && target>=BOT) g.send(target!==BOT)
-      else if(target===BOT) g.chat()
+      if(target===BOT || target===TANK && !g.catchRecord) this.ui.show('market')
+      else if(g.catchRecord && target===TANK) g.send(true)
       else if(target>=FIRST_FISH) g.take(target-FIRST_FISH)
       else this.ui.show(target)
     }
@@ -280,6 +319,7 @@ export class DesktopMRSimulator {
     }
   }
   private end(){
+    if(this.mode==='orb'&&this.game.engine.getPhase()==='charging_cast')this.game.clearInput()
     this.pointer=-1
     this.mode=null
     this.game.dragging=false
@@ -289,8 +329,9 @@ export class DesktopMRSimulator {
   showTools() {
     if(this.inXR) return
     const base=!this.hideTools && !this.overhead
-    this.tools.left.visible=base && (!this.game.autoPlaced || this.game.body.phase==='held')
-    this.tools.right.visible=base && !this.desk && !this.game.autoPlaced
+    const onLine=this.game.body.onLine
+    this.tools.left.visible=base && (!this.game.autoPlaced || this.game.body.phase==='held' || onLine)
+    this.tools.right.visible=base && (!this.desk && !this.game.autoPlaced || onLine)
     this.pose()
   }
   summon(){
@@ -336,7 +377,7 @@ export class DesktopMRSimulator {
     this.changeSurface(false)
     this.draw.pond.visible=false
     this.draw.desk.visible=false
-    this.draw.pond.openOrMovePond([0,0,0],1.07,'shroomlight_reef')
+    this.draw.pond.openOrMovePond([0,0,0],1.07,this.game.workshop.state.selectedPond)
     this.tools.right.visible=this.tools.left.visible=true
     this.pose()
     this.game.recenter(false)
@@ -368,13 +409,36 @@ export class DesktopMRSimulator {
     this.ui.refresh()
     this.pose()
   }
+  update(){
+    if(this.inXR)return
+    if(this.game.draw.pond.travelling || this.viewChanging){
+      this.viewChanging=this.game.draw.pond.travelling
+      this.pose()
+    }
+    this.palmPose()
+  }
+  private palmPose(){
+    if(this.game.body.phase!=='held' || this.game.dragging) return
+    const c=this.camera,hand=this.tools.left, u=Math.min(1,this.game.body.time/.22)
+    this.palm.set(this.draw.desk.visible?-.259:-.054,-.098+.061*Math.sin(u*Math.PI),-.739)
+      .applyQuaternion(c.quaternion).add(c.position)
+    hand.position.lerpVectors(this.handStart,this.palm,u*u*(3-2*u))
+  }
   private pose(){
     const c=this.camera, t=this.tools
-    const yaw=this.yaw, dy=Math.sin(this.pitch), dz=Math.cos(this.pitch)
+    const q=this.game.rules.worldId,u=this.draw.pond.morph.progress
+    const target=this.overhead||this.game.autoPlaced?0:q===MOON?1:q===SUN?.384:q===RAMEN?.25:0
+    this.sky=this.lastSky+(target-this.lastSky)*u*u*(3-2*u)
+    if(u===1)this.lastSky=this.sky
+    const pitch=this.pitch-this.sky*.142
+    const fov=2*Math.atan((.4245+this.sky*.0935)*Math.max(1,1.3/c.aspect))*180/Math.PI
+    if(c.fov!==fov){c.fov=fov;c.updateProjectionMatrix()}
+    const yaw=this.yaw, dy=Math.sin(pitch), dz=Math.cos(pitch)
     // Compose about the floor centre, with room below for the tools.
     const angle=this.pitch-.108*Math.cos(this.pitch)/.69
-    const h=this.distance*Math.cos(angle)
-    c.position.set(Math.sin(yaw)*h,this.distance*Math.sin(angle),Math.cos(yaw)*h).add(this.pivot)
+    const distance=this.distance+this.sky*.285
+    const h=distance*Math.cos(angle)
+    c.position.set(Math.sin(yaw)*h,distance*Math.sin(angle),Math.cos(yaw)*h).add(this.pivot)
     this.focus.copy(c.position)
     this.focus.y-=dy
     this.focus.x-=Math.sin(yaw)*dz
@@ -385,10 +449,12 @@ export class DesktopMRSimulator {
     const reach=aspect<1.17?.72:.67
     const halfY=reach*Math.tan(c.fov*Math.PI/360)
     const horizontal=halfY*aspect*(aspect<1.17?.61:.649)
-    for(const hand of [t.left,t.right]){
+    for(let i=0;i<2;i++){
+      const hand=i?t.right:t.left
       const l=hand===t.left
       if(l && this.game.body.phase==='held' && !this.game.dragging){
-        hand.position.set(this.draw.desk.visible?-.259:-.054,-.098,-.739).applyQuaternion(c.quaternion).add(c.position)
+        this.handStart.set(-horizontal,-halfY*(aspect<1.17?.57:.644),-reach).applyQuaternion(c.quaternion).add(c.position)
+        this.palmPose()
         hand.quaternion.copy(c.quaternion)
         hand.rotateZ(-.61)
         hand.rotateX(-.42)

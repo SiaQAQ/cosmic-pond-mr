@@ -1,4 +1,4 @@
-.showcase #shop,.showcase #haul,.showcase #meter { display:none }
+.showcase #shop,.showcase #haul,.showcase #buffs { display:none }
 button { touch-action:manipulation; -webkit-tap-highlight-color:transparent }
 button:focus-visible,a:focus-visible { outline:3px solid #ed815c; outline-offset:3px }
 button:disabled,button:disabled:hover { cursor:default; transform:none }
@@ -6,6 +6,8 @@ button:disabled,button:disabled:hover { cursor:default; transform:none }
 #shop:disabled { opacity:.66 }
 #shop span { border-left:1px solid #c9d8cb; padding-left:11px; margin-left:3px }
 #shop svg { color:#398583; width:19px }
+#buffs { display:flex; flex-wrap:wrap; gap:6px; pointer-events:none }
+#buffs span { padding:4px 10px; border-radius:14px; font-size:11px; background:#fff7dbef; color:#7a4b1f; border:1px solid #ffd57a; box-shadow:0 2px 0 #77503820 }
 .coin { display:inline-grid; place-items:center; flex:none; border-radius:50%; width:21px; height:21px; background:#ffd467; box-shadow:inset 0 0 0 1.5px #f7af3e,0 1.5px 0 #d89236; font:900 14px/1 system-ui; color:#ae6022 }
 #action { background:#ffcb54; box-shadow:inset 0 -3px 0 #e7a53f; color:#634018; padding:0 14px; touch-action:none; font-size:16px; -webkit-text-stroke:.24px }
 #action:hover { background:#ffdb75 }
@@ -20,105 +22,288 @@ button:disabled,button:disabled:hover { cursor:default; transform:none }
 #summon,#grab { color:#236c70; background:#d8f6e8 }
 #summon { margin-left:4px }
 #hint { background:#22424cd6 }
-#meter, #haul { display:flex; align-items:center; color:#214857; background:#fffbee; padding:11px 16px; border:1px solid white; box-shadow:0 3px 0 #77503829,0 6px 18px #50391f1a; border-radius:32px; gap:11px; font-size:13px }
-#meter { background:#264554ed; color:white; border:none }
-.bar { border-radius:12px; height:10px; background:#112d3897; width:min(27vw,144px); overflow:hidden }
-.bar i { display:block; height:100%; transform:scaleX(0); transform-origin:left; background:#80efd1; border-radius:10px }
-.strain i { background:#ffce59 }
-.hot .strain i { background:#ff6b5b }
-.hot #strainLabel { color:#ffbdb2 }
-#haul { pointer-events:auto; padding:7px; padding-left:16px; gap:18px }
+#haul { display:flex; align-items:center; color:#214857; background:#fffbee; border:1px solid white; box-shadow:0 3px 0 #77503829,0 6px 18px #50391f1a; border-radius:32px; font-size:13px; pointer-events:auto; padding:7px 7px 7px 16px; gap:18px }
 .summary,.choices { display:flex; align-items:center; gap:7px }
 .summary strong { font-size:17px }
 .summary small { font-size:13px; font-weight:650; color:#4e7375 }
-#rarity { padding:3px 7px; color:#216867; background:#cdeddd; border-radius:9px; font-size:12px }
-#rarity.rare { background:#e9defc; color:#8657a0 }
-#rarity.legendary { background:#ffdf81; color:#905021 }
-#keep { background:#207979; color:white }
-#keep:disabled { opacity:.55 }
-#sell { background:#ffdc88; gap:6px; color:#754321 }
-#sell .coin,#baits .coin,#tracks .coin {width:17px; height:17px; font-size:11px}
-#workshop { margin:auto; padding:0; width:min(680px,95vw); max-height:94dvh; border:3px solid white; border-radius:30px; background:#fffbed; color:#244450; box-shadow:0 12px 0 #73593e24,0 19px 49px #2e424844; scrollbar-width:thin }
-#workshop::backdrop { background:#1b3d4c61; backdrop-filter:blur(4px) }
-.shop-head { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:9px; background:#fffbedfc; padding:14px 21px 9px }
-.shop-head h2 { margin:0 auto 0 1px; font-size:23px; letter-spacing:1px }
-#close { border-radius:50%; background:#deeee4; color:#276664; width:38px; height:38px; padding:0; margin-left:10px }
-.shop-body { padding:5px 22px 18px }
-#tracks,#baits,#residents { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
-#tracks article { display:grid; padding:11px 14px 13px; background:#ffedc8; border-radius:21px; align-items:center; gap:7px; grid-template-columns:auto 1fr }
-#tracks article+article { background:#ece3fb }
-#tracks strong,#tracks small { display:block }
-#tracks strong { font-size:17px }
-#tracks button, #tracks p { grid-column:1/-1 }
-#tracks p { font-size:13px; margin:0 0 4px; color:#4f6266 }
-#tracks button { height:auto; min-height:37px; background:#286e71; color:white; padding:5px 8px; font-size:13px; gap:6px }
-#tracks button:disabled { background:#d5ede2; color:#246664 }
-#workshop h3 { margin:17px 0 9px; font-size:16px; display:flex; align-items:center; gap:12px }
-#workshop small { font-size:11.5px; font-weight:600; color:#567075; letter-spacing:.15px; line-height:1.55 }
-.toy-icon { width:43px; height:43px; flex:none }
-#tracks .toy-icon { width:50px; height:50px }
-#baits button { height:auto; display:flex; align-items:center; gap:8px; text-align:left; justify-content:start; padding:8px 11px 8px 6px; border:1.5px solid #dfe9df; border-radius:18px; background:#fffefa }
-#baits button:enabled:hover,#residents button:hover { border-color:#67b4a1 }
-#baits button[aria-pressed=true] { border-color:#4fb591; background:#d9f6e4 }
-#baits small { display:block }
+#rarity { padding:3px 7px; color:#216867; background:#cdeddd; border-radius:9px; font-size:12px; flex:none }
+#rarity.rare { background:#e9defc; color:#744398 }
+#rarity.legendary { background:#ffdf81; color:#81431d }
+#rarity.cosmic_oddity { background:#ffd7e7; color:#9d3f67 }
+#keep,#grab { background:#207979; color:white }
+#basket { background:#ffdc88; gap:6px; color:#754321 }
+.choices kbd { font-size:12px; opacity:.87; border:1px solid; padding:1px 5px; border-radius:6px }
+nav .divider:has(+button[hidden]) { display:none }
+
+#workshop {
+  --ink:#214852; --main:#1d7370; --mint:#d9f3e7; --honey:#ffdb78; --paper:#fffbef;
+  --rose:#b94140; --muted:#547274;
+  margin:auto; padding:0; width:min(716px,95vw); max-width:none; max-height:min(94dvh,830px);
+  border:3px solid #fffef7; border-radius:30px; background:var(--paper); color:var(--ink);
+  overflow:hidden; box-shadow:0 7px 0 #638c84,0 14px 0 #22414530,0 22px 68px #123b4763;
+  font-size:14px; letter-spacing:.15px; font-variant-numeric:tabular-nums;
+}
+#workshop[open] { display:flex;flex-direction:column; animation:arrive .22s cubic-bezier(.16,.88,.4,1.24) }
+@keyframes arrive { from { opacity:.45; transform:translateY(15px) scale(.93) } }
+#workshop::backdrop { background:#17384670; backdrop-filter:blur(4px) }
+#workshop button { font-size:14px; height:38px; padding:0 15px; font-weight:750; white-space:nowrap; gap:6px }
+#workshop button:disabled:not([aria-pressed=true]) { background:#e3e7df; box-shadow:none; color:#697c79 }
+#workshop button:enabled:hover { filter:brightness(1.05); box-shadow:0 3px 0 #16474f22 }
+#workshop small { font-size:12px; color:var(--muted); font-weight:600; line-height:1.55 }
+#workshop h3,#workshop p,#workshop h2 { margin:0 }
+.shop-head { display:flex; align-items:center; gap:12px; padding:13px 20px 11px; color:var(--ink) }
+#mascot { transform:rotate(-7deg); display:flex }
+#mascot svg { width:52px; height:52px; filter:drop-shadow(0 3px 0 #44807524) }
+.shop-head h2 { flex:1; font-size:23px; font-weight:900; letter-spacing:1.2px; line-height:1.14; white-space:nowrap }
+#workshop .shop-head small { display:block; font-size:10px; font-weight:850; letter-spacing:2.6px; color:#277e7c; margin-top:3px }
+.wallet,.dust { border-radius:24px; padding:7px 13px 7px 9px; background:#fff0bd; display:flex; align-items:center; gap:6px; color:#734a1e; height:36px; font-size:17px }
+.dust { background:#eee5ff; color:#695394; padding-inline:12px }
+.dust span { font-size:12px }
+#workshop #close { padding:0; border-radius:50%; background:#e3f0e8; color:var(--main); width:38px; height:38px; margin-left:5px }
+.shop-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; padding:2px 20px 12px; border-bottom:1px dashed #c3d9cf }
+#workshop .shop-tabs button { background:#e9f2e9; color:#365d63; padding:0; gap:0 }
+#workshop .shop-tabs [aria-selected=true] { color:#fffef1; background:var(--main); box-shadow:inset 0 -3px 0 #145b5f }
+.shop-tabs em { font-style:normal; font-size:11px; color:#215258; background:#fffdf1; padding:2px 7px; border-radius:14px; margin-left:6px }
+.shop-tabs [aria-selected=true] em { background:var(--honey) }
+.shop-body { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#92bdb0 transparent; padding:16px 21px 19px }
+.shop-head,.shop-tabs,#feedback { flex-shrink:0 }
+#feedback { background:#245962; color:#fffbee; padding:10px 20px; font-size:14px; text-align:center }
+#feedback:empty,#pendingBox:empty,#pages:empty {display:none}
+.toy-icon { width:49px; height:49px; flex:none }
+#workshop button .coin,#passes .coin {width:17px; height:17px; font-size:11px}
+#order { display:flex; gap:15px; align-items:center; padding:11px 20px 11px 14px; border-radius:21px; background:radial-gradient(circle,#fff6c1 1px,transparent 1.4px) 0 0/14px 14px,linear-gradient(113deg,#ffebac,#ffdaa0); border:2px solid #ffdb86 }
+#order strong { display:block; font-size:20px; margin:2px 0 }
+#order small,#order span { display:block; font-size:12px; color:#775228 }
+.order-fish { border-radius:50%; border:2px dashed #eeab48; outline:4px solid #fff8e0; width:72px; height:72px; display:grid; place-items:center; background:#fff8e0; transform:rotate(-8deg) }
+.order-fish svg { width:60px; height:60px }
+.prize { margin-left:auto; padding:8px 0 8px 22px; border-left:2px dashed #dda553; display:grid; gap:4px; justify-items:center; text-align:center }
+.prize b { font-size:20px; color:#ae4728 }
+#pendingBox { padding:10px 12px; border-radius:13px; font-size:13px; margin-top:8px; background:#e2f5ee; color:#236864 }
+.inventory { display:flex; gap:14px; align-items:center; margin:12px 0 8px }
+#workshop h3 { font-size:17px }
+#capacity { font-size:13px; color:var(--muted) }
+#workshop #visitTank { font-size:13px; margin-left:auto; background:var(--mint); color:var(--main); height:34px }
+#residents { display:grid; gap:6px }
+.empty-note { background:#f4f6e8; text-align:center; min-height:149px; padding:14px; border-radius:20px; display:grid; justify-items:center; align-content:center; gap:4px }
+.empty-note strong { font-size:16px }
+.fish-row { display:flex; align-items:center; gap:11px; background:#fffefa; border:1px solid #dce5d8; border-radius:17px; padding:6px 11px }
+.fish-row.favorite { border-color:#f7d484; background:#fffae5 }
+.fish-row svg { width:42px; height:42px }
+.source { display:grid; gap:1px; justify-items:center; color:var(--muted); font-size:10px }
+.source svg { width:26px; height:26px }
+.fish-id { flex:1 }
+.fish-id small { display:block }
+#workshop .take { color:var(--main); background:#e6f4eb; padding:0 12px; height:34px }
+#workshop .sellOne { background:var(--honey); color:#77421a; height:35px; min-width:112px; padding:0 11px; gap:4px }
+#workshop .lock { font-size:25px; padding:0; color:#688184; width:39px }
+#workshop .lock[aria-pressed=true] { color:#b96916; background:#ffe5a0 }
+#pages { display:flex; justify-content:center; align-items:center; gap:15px; margin-top:8px; font-size:12px }
+#workshop #pages button { font-size:12px; height:30px }
+#checkOut,#verify { display:flex; justify-content:space-between; align-items:center; margin-top:12px; border-top:1px dashed #c3d7c9; padding-top:12px; gap:8px; flex-wrap:wrap }
+#workshop #sellAll,#workshop #confirmSale { background:var(--main); color:var(--paper); height:43px; padding:0 20px; box-shadow:0 3px 0 #145459 }
+#workshop #sellAll:disabled { background:#e2e8de; color:#5f7472; box-shadow:none }
+#verify span { flex:1; font-size:13px }
+#backSale { color:var(--main); background:var(--mint) }
+#foodPicker { display:flex; justify-content:center; gap:7px; margin-bottom:10px }
+#foodPicker button { background:#e8f2eb; color:#386461 }
+#foodPicker [aria-pressed=true] { background:var(--honey); color:#67411d }
+#foodPicker small { padding:1px 5px; background:#fff9debd; border-radius:14px }
+#foodStatus { color:var(--muted); font-size:13px; margin:0 0 12px; text-align:center }
+#tracks,#foods,#baits,#passes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px }
+.food-card,#tracks article { display:grid; align-items:center; grid-template-columns:auto 1fr; gap:4px 11px; background:#d3f0ef; border-radius:21px; padding:13px 15px 15px }
+.food-card.calm_mint_drops {background:#dff4d9}
+.food-card.giant_puff_treat,#tracks article {background:#ffedc5}
+.food-card.rainbow_shiny_flakes,#tracks article+article {background:#efe3ff}
+.food-card strong,#tracks strong { font-size:18px }
+.food-card p,#tracks p { color:#405c60; font-size:13px; grid-column:1/-1; min-height:42px; line-height:1.55 }
+#workshop .buy { grid-column:1/-1; background:var(--main); color:white; box-shadow:0 2px 0 #12535c }
+#workshop .buy:disabled { background:#fffdf1cf; color:#597071 }
+.exchange,#tankFood,.prefs { display:flex; align-items:center; justify-content:space-between; gap:9px; grid-column:1/-1 }
+.exchange { background:#eee5ff; border-radius:14px; padding:6px 9px 6px 16px; color:#674c89 }
+.exchange button { background:#7952a0; color:white }
+#workshop #baits button { height:auto; text-align:left; justify-content:start; white-space:normal; padding:10px; border:1.5px solid #dfe9df; border-radius:18px; background:#fffefa }
+#workshop #baits button:enabled:hover { border-color:#67b4a1 }
+#workshop #baits button[aria-pressed=true] { border-color:#4fb591; background:#d9f6e4 }
+#baits small,#tracks small,#tracks strong,#tracks p b,#tankFood small { display:block }
 #baits b { display:flex; color:#93501d; gap:5px; align-items:center; margin-left:auto; font-size:13px; flex:none }
 #baits [aria-pressed=true] b {color:#287466}
-#visitTank { font-size:13px; margin-left:auto; height:31px; border-radius:17px; background:#d9efe8; color:#276765 }
-#residents { gap:6px }
-#residents button { background:#f2f7ed; border:1px solid #d7e4da; border-radius:13px; font-size:13px; padding:5px 10px; line-height:1.3; height:auto; min-height:35px; justify-content:flex-start }
-#residents button i { width:13px; height:13px; border-radius:50%; flex:none }
-#residents small { margin-left:auto; white-space:nowrap }
-.prefs { display:flex; align-items:center; justify-content:space-between; margin-top:11px; padding-top:7px; border-top:1px dashed #cbd9ce; font-size:14px }
+#workshop #tracks p { padding:8px 0 4px; min-height:66px }
+#tankFood { margin:13px 0; border-radius:18px; padding:10px 14px; background:#e1f1df }
+#tankFood div { flex:1 }
+#tankFood button { background:var(--main); color:white }
+.prefs { margin-top:11px; padding-top:7px; border-top:1px dashed #cbd9ce; font-size:14px }
 .prefs label { display:flex; align-items:center; gap:9px; cursor:pointer }
 #comfort { accent-color:#287577; width:17px; height:17px }
-#erase { height:32px; font-size:12px; color:#aa5b4b; padding:0 8px }
+#workshop #erase { height:32px; font-size:12px; color:#aa5b4b; padding:0 8px }
 #storage { color:#627875; font-size:12px; margin:5px }
 #storage.warning { color:#ad4f30 }
-#feedback { position:sticky; bottom:0; background:#275562; color:#fffbee; padding:8px 13px; font-size:13px; border-radius:16px; margin-top:10px }
-#feedback:empty {display:none}
+
+#passIntro { display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; color:#477573; padding:0 2px 12px }
+#passIntro strong { color:#a3462e; font-size:14px }
+.ticket { display:flex; flex-direction:column; position:relative; gap:4px; overflow:hidden; padding:11px 14px 9px; border-radius:17px; border:1.5px solid #d7dddf; background:#f1f1f3 }
+.p1 { background:#ddf2df; border-color:#9bd7bd }
+.p2 { background:#fff0d3; border-color:#eaaa52 }
+.p3 { background:#fff4db }
+.p4 { background:#ede9f7 }
+.p5 { background:#e1f2f1 }
+.p6 { background:linear-gradient(125deg,#ffe5a0,#fff1bc 65%,#ffdb85); border-color:#eabe60 }
+.destination { display:flex; align-items:center; gap:9px; line-height:1.1 }
+.destination strong { display:block; font-size:17px }
+#workshop .destination small { text-transform:uppercase; font-weight:900; letter-spacing:1.5px; color:var(--main) }
+.destination svg { transform:rotate(-8deg); width:45px; height:45px }
+.ticket:not(.valid-ticket):not(.p2):not(.p6) svg { filter:saturate(.6); opacity:.82 }
+#workshop .ticket p,#workshop .ticket .goal { color:#506369; font-size:12px; line-height:1.55 }
+.criteria { display:flex; flex-wrap:wrap; gap:6px }
+.criteria span { border-radius:20px; padding:3px 7px; font-size:11px; color:#8d3e2d; background:#fffaf0 }
+.criteria .done { color:var(--main); background:#caefdd }
+.stub { position:relative; border-top:1.6px dashed #466a7340; margin-top:auto; padding:6px 0 0; display:flex; align-items:center; justify-content:center; min-height:34px }
+.stub::before,.stub::after { content:''; width:20px; height:20px; position:absolute; top:-11px; background:var(--paper); border-radius:50%; border:1px solid #cfbe9955 }
+.stub::before { left:-26px }
+.stub::after { right:-26px }
+#workshop .stub button { background:#c24d42; color:white; height:34px; width:100% }
+.valid { color:#287662 }
+.preview { display:flex; align-items:center; gap:5px; font-size:12px; color:#526568 }
+.stamp { display:inline-flex; gap:9px; align-items:center; justify-content:center; border:3px double; border-radius:7px; color:var(--rose); transform:rotate(-4deg); letter-spacing:.6px; padding:3px 9px; text-transform:uppercase; background:#fff3ce }
+.stamp b { font-size:19px; font-weight:950 }
+.stamp span { font-size:13px; font-weight:850 }
+.issued { animation:stamp .62s cubic-bezier(.15,.83,.2,1.3) }
+@keyframes stamp { 0% { opacity:0; transform:translateY(-46px) scale(2.4) rotate(-17deg) } 60% { opacity:1; transform:scale(.88) rotate(-4deg) } 80% { transform:scale(1.05) rotate(-4deg) } }
 @media (max-width:680px),(max-height:590px) {
   #shop span,#action kbd { display:none }
   #shop { gap:6px; padding:0 9px }
   #action { padding:0 9px; font-size:14px; white-space:nowrap }
   #haul { flex-direction:column; padding:9px; gap:8px; border-radius:23px }
-  #workshop { border-radius:22px }
-  .shop-head { padding:8px 12px }
-  .shop-head h2 { font-size:19px }
-  .shop-body { padding:3px 10px 13px }
-  #tracks article { padding:9px; gap:4px; border-radius:15px }
-  #tracks .toy-icon { width:32px; height:32px }
-  #tracks strong { font-size:13px }
-  #tracks p,#tracks button { font-size:11px; gap:4px }
-  #tracks button { padding:4px; letter-spacing:0 }
-  #tracks .upgrade {display:none}
-  #baits { gap:5px }
-  #baits button { display:grid; grid-template-columns:auto 1fr; gap:4px; padding:7px }
-  #baits .toy-icon { width:32px; height:32px }
+  #workshop { border-radius:22px; font-size:13px }
+  .shop-head { gap:6px; padding:8px 10px }
+  .shop-head h2 { font-size:18px }
+  .shop-tabs { padding:3px 10px 8px; gap:4px }
+  #workshop .shop-tabs button { height:36px; font-size:12px; letter-spacing:0 }
+  .shop-body { padding:10px 11px 13px }
+  #workshop .shop-head small { font-size:8px; letter-spacing:2px }
+  #mascot svg { width:38px; height:38px }
+  .wallet,.dust { padding:3px 8px; height:31px; font-size:14px; gap:4px }
+  #workshop #close { margin:0; width:34px; height:34px; flex:none }
+  #workshop button { font-size:13px; padding:0 11px; gap:5px }
+  #workshop #feedback { font-size:13px; padding:10px }
+  .shop-tabs em { font-size:10px; padding:2px 4px; margin-left:3px }
+  .fish-row { gap:7px; padding:6px }
+  .food-card,#tracks article { padding:9px; gap:5px; border-radius:15px }
+  #tracks .toy-icon,.food-card .toy-icon { width:34px; height:34px }
+  #tracks strong,.food-card strong { font-size:14px }
+  #tracks p,.food-card p { font-size:12px; min-height:55px }
+  #workshop .buy,#workshop #baits button { padding:4px; letter-spacing:0 }
+  #baits,.shop-body #foods,.shop-body #tracks { gap:6px }
+  #workshop #baits button { display:grid; grid-template-columns:auto 1fr; gap:4px; padding:8px }
+  #baits .toy-icon { width:33px; height:33px }
   #baits b { margin:auto; grid-row:1; grid-column:2; justify-self:center; font-size:12px }
   #baits span { grid-row:2; grid-column:1/-1; text-align:center }
-  #workshop #baits small { font-size:10px }
-  #workshop h3 { font-size:14px; gap:6px; margin:11px 0 6px }
-  #residents button { font-size:11px; padding:4px 5px }
-  #residents small { font-size:10px }
+  #workshop small { font-size:11px }
+  #workshop h3 { font-size:14px }
+  #tankFood { padding:8px; gap:6px }
+  #tankFood svg { width:34px }
+  #order { gap:9px; padding:10px }
+  #order strong,.prize b { font-size:16px }
+  #order small,#order span { font-size:11px }
+  .order-fish,.order-fish svg { width:45px; height:45px }
+  .prize { padding-left:9px }
+  .inventory { gap:7px }
+  #capacity,#workshop #visitTank { font-size:12px }
+  #workshop #visitTank { padding:0 9px }
 }
 @media(max-width:540px){
   nav { padding:4px; max-width:98vw; flex-wrap:wrap; justify-content:center }
   nav button { white-space:nowrap; padding:0 8px; gap:4px }
   nav svg { width:17px; height:17px }
-  #action svg, #shop svg { display:none }
+  #action svg, #shop span,.shop-tabs em,.shop-tabs span,.dust span { display:none }
   #floor svg, #desk svg, #overhead svg { display:none }
   #reset { width:30px }
   #xr { position:absolute; top:47px; right:0; width:max-content }
   .divider { margin:0 1px }
   #notice { font-size:13px; max-width:94vw }
-  #meter { gap:7px; padding:9px 12px }
+  #buffs { max-width:60vw }
   footer { gap:5px }
+  .fish-row { display:grid; grid-template-columns:30px 1fr 35px auto; gap:4px 6px }
+  .fish-row .fish-icon { display:none }
+  .fish-row .source { grid-row:1 }
+  .fish-id small { font-size:10px }
+  #workshop .take { grid-column:3;grid-row:1;padding:0 4px;font-size:12px }
+  #workshop .sellOne { grid-column:4;grid-row:1; width:82px; min-width:0; font-size:12px; padding:0; gap:2px }
+  #workshop .lock { grid-column:1; grid-row:1; width:31px; height:43px; z-index:1; font-size:21px; background:transparent; padding-bottom:10px }
+  .fish-row .source { grid-column:1; align-self:end }
+  .source svg { display:none }
+  #checkOut,#verify { justify-content:center }
+  #verify span { flex-basis:100% }
+  #workshop #sellAll { width:100% }
+  #passes { grid-template-columns:1fr; gap:8px }
+  #passIntro { font-size:12px }
+  .ticket { gap:5px }
+  .exchange { font-size:12px; padding:6px 9px; gap:4px }
+  #workshop .exchange button { font-size:12px; padding:0 8px }
+  #workshop #foodPicker button { font-size:12px }
+  .choices kbd { display:none }
+  .summary strong { font-size:15px }
 }
 @media(max-width:390px){
-  #floor[aria-pressed=true] { display:none }
-  #desk[aria-pressed=true] {display:none}
+  #floor[aria-pressed=true], #desk[aria-pressed=true] { display:none }
   #reset { width:27px }
   .choices button { padding:0 8px }
-  #residents { grid-template-columns:1fr }
+  .shop-tabs { gap:3px; padding:3px 5px 8px }
+  #workshop .shop-tabs button { font-size:11px }
+  .brand { padding-right:6px }
+  #subtitle { letter-spacing:.4px }
+  .summary { gap:4px }
+  .summary strong { font-size:14px }
+  #shop { padding:0 6px; gap:4px }
+  .shop-head { gap:4px; padding-inline:7px }
+  .shop-head h2 { font-size:16px }
+  .shop-body { padding-inline:7px }
+  #workshop .buy { font-size:12px; gap:3px }
+  #workshop #foodPicker button { padding-inline:8px }
+  #order strong,.prize b { font-size:14px }
+  .order-fish,.order-fish svg { width:37px; height:37px }
+  #tracks strong,.food-card strong { font-size:12px }
+  #tracks .toy-icon,.food-card .toy-icon { width:26px }
 }
-@media(prefers-reduced-motion:reduce){ #action.bite_window { animation:none } }
+@media(max-width:354px){
+  #route:not(.showcase #route),.brand img,#mascot { display:none }
+  #order .order-fish { display:none }
+  #capacity { font-size:11px }
+}
+@media(prefers-reduced-motion:reduce){ #action.bite_window,#workshop[open],.issued { animation:none } }
+
+/* Voyage cues are short, event-driven text. No tension meter. */
+#stationCue {
+  color:#215464; background:#fffbeeef; border:1px solid #fffdf5; border-radius:17px;
+  padding:7px 12px; font-size:13px; font-weight:800; letter-spacing:.25px;
+  box-shadow:0 2px 0 #7453352a; font-variant-numeric:tabular-nums;
+}
+#stationCue.attention { color:#fff9dd; background:#bd4147; border-color:#ffcf94 }
+#stationCue.rewind { color:#b0ffef; background:#423863; border-color:#ffb6d2; letter-spacing:.8px }
+#tune {color:#265e72}
+#tune svg {color:#785cb3}
+#nudge {margin-left:4px; background:#66549c; color:#fffbea}
+#nudge kbd {font:700 12px system-ui}
+#nudge:disabled {background:#ded6ef; color:#695e76}
+.ticket.here {border-color:#53a282; box-shadow:inset 0 0 0 1px #53a282}
+#workshop .stub {gap:9px}
+#workshop .stub [data-travel] {color:#fffbee; background:#1c756e; flex:1; width:auto}
+#workshop .stamp {padding:3px 6px; flex:none}
+#workshop .stamp b {font-size:13px}
+#workshop .stamp span {font-size:12px}
+#haul .summary {flex-wrap:wrap;justify-content:center}
+#haul .summary small {white-space:normal}
+#haul:has(.choices button:not([hidden])) .summary {max-width:480px}
+#haul:not(:has(.choices button:not([hidden]))) {padding-right:16px}
+#haul .choices:not(:has(button:not([hidden]))) {display:none}
+@media (max-width:680px),(max-height:590px) {
+  #stationCue {font-size:11px; padding:4px 8px; max-width:74vw}
+  #tune {padding:0 9px}
+  #tune svg {display:none}
+  #haul {max-width:94vw}
+  #haul .summary strong {font-size:14px}
+  #haul .summary small {font-size:12px}
+}
+@media (max-width:460px){
+  #tune {padding:0 6px}
+  #workshop .stamp {gap:4px}
+}

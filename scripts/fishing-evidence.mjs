@@ -12,6 +12,7 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
     return [(v.x+1)*width/2,(1-v.y)*height/2]
   }
   await visit('sim=1')
+  assert.equal(await page.locator('#tension,#meter,#lineState,#progress,footer .bar').count(),0,'bottom tension bar must be removed')
   await page.keyboard.down('Space')
   await phase('charging_cast')
   await page.waitForTimeout(330)
@@ -26,6 +27,7 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   await page.keyboard.press('Space')
   await phase('reeling_fight')
   assert((await game()).stencilClipped)
+  assert.equal((await game()).visual,'relaxed')
   await shoot('sim_hook',1,false,231)
   await page.keyboard.down('Shift')
   const beforeCrank=(await game()).progress
@@ -36,19 +38,44 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   assert((await game()).progress>beforeCrank,'manual input must actually move the reel')
   assert((await game()).braced)
   await page.keyboard.up('Shift')
+  // Reel with regular wheel events, pausing between turns to hold the
+  // strand near each warning for long enough to capture an actual frame.
+  for(const [target,visual] of [[.64,'taut'],[.87,'danger']]){
+    await page.evaluate(target=>{
+      cancelAnimationFrame(window.evidenceWheel)
+      const wheel=()=>{
+        const g=window.pondReport().game
+        if(g.phase!=='reeling_fight') return
+        if(g.tension<target) document.querySelector('#world').dispatchEvent(new WheelEvent('wheel',{deltaY:115,cancelable:true}))
+        window.evidenceWheel=requestAnimationFrame(wheel)
+      }
+      wheel()
+    },target)
+    await page.waitForFunction(t=>window.pondReport().game.tension>=t,target,{timeout:3500})
+    assert.equal((await game()).visual,visual)
+    await shoot('sim_line_'+visual,1,true,58)
+    assert.equal((await game()).visual,visual)
+  }
+  await page.evaluate(()=>cancelAnimationFrame(window.evidenceWheel))
+  await page.waitForFunction(()=>window.pondReport().game.tension<.45)
   await page.keyboard.down('a')
   await page.waitForFunction(()=>window.pondReport().game.progress>.52)
   await shoot('sim_reeling',1,false,0)
+  await page.waitForFunction(()=>window.pondReport().game.progress>.84)
+  await page.keyboard.press('f')
   await body('leaping')
   await page.keyboard.up('a')
-  await page.waitForFunction(()=>window.pondReport().game.bodyTime>=.526)
+  await body('dangling')
   const popped=await game()
-  assert(!popped.stencilClipped && popped.pending && popped.position[1]>.22)
-  await shoot('sim_fish_catch',1,false,0)
-  await body('bouncing')
-  await shoot('sim_bounce',1,false,255)
+  assert(!popped.stencilClipped && popped.pending && popped.position[1]>.34)
+  await shoot('sim_fish_catch',1,false,450)
+  assert.equal(popped.presentation,'on_hook_swinging')
+  assert(await page.locator('#keep').isHidden())
+  await page.keyboard.press('t')
+  assert.equal((await game()).body,'dangling')
+  // Click the dangling fish right in front of the player to grab it with the left hand.
   const click=screen((await game()).position)
-  assert(click[0]>0 && click[1]>0 && click[0]<width && click[1]<height,'landing in view')
+  assert(click[0]>0 && click[1]>0 && click[0]<width && click[1]<height,'dangling fish in view')
   await page.mouse.click(...click)
   await body('held')
   await page.mouse.move(580,510)
@@ -56,27 +83,60 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   await page.mouse.move(1080,524,{steps:10})
   await page.mouse.up()
   await page.mouse.wheel(0,-95)
-  await shoot('sim_fish_close',1,false,100)
-  await page.click('#keep')
+  await shoot('sim_fish_close',1,false,120)
+  await page.mouse.click(...screen((await game()).tank))
   await phase('idle')
   assert.equal((await game()).deskCount,1)
   await shoot('sim_aquarium')
-  await page.click('#shop')
+  // Click the 3D BoopBot computer to open the Fish Market store.
+  const botScreen=screen((await game()).bot)
+  await page.mouse.click(...botScreen)
+  await page.waitForSelector('#workshop[open]')
+  await shoot('sim_workshop',1,false,310)
+  const expected=(await game()).quote.coins
+  assert(expected>0)
+  await page.click('[data-lock]')
+  assert.equal((await game()).quote.coins,0)
+  assert(await page.locator('#sellAll').isDisabled())
+  await shoot('sim_lock',1,false,170)
+  await page.click('[data-tab="food"]')
+  assert.equal(await page.locator('#foods .buy').count(),4)
+  await shoot('sim_shop_food',1,false,190)
+  await page.click('#lures')
   assert.equal(await page.locator('#baits button').count(),6)
+  await shoot('sim_shop_lures',1,false,120)
+  await page.click('[data-tab="pass"]')
+  assert.equal(await page.locator('#passes .ticket').count(),6)
+  await shoot('sim_shop_pass',1,false,150)
+  await page.click('[data-tab="gear"]')
   assert.equal(await page.locator('#tracks button').count(),2)
-  await shoot('sim_workshop',1,false,150)
-  await page.click('[data-fish="0"]')
+  await shoot('sim_gear',1,false,90)
+  await page.click('[data-tab="market"]')
+  await page.click('[data-fish]')
   await body('held')
   assert.equal((await game()).pending,popped.pending)
   assert.equal((await game()).deskCount,0)
   await visit('sim=1')
   assert.equal((await game()).pending,popped.pending)
+  assert.equal((await game()).body,'dangling')
   await page.keyboard.press('g')
   await body('held')
-  const expected=Number(await page.textContent('#price'))
-  await page.click('#sell')
+  await page.keyboard.press('k')
+  await page.waitForSelector('#workshop[open]')
+  assert.equal(await page.locator('[data-sell-fish],[data-sell-pending]').count(),0)
+  await page.click('#close')
+  await page.click('#basket')
   await phase('idle')
+  assert.equal((await game()).basket,1)
+  assert.equal((await game()).coins,0)
+  await page.keyboard.press('k')
+  await page.waitForSelector('#workshop[open]')
+  assert(await page.locator('[data-sell-fish]').isDisabled())
+  await page.click('[data-lock]')
+  assert.equal((await game()).quote.coins,expected)
+  await page.click('[data-sell-fish]')
   assert.equal((await game()).coins,expected)
+  await page.click('#close')
   await shoot('sim_settle')
   await visit('sim=1')
   assert.equal((await game()).coins,expected)
@@ -89,15 +149,27 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   await page.setViewportSize({width:390,height:844})
   await shoot('sim_mobile',1,true,500)
   const fits=async(selector)=>{
+    const view=page.viewportSize()
     for(const node of await page.locator(selector).all()){
       const box=await node.boundingBox()
-      assert(box && box.x>=-.2 && box.x+box.width<=390.2,'control outside portrait viewport: '+await node.textContent())
+      assert(box && box.x>=-.2 && box.x+box.width<=view.width+.2,'control outside portrait viewport: '+await node.textContent())
     }
   }
   await fits('nav button:visible,aside button:visible')
   await page.click('#shop')
   await fits('#workshop button:visible')
   await shoot('sim_mobile_workshop',1,true,260)
+  for(const size of [390,320]){
+    await page.setViewportSize({width:size,height:size===390?844:568})
+    for(const tab of ['market','food','pass','gear']){
+      await page.click('[data-tab="'+tab+'"]')
+      await page.waitForTimeout(240)
+      await fits('#workshop button:visible')
+      assert(await page.locator('.shop-body').evaluate(n=>n.scrollWidth<=n.clientWidth+1),'shop overflowing '+size+' '+tab)
+      if(size===390 && tab!=='market') await shoot('sim_mobile_'+tab,1,true,25)
+    }
+  }
+  await page.setViewportSize({width:390,height:844})
   await page.click('#close')
   await page.click('#action')
   await phase('bite_window')
@@ -108,6 +180,7 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   await page.mouse.down()
   await body('leaping')
   await page.mouse.up()
+  await body('dangling')
   await fits('nav button:visible,#haul button:visible')
   await page.click('#grab')
   await body('held')
@@ -117,6 +190,34 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   await fits('nav button:visible')
   await shoot('sim_mobile_tank',1,true,500)
   await page.setViewportSize({width,height})
+  // A repeatable M2 migration case in this temporary profile. Earlier
+  // screenshots and the entire endurance suite start with no fixture.
+  const legacy=await page.evaluate(()=>{
+    const key='cosmic-pond-mr.v1'
+    const s=JSON.parse(localStorage.getItem(key))
+    delete s.shop
+    delete s.voyage
+    s.dexCatchCounts={dew_guppy:2,mint_moon:1,orchid_octo:1,comet_loach:1}
+    delete s.bestCatchBySpecies.crooked_king
+    s.keyPartsCollected=[]
+    if(s.m2.tank[0].speciesId==='crooked_king'){
+      s.m2.tank[0].speciesId='dew_guppy'
+      s.aquariumFishSpecies=['dew_guppy']
+    }
+    localStorage.setItem(key,JSON.stringify(s))
+    return s
+  })
+  await visit('sim=1')
+  const migrated=await game()
+  assert.equal(migrated.coins,legacy.starCoins)
+  assert.deepEqual(migrated.tankFish,legacy.m2.tank)
+  assert.equal(migrated.kingReady,true)
+  await shoot('sim_king_clue',1,false,480)
+  await page.mouse.click(...screen([.57*1.07,0,-.19*1.07]))
+  await phase('waiting_bite')
+  assert((await game()).kingStrike)
+  await page.keyboard.press('b')
+  await phase('idle')
   // Artificial corruption is isolated to the temporary local Chrome profile.
   await page.evaluate(()=>localStorage.setItem('cosmic-pond-mr.v1','!'))
   await visit('sim=1')
@@ -126,15 +227,16 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   assert.equal((await game()).storage,'corrupt')
   assert.equal((await game()).coins,0)
   await page.click('#shop')
+  await page.click('[data-tab="gear"]')
   await page.click('#erase')
   await page.click('#close')
   await page.click('#shop')
+  await page.click('[data-tab="gear"]')
   assert.equal(await page.textContent('#erase'),'重置存档')
   await page.click('#erase')
   await page.click('#erase')
   await page.click('#close')
   assert.equal((await game()).storage,'ok')
   assert.equal(await page.evaluate(()=>localStorage.getItem('cosmic-pond-mr.v1')),null)
-  console.log('PASS portrait controls, mouse-only catch, backup fallback, damaged storage and scoped reset')
-  console.log('PASS real cast, hook, crank, motor, pop, grab, tank, retrieval, reload, sale and recast')
+  console.log('PASS portrait controls, diegetic line cue, whip-to-face dangle, BoopBot computer market, foods & passes')
 }

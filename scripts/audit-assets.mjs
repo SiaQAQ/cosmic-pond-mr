@@ -41,9 +41,9 @@ async function sizeOf(dir){
   return bytes
 }
 try {
-  const {PERF_BUDGETS:B}=await load('types/contracts')
+  const {PERF_BUDGETS:B,FISH_CATALOG_SUMMARY,POND_WORLD_IDS}=await load('types/contracts')
   const {HeldTools,glove,ToyFishingRod}=await load('assets/Handheld')
-  const {FIRST_CATCH,ProceduralToyFishBuilder}=await load('assets/ProceduralToyFishBuilder')
+  const {ProceduralToyFishBuilder}=await load('assets/ProceduralToyFishBuilder')
   const {Drawing}=await load('spatial/Drawing')
   const {LivingRoom}=await load('sim/LivingRoom')
   const {DeskPreview}=await load('assets/DeskPreview')
@@ -55,8 +55,7 @@ try {
   const {left,right,tuner}=tools
   const game=new FishingSession(draw,tools,new PerspectiveCamera())
   const ui=new SpatialUI(game)
-  const {HOME_FISH}=await load('gameplay/Angling')
-  game.body.use(HOME_FISH.reduce((a,b)=>ProceduralToyFishBuilder(a).index.count>ProceduralToyFishBuilder(b).index.count?a:b))
+  game.body.use(FISH_CATALOG_SUMMARY.reduce((a,b)=>ProceduralToyFishBuilder(a).index.count>ProceduralToyFishBuilder(b).index.count?a:b))
   const play=[pond,desk,guide,left,right,game.world,ui]
   const room=new LivingRoom()
   for (const [label,model,max] of [
@@ -66,13 +65,30 @@ try {
   // Include both the packed stowed part (hidden when fishing) and the
   // moving float plus all 11 ribbon segments in the 950-triangle limit.
   check('Packed rod + both floats + working line',stats(ToyFishingRod().root,game.rig).triangles,950)
-  for(const f of FIRST_CATCH) check(f.id,ProceduralToyFishBuilder(f).index.count/3,550)
-  // Worst case, both eyes, both tools, full stroke buffer, desk and a pond.
-  // Includes hidden and culled meshes and counts all instances.
-  for(const [name,models] of [['MR',play],['VR fallback',[...play,room]]]){
-    const {triangles,calls}=stats(...models)
-    check(name+' stereo calls',calls*2,B.MR_MAX_DRAW_CALLS)
-    check(name+' stereo triangles',triangles*2,B.MR_MAX_TRIANGLES)
+  for(const f of FISH_CATALOG_SUMMARY) {
+    check(f.id,ProceduralToyFishBuilder(f).index.count/3,550)
+    const tank=Array.from({length:8},(_,i)=>({instanceId:'audit-'+i,speciesId:f.id,weightKg:f.baseWeightKg,quirk:'none'}))
+    desk.fill(tank)
+  }
+  const {FOSSIL}=await load('gameplay/CatchBody')
+  check('Glowing fossil',FOSSIL.index.count/3,550)
+  // Both eyes, full stroke and FX buffers, every desk slot and tool,
+  // including temporarily hidden geometry. The scenery changes mid-morph.
+  game.fx.mesh.count=60
+  pond.openOrMovePond([0,0,0],1,POND_WORLD_IDS[0])
+  pond.update(.5)
+  for(const [index,world] of POND_WORLD_IDS.slice(0,5).entries()){
+    const stage='P'+(index+1)
+    pond.switchPondWorld(world)
+    pond.update(.45)
+    game.actors.setWorld(world)
+    assert.equal(pond.reef.worldId,world)
+    check(stage+' pond incl. actors and full school',stats(pond,game.actors).triangles,16000)
+    for(const [name,models] of [['MR',play],['VR fallback',[...play,room]]]){
+      const {triangles,calls}=stats(...models)
+      check(stage+' '+name+' stereo calls',calls*2,B.MR_MAX_DRAW_CALLS)
+      check(stage+' '+name+' stereo triangles',triangles*2,B.MR_MAX_TRIANGLES)
+    }
   }
   let maxDimension=0
   for(const tex of textures) maxDimension=Math.max(maxDimension,tex.image.width,tex.image.height)

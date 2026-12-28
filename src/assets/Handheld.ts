@@ -1,4 +1,4 @@
-import { Group, Matrix4, Mesh, Object3D, Vector3 } from 'three'
+import { Group, Matrix4, Mesh, Object3D, Vector2, Vector3 } from 'three'
 import { ToyBatch } from './ToyBatch'
 import type { UpgradeTier } from '../types/contracts'
 import { CREAM, GOLD, INK, MINT, Parts, Paint, PINE, ROSE } from './Parts'
@@ -102,6 +102,7 @@ export class HeldTools {
   readonly tuner = PlanetTuner()
   readonly rod = ToyFishingRod(false)
   readonly tip=new Vector3()
+  readonly flex=new Vector2()
   readonly hub=new Vector3()
   readonly handle=new Vector3()
   readonly rodPose=new Matrix4()
@@ -115,6 +116,8 @@ export class HeldTools {
   private readonly rightBatch:ToyBatch
   rodTier:UpgradeTier=1
   tunerTier:UpgradeTier=1
+  station=1
+  morphProgress=1
   busy=false
   cranking=false
   holding=false
@@ -129,21 +132,38 @@ export class HeldTools {
     this.rightBatch=new ToyBatch([
       this.gloveR.geometry,(this.rod.root.children[0] as Mesh).geometry,this.rod.reel.geometry,float.geometry(),
     ],false,false,4,true)
+    this.leftBatch.material.defines.TUNER=1
+    this.leftBatch.material.uniforms.uStation={value:1}
+    this.rightBatch.material.defines.ROD=1
+    this.rightBatch.material.uniforms.uFlex={value:this.flex}
     this.left.add(this.leftBatch)
     this.right.add(this.rightBatch)
     this.update(0)
+  }
+  /** Solve the smallest pitch that places the guide above the catch even
+   * when the player was pointing a controller down at the floor. */
+  presentationPitch(height:number){
+    this.right.updateMatrix()
+    const r=this.right.matrix.elements
+    const a=.59*r[5]-.477*r[9], b=.477*r[5]+.59*r[9]
+    const amplitude=Math.max(.001,Math.hypot(a,b))
+    const y=height-this.right.position.y+.223*r[1]
+    if(a>=y) return .08
+    return Math.max(.08,Math.min(1.63,Math.atan2(b,a)-Math.acos(Math.min(1,y/amplitude))))
   }
   resolveRod(){
     this.right.updateMatrix()
     this.pivot.rotation.set(this.lift,0,0)
     this.pivot.updateMatrix()
     this.rodPose.multiplyMatrices(this.right.matrix,this.pivot.matrix)
-    this.tip.set(-.223,.614,-.477).applyMatrix4(this.rodPose)
+    this.tip.set(-.223+this.flex.x,.614-this.flex.y,-.477).applyMatrix4(this.rodPose)
     this.hub.set(-.096,.10,.015).applyMatrix4(this.rodPose)
   }
   update(t:number) {
     const planet=this.tuner.planet
-    planet.rotation.y=t*.66
+    this.leftBatch.material.uniforms.uStation!.value=this.station
+    planet.rotation.y=t*.66+this.morphProgress*Math.PI*2
+    planet.scale.setScalar(1+.26*Math.sin(Math.PI*this.morphProgress))
     planet.position.y=.167+Math.sin(t*2.7)*.004
     planet.updateMatrix()
     this.left.updateMatrix()

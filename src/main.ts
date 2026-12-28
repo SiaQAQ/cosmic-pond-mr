@@ -103,7 +103,7 @@ function animate(now:number,frame?:XRFrame) {
   if(frame && xr) xr.update(frame,dt)
   draw?.update(dt)
   sim?.game.update(dt,clockTime.value)
-  sim?.ui.update()
+  sim?.update()
   spatial?.update(dt)
   gallery?.update(clockTime.value)
   renderer.render(scene,camera)
@@ -116,6 +116,7 @@ Object.defineProperty(window,'pondReport',{value:()=>({
   ...hud.snapshot(),mode,pond:draw?.pond.getState()??null,desk:!!draw?.desk.visible,
   drawing:!!draw?.drawing,guide:!!draw?.guide.visible,
   game:sim?.game.snapshot()??null,
+  camera:sim&&!sim.game.xr?{view:camera.matrixWorldInverse.toArray(),projection:camera.projectionMatrix.toArray()}:null,
   stencil:renderer.getContext().getContextAttributes()?.stencil,
   webgl2:renderer.getContext() instanceof WebGL2RenderingContext,
 })})

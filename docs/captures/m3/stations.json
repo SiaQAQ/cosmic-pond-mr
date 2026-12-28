@@ -1,0 +1,50 @@
+{
+  "fixture": "v1 with five worlds open",
+  "screens": [
+    {
+      "stage": 1,
+      "name": "sim_p1_reef",
+      "world": "shroomlight_reef",
+      "drawCalls": 11,
+      "triangles": 18704,
+      "fps": 48,
+      "cue": "none"
+    },
+    {
+      "stage": 2,
+      "name": "sim_p2_ramen",
+      "world": "cosmic_ramen_bowl",
+      "drawCalls": 12,
+      "triangles": 17182,
+      "fps": 60,
+      "cue": "hot"
+    },
+    {
+      "stage": 3,
+      "name": "sim_p3_cheese",
+      "world": "nervous_sun_cheese_bay",
+      "drawCalls": 12,
+      "triangles": 18446,
+      "fps": 60,
+      "cue": "none"
+    },
+    {
+      "stage": 4,
+      "name": "sim_p4_moon",
+      "world": "zerog_bubble_crater",
+      "drawCalls": 13,
+      "triangles": 19024,
+      "fps": 60,
+      "cue": "floating"
+    },
+    {
+      "stage": 5,
+      "name": "sim_p5_tape",
+      "world": "rewind_tape_lagoon",
+      "drawCalls": 12,
+      "triangles": 16960,
+      "fps": 60,
+      "cue": "normal"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ export class DeskAquarium extends DeskPreview {
   readonly knobs=Array.from({length:3},(_,i)=>new Vector3(Math.sin((i-1)*.321)*.265,.065,Math.cos((i-1)*.321)*.265))
   private readonly local=Array.from({length:8},()=>new Vector3())
   private readonly size=new Float32Array(8)
+  private readonly shiny=new Uint8Array(8)
   private readonly pose=new Object3D()
   private readonly offset=new Vector3()
   private time=0
@@ -25,10 +26,13 @@ export class DeskAquarium extends DeskPreview {
     this.add(this.bot,this.school)
   }
 
-  fill(records:readonly CaughtFishInstance[]) {
+  fill(records:readonly CaughtFishInstance[], fedIds?:Readonly<Record<string,number>>) {
     const models=records.map((fish,i)=>{
       const def=SPECIES.get(fish.speciesId)!
-      this.size[i]=Math.min(.052,.031+.011*fish.weightKg/def.baseWeightKg)*(def.bodyArchetype==='capsule_eel'?.74:1)
+      const fed=fedIds?.[fish.instanceId]??0
+      const boost=1+fed*.11
+      this.shiny[i]=fish.quirk==='shiny_pastel'?2:1
+      this.size[i]=Math.min(.060,(.031+.011*fish.weightKg/def.baseWeightKg)*boost)*(def.bodyArchetype==='capsule_eel'?.74:1)
       return fishGeometry(def)
     })
     this.school.pack(models)
@@ -75,7 +79,7 @@ export class DeskAquarium extends DeskPreview {
       this.pose.scale.setScalar(this.size[i]!)
       this.pose.rotation.set(-.28+.09*Math.sin(this.time*2+i),Math.atan2(-p.z,p.x)+(i%2?Math.PI:0),.08*Math.sin(i+this.time),'YXZ')
       this.pose.updateMatrix()
-      this.school.pose(i,this.pose.matrix,this.time*6.6+i)
+      this.school.pose(i,this.pose.matrix,this.time*6.6+i,0,this.shiny[i]!)
       this.worldPoint(p,this.fishPositions[i]!)
     }
   }

@@ -22,7 +22,9 @@ export class ToyBatch extends Mesh<BufferGeometry,ShaderMaterial> {
     this.renderOrder=submerged?2:3
     this.capacity=capacity
     const dynamic=items.length===0
-    const verts=dynamic ? capacity*750 : items.reduce((s,g)=>s+g.getAttribute('position').count,0)
+    // The boxy toaster uses split face normals. Its 548 triangles need
+    // 1,044 distinct vertices even though the round fish use fewer than 550.
+    const verts=dynamic ? capacity*1050 : items.reduce((s,g)=>s+g.getAttribute('position').count,0)
     this.limit=dynamic ? capacity*550*3 : items.reduce((s,g)=>s+g.index!.count,0)
     for(let i=0;i<fields.length;i++){
       geometry.setAttribute(fields[i]!,new BufferAttribute(new Float32Array(verts*sizes[i]!),sizes[i]!))

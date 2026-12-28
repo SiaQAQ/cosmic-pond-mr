@@ -1,0 +1,45 @@
+{
+  "browser": "159.0.8154.113",
+  "source": "offline HTML",
+  "method": "AnalyserNode sample peaks at final gain",
+  "eligibleFixture": [
+    "stamp",
+    "sprinkle"
+  ],
+  "worldFixtures": [
+    3,
+    4,
+    5
+  ],
+  "handFixture": "rubber_carp",
+  "buses": 1,
+  "sampleRate": 48000,
+  "overall": 0.11393255740404129,
+  "matchedReversal": 25152,
+  "peaks": {
+    "open": 0.05891495570540428,
+    "cast": 0.04335054010152817,
+    "splash": 0.10573961585760117,
+    "bite": 0.05839451402425766,
+    "hook": 0.06740701198577881,
+    "strain": 0.03934743255376816,
+    "motor": 0.02983621321618557,
+    "pop": 0.09118615835905075,
+    "unhook": 0.09170353412628174,
+    "tank": 0.11393255740404129,
+    "market": 0.043892841786146164,
+    "take": 0.06912341713905334,
+    "basket": 0.04634833335876465,
+    "sale": 0.05953808128833771,
+    "mutedCastAndSplash": 0,
+    "unmute": 0.05298985168337822,
+    "stamp": 0.10967749357223511,
+    "sprinkle": 0.046033553779125214,
+    "inhale": 0.06539566814899445,
+    "scream": 0.06677395850419998,
+    "boop_wave": 0.06763042509555817,
+    "forward_gibberish": 0.04434792697429657,
+    "reverse": 0.0928974524140358,
+    "squeeze_chicken": 0.05724044516682625
+  }
+}

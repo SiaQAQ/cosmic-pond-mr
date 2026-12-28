@@ -1,4 +1,4 @@
-import { Group, PlaneGeometry } from 'three'
+import { Group, PlaneGeometry, type Vector3 } from 'three'
 import { CREAM, GOLD, MINT, Parts, PINE, ROSE } from './Parts'
 import { toyMesh } from './Handheld'
 import { CanvasArt } from '../shaders/CanvasArt'
@@ -7,12 +7,36 @@ export type Mood='hello'|'blink'|'bite'|'happy'|'cry'|'star'|'worry'|'smug'
 const FACES:Record<Mood,number>={hello:0,blink:1,bite:2,happy:3,cry:4,star:5,worry:6,smug:7}
 
 function bakeFaces(){
-  const atlas=new CanvasArt(512,160)
+  const atlas=new CanvasArt(512,192)
   const c=atlas.ctx
   if(!c) return atlas
   for(let i=0;i<8;i++){
     c.save()
-    c.translate(i%4*128,Math.floor(i/4)*80)
+    c.translate(i%4*128,Math.floor(i/4)*96)
+    c.fillStyle='#284655'
+    c.fillRect(0,0,128,96)
+    c.fillStyle='#ffdc79'
+    c.beginPath()
+    c.roundRect(4,59,120,33,12)
+    c.fill()
+    c.fillStyle=c.strokeStyle='#234d53'
+    c.lineWidth=2.6
+    c.beginPath()
+    c.moveTo(11,67)
+    c.lineTo(15,67)
+    c.lineTo(18,79)
+    c.lineTo(29,79)
+    c.lineTo(32,70)
+    c.lineTo(16,70)
+    c.stroke()
+    for(const x of [19,28]){
+      c.beginPath()
+      c.arc(x,83,2,0,Math.PI*2)
+      c.fill()
+    }
+    c.font='900 22px system-ui, sans-serif'
+    c.fillText('啵啵商店',35,83,84)
+    c.scale(1,.73)
     c.fillStyle='#284655'
     c.fillRect(0,0,128,80)
     c.fillStyle='#355665'
@@ -99,6 +123,9 @@ export class BoopBot extends Group {
     this.name='BoopBot'
     this.add(this.body)
     this.body.rotation.x=-.26
+  }
+  screen(out:Vector3){
+    return this.body.localToWorld(out.set(0,.008,.083))
   }
   emote(mood:Mood,seconds=2){
     this.mood=mood

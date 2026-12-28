@@ -69,6 +69,64 @@ describe('aquarium transactions',()=>{
     expect(db.getItem('other')).toBe('unrelated')
     expect(db.getItem(SAVE_KEY)).toBeNull()
   })
+
+  it('supports BoopBot fish market sales, special fish foods, and sequential Star Pass stages',()=>{
+    const db=storage(), w=new WorkshopManager(new SaveStorage(db))
+    // Special tank food requires fish in aquarium
+    expect(w.buyFood('star_pellets')).toBe('empty_tank')
+    w.register(catchOf(1))
+    expect(w.state.keyPartsCollected).toEqual([1])
+    w.addToTank()
+    w.register(catchOf(2))
+    w.addToTank()
+    const baseTotal=w.tankTotalValue()
+    // Earn coins to test special fish foods and star passes
+    for(let i=3;i<=12;i++){
+      w.register(catchOf(i))
+      w.settle()
+    }
+    expect(w.buyFood('star_pellets')).toBe('unlocked')
+    expect(w.tankTotalValue()).toBeGreaterThan(baseTotal)
+    expect(w.buyFood('star_pellets')).toBe('unlocked')
+    expect(w.buyFood('star_pellets')).toBe('max')
+    expect(w.buyFood('frenzy_chum')).toBe('unlocked')
+    expect(w.buyFood('legend_cookie')).toBe('unlocked')
+    expect(w.buyFood('oddity_popcorn')).toBe('unlocked')
+    expect(w.foodBuffs).toEqual({frenzy:5,legend:3,oddity:3})
+    expect(w.consumePondFood()).toBe(true)
+    expect(w.foodBuffs).toEqual({frenzy:4,legend:2,oddity:2})
+    // Sequential Star Pass gating: cannot skip Stage 2 to buy Stage 3
+    expect(w.buyPass('nervous_sun_cheese_bay')).toBe('locked')
+    expect(w.buyPass('cosmic_ramen_bowl')).toBe('locked')
+    for(const speciesId of ['mint_moon','orchid_octo','comet_loach']){
+      w.register({...catchOf(18),instanceId:speciesId,speciesId})
+      w.addToBasket()
+    }
+    const before=w.state.starCoins
+    expect(w.buyPass('cosmic_ramen_bowl')).toBe('unlocked')
+    expect(w.state.starCoins).toBe(before-120)
+    expect(w.state.selectedPond).toBe('shroomlight_reef')
+    expect(w.shop.unlockedPasses).toContain('pass_p2')
+    expect(w.buyPass('nervous_sun_cheese_bay')).toBe('locked')
+    expect(w.selectPond('cosmic_ramen_bowl')).toBe(true)
+    expect(w.state.selectedPond).toBe('cosmic_ramen_bowl')
+    expect(w.buyPass('shroomlight_reef')).toBe('equipped')
+    expect(w.state.selectedPond).toBe('shroomlight_reef')
+    // Sell one fish from tank, then sell all remaining
+    const oneVal=w.fishValue(w.tank[0]!)
+    const coinsBefore=w.state.starCoins
+    expect(w.sellFromTank(0)).toBe(oneVal)
+    expect(w.tank).toHaveLength(1)
+    expect(w.state.starCoins).toBe(coinsBefore+oneVal)
+    const rest=w.sellAllTank()
+    expect(rest.count).toBe(1)
+    expect(w.tank).toHaveLength(0)
+    // Persists cleanly across reload
+    const reloaded=new WorkshopManager(new SaveStorage(db))
+    expect(reloaded.foodBuffs).toEqual({frenzy:4,legend:2,oddity:2})
+    expect(reloaded.state.unlockedPonds).toEqual(['shroomlight_reef','cosmic_ramen_bowl'])
+    expect(reloaded.shop.unlockedPasses).toEqual(['pass_p1','pass_p2'])
+  })
 })
 describe('V1 storage',()=>{
   it('reads contract-only saves and upgrades the tank records',()=>{

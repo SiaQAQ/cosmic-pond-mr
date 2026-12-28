@@ -1,4 +1,5 @@
 import type { Vector3 } from 'three'
+import type { PondWorldId } from '../types/contracts'
 import { FloorDeskCircleRecognizer, surfaceAt } from './FloorDeskCircleRecognizer'
 import { DrawGuide } from './DrawGuide'
 import { PlaneAim } from './PlaneAim'
@@ -12,6 +13,7 @@ export class Drawing {
   readonly guide=new DrawGuide()
   readonly sound=new ToyComedyAudioSynth()
   readonly aim=new PlaneAim()
+  worldId:PondWorldId='shroomlight_reef'
   maxRadius=1.35
   onPlaced?:(desk:boolean)=>void
   onRejected?:(message:string)=>void
@@ -56,7 +58,7 @@ export class Drawing {
       this.onRejected?.(help)
       return
     }
-    if(result.surface==='floor_pond') this.pond.openOrMovePond(result.center,Math.min(this.maxRadius,result.radius),'shroomlight_reef')
+    if(result.surface==='floor_pond') this.pond.openOrMovePond(result.center,Math.min(this.maxRadius,result.radius),this.worldId)
     else this.desk.place(result.center,result.radius)
     if(source?.handedness==='left') this.sound.left=source
     this.sound.playPortalBubbleOpen()

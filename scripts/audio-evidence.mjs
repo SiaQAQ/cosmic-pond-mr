@@ -1,3 +1,4 @@
+import { passport } from './world-evidence.mjs'
 import assert from 'node:assert/strict'
 
 // Monitor the game's final gain on a parallel, unconnected analysis branch.
@@ -5,6 +6,19 @@ import assert from 'node:assert/strict'
 export async function audioEvidence(page,offlineURL){
   await page.addInitScript(()=>{
     const connect=AudioNode.prototype.connect
+    // Compare the actual scheduled one-shot bot sounds, before the final
+    // gain. Ignore the looping generator used for water and spray.
+    const start=AudioBufferSourceNode.prototype.start
+    let first=null,match=0
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(this.buffer&&!this.loop){
+        const clip=this.buffer.getChannelData(0)
+        if(!first)first=clip.slice()
+        else if(first.length===clip.length&&first.every((s,i)=>s===clip[clip.length-i-1]))match=clip.length
+      }
+      return start.apply(this,args)
+    }
+    window.matchedReversal=()=>match
     let peak=0,overall=0,frames=0,buses=0,context
     AudioNode.prototype.connect=function(...args){
       const result=connect.apply(this,args)
@@ -12,7 +26,8 @@ export async function audioEvidence(page,offlineURL){
         buses++
         context=this.context
         const meter=context.createAnalyser()
-        meter.fftSize=4096
+        // Keep short squeaks in the window across a delayed WebGL frame.
+        meter.fftSize=8192
         const samples=new Float32Array(meter.fftSize)
         connect.call(this,meter)
         function sample(){
@@ -61,22 +76,46 @@ export async function audioEvidence(page,offlineURL){
   await page.keyboard.press('Space')
   await phase('reeling_fight')
   await measure('hook',520)
+  await page.evaluate(()=>new Promise(resolve=>{
+    const wheel=()=>{
+      if(window.pondReport().game.tension>=.8){resolve();return}
+      document.querySelector('#world').dispatchEvent(new WheelEvent('wheel',{deltaY:115,cancelable:true}))
+      requestAnimationFrame(wheel)
+    }
+    wheel()
+  }))
+  await page.waitForTimeout(73)
+  await read()
+  await measure('strain',165)
   await page.keyboard.down('a')
   await page.waitForFunction(()=>window.pondReport().game.progress>.65)
   await measure('motor',0)
   await body('leaping')
   await page.keyboard.up('a')
   await measure('pop',675)
-  await body('bouncing')
-  await measure('bounce',340)
+  await body('dangling')
   await page.keyboard.press('g')
   await body('held')
-  await measure('grabAndChatter',685)
-  await page.keyboard.press('s')
+  await measure('unhook',685)
+  await page.keyboard.press('t')
   await phase('idle')
-  await measure('settle',725)
+  await measure('tank',725)
+  await page.keyboard.press('k')
+  await measure('market',730)
+  await page.click('[data-fish]')
+  await body('held')
+  await measure('take',530)
+  await page.keyboard.press('b')
+  await phase('idle')
+  await measure('basket',550)
+  await page.keyboard.press('k')
+  await page.waitForTimeout(710)
+  await read()
+  await page.click('[data-sell-fish]')
+  await measure('sale',700)
+  await page.click('#close')
   await page.click('#audio')
-  await page.waitForTimeout(330)
+  await page.waitForTimeout(520)
   await read()
   await page.keyboard.press('Space')
   await phase('waiting_bite')
@@ -85,6 +124,72 @@ export async function audioEvidence(page,offlineURL){
   await phase('idle')
   await page.click('#audio')
   await measure('unmute',620)
+  const main=await read()
+  // The repeated cash earning / unlock flow is independently exercised in
+  // endurance.mjs. A second isolated audio case starts on an eligible ticket.
+  await page.evaluate(()=>{
+    const key='cosmic-pond-mr.v1'
+    const s=JSON.parse(localStorage.getItem(key))
+    s.starCoins=145
+    s.dexCatchCounts={dew_guppy:2,mint_moon:1,orchid_octo:1,crooked_king:1}
+    localStorage.setItem(key,JSON.stringify(s))
+  })
+  await page.reload()
+  await page.waitForFunction(()=>window.pondReport?.().fps>0)
+  await page.keyboard.press('k')
+  await page.click('[data-tab="pass"]')
+  await page.waitForTimeout(680)
+  await read()
+  await page.click('[data-pass="pass_p2"]')
+  await measure('stamp',780)
+  await page.click('[data-tab="food"]')
+  await page.click('[data-food="bubble_chum"].buy')
+  await measure('sprinkle',710)
+  const shop=await read()
+  const runAt=async n=>{
+    await page.evaluate(s=>localStorage.setItem('cosmic-pond-mr.v1',JSON.stringify(s)),passport(n))
+    await page.reload()
+    await page.waitForFunction(()=>window.pondReport?.().fps>0)
+    await page.click('#audio')
+    await page.waitForTimeout(730)
+    await read()
+  }
+  await runAt(3)
+  await page.waitForFunction(()=>window.pondReport().game.gimmick.cue==='inhale')
+  await measure('inhale',790)
+  await page.waitForFunction(()=>window.pondReport().game.gimmick.cue==='scream')
+  await measure('scream',950)
+  const cheese=await read()
+  await runAt(4)
+  await page.keyboard.press('q')
+  await measure('boop_wave',545)
+  const orbit=await read()
+  await runAt(5)
+  await page.keyboard.press('k')
+  await measure('forward_gibberish',650)
+  await page.click('#close')
+  await page.waitForFunction(()=>window.pondReport().game.gimmick.timeReversed)
+  await measure('reverse',680)
+  const matchedReversal=await page.evaluate(()=>window.matchedReversal())
+  assert(matchedReversal>16000,'bot audio clip was not reversed sample for sample')
   const {buses,sampleRate,overall}=await read()
-  return {source:'offline HTML',method:'AnalyserNode sample peaks at final gain',buses,sampleRate,overall,peaks}
+  console.log('PASS',matchedReversal,'bot audio samples play in exact reverse order')
+  const chicken=passport()
+  chicken.m2.pending={instanceId:'test-squeak',speciesId:'rubber_carp',weightKg:.18,
+    quirk:'none',crown:'none',caughtInPond:chicken.selectedPond}
+  await page.evaluate(s=>localStorage.setItem('cosmic-pond-mr.v1',JSON.stringify(s)),chicken)
+  await page.reload()
+  await page.waitForFunction(()=>window.pondReport?.().fps>0)
+  await page.click('#audio')
+  await body('dangling')
+  await page.keyboard.press('g')
+  await body('held')
+  await page.waitForTimeout(1400)
+  await read()
+  await page.keyboard.press('g')
+  await measure('squeeze_chicken',615)
+  const peak=Math.max(overall,main.overall,shop.overall,cheese.overall,orbit.overall,(await read()).overall)
+  assert(peak<1)
+  return {source:'offline HTML',method:'AnalyserNode sample peaks at final gain',eligibleFixture:['stamp','sprinkle'],
+    worldFixtures:[3,4,5],handFixture:'rubber_carp',buses,sampleRate,overall:peak,matchedReversal,peaks}
 }
