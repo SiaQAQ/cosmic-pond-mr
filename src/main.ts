@@ -1,5 +1,6 @@
 import './style.css'
 import './interface/fishing.css'
+import './interface/cards.css'
 import { Scene, WebGLRenderer } from 'three'
 import { PerfBudgetHUD } from './core/PerfBudgetHUD'
 import { WebXRSessionManager } from './core/WebXRSessionManager'
@@ -50,7 +51,7 @@ function syncAudio(){
 }
 function changeMode(next:XRRuntimeMode) {
   mode=next
-  hud.session(next!=='desktop_sim')
+  hud.session(next!=='desktop_sim',next==='mr_passthrough')
   scene.background=null
   renderer.setClearAlpha(0)
   if(next==='desktop_sim') sim!.leaveXR()

@@ -21,7 +21,37 @@ export function fromWorld(snapshot,point,width,height){
   assert(Math.abs(screen.x)<1 && Math.abs(screen.y)<1 && screen.z<1,'object in viewport '+JSON.stringify(screen))
   return [(1+screen.x)*width/2,(1-screen.y)*height/2]
 }
-export async function worldEvidence({page,visit,read,shoot,width,height,path}){
+// A neutral hold with a real mouse aims at the projected mark. Release
+// while the power bead crosses midpoint, not by overriding the endpoint.
+export async function shootMark(page,xy){
+  await page.mouse.move(...xy)
+  await page.mouse.down()
+  await page.waitForFunction(()=>window.pondReport().game.phase==='charging_cast' && window.pondReport().game.charge>=.47,null,{timeout:4200})
+  await page.mouse.up()
+}
+// Follow the floating target with the pointer. Reticle and collision are
+// the only feedback. After taking a screenshot wait for a fresh intersection.
+export async function shootPocket(page,read,width,height,record){
+  const before=await read()
+  await page.mouse.move(...fromWorld(before,before.game.gimmick.orbs[0].center,width,height))
+  await page.keyboard.down('Space')
+  for(let n=0;n<280;n++){
+    const s=await read(),g=s.game
+    assert.equal(g.phase,'charging_cast')
+    if(g.gimmick.aimedOrb===0){
+      if(record){await record();record=null;continue}
+      await page.keyboard.up('Space')
+      if((await read()).game.gimmick.orbIndex===0)return
+      await page.keyboard.press('b')
+      await page.keyboard.down('Space')
+      continue
+    }
+    await page.mouse.move(...fromWorld(s,g.gimmick.orbs[0].center,width,height))
+    await page.waitForTimeout(22)
+  }
+  throw Error('Could not line up a free cast with upper pocket')
+}
+export async function worldEvidence({page,visit,read,shoot,width,height,path,offlineSHA256}){
   await visit('sim=1')
   await page.evaluate(save=>localStorage.setItem('cosmic-pond-mr.v1',JSON.stringify(save)),passport())
   await visit('sim=1')
@@ -67,9 +97,13 @@ export async function worldEvidence({page,visit,read,shoot,width,height,path}){
   await resting(1,'sim_p1_reef')
   await travel(2)
   await resting(2,'sim_p2_ramen')
-  await page.keyboard.down('Space')
-  await shot('sim_p2_target',315)
-  await page.keyboard.up('Space')
+  const hot=fromWorld(await read(),[-.43*1.07,0,-.245*1.07],width,height)
+  await page.mouse.move(...hot)
+  await page.mouse.down()
+  await wait(()=>window.pondReport().game.charge>=.42)
+  await shoot('sim_p2_target',1,true,0)
+  await wait(()=>Math.abs(window.pondReport().game.charge-.50)<.035)
+  await page.mouse.up()
   assert((await game()).gimmick.hotCatch)
   await phase('bite_window')
   await key('Space')
@@ -91,12 +125,7 @@ export async function worldEvidence({page,visit,read,shoot,width,height,path}){
   await time(4.44)
   assert.equal((await game()).gimmick.floatingBubbleCount,2)
   await resting(4,'sim_p4_moon')
-  const a=await read()
-  await page.mouse.move(...fromWorld(a,a.game.gimmick.orbs[0].center,width,height))
-  await page.mouse.down()
-  await wait(()=>window.pondReport().game.gimmick.aimedOrb===0,undefined,2600)
-  await shoot('sim_p4_target',1,true,280)
-  await page.mouse.up()
+  await shootPocket(page,read,width,height,()=>shoot('sim_p4_target',1,true,0))
   await phase('bobber_flying')
   assert.equal((await game()).gimmick.orbIndex,0)
   await phase('waiting_bite')
@@ -105,12 +134,16 @@ export async function worldEvidence({page,visit,read,shoot,width,height,path}){
   await shot('sim_p4_pop')
   await phase('bite_window')
   await key('Space')
-  await wait(()=>window.pondReport().game.gimmick.incoming>.33)
+  await wait(()=>window.pondReport().game.gimmick.incoming>.28)
   assert(!(await game()).stencilClipped)
-  await shot('sim_p4_obstacle')
+  // PNG encoding must not consume the remainder of the attack window.
+  const approach=shot('sim_p4_obstacle')
+  await page.waitForTimeout(220)
   const b=await read()
+  assert(b.game.gimmick.incoming>0,'missed the obstacle window before clicking')
   await page.mouse.click(...fromWorld(b,b.game.gimmick.toaster,width,height))
-  await wait(()=>window.pondReport().game.gimmick.bumps===1)
+  await approach
+  assert.equal((await game()).gimmick.bumps,1,'toaster click must deflect exactly once')
   await shot('sim_p4_boop',220)
   await key('b')
   await phase('idle')
@@ -122,10 +155,19 @@ export async function worldEvidence({page,visit,read,shoot,width,height,path}){
   assert.equal((await game()).bait,'rewind_battery')
   await travel(5)
   await resting(5,'sim_p5_tape')
-  await key('Space')
+  // A full legendary fight now spans nearly ten turns. Start while the
+  // tape runs backwards, pay out, then resume A as it turns forward.
+  await wait(()=>{const t=window.pondReport().game.gimmick.elapsed%20;return t>12.2 && t<13.2})
+  await shootMark(page,fromWorld(await read(),[-.405*1.07,0,-.19*1.07],width,height))
   await phase('bite_window')
   await key('Space')
   await phase('reeling_fight')
+  assert((await game()).gimmick.timeReversed)
+  await page.mouse.wheel(0,-210)
+  await wait(()=>window.pondReport().game.reelState==='reverse')
+  await shoot('sim_p5_reverse_reel',1,true,65)
+  await wait(()=>!window.pondReport().game.gimmick.timeReversed)
+  assert((await game()).progress>.21)
   await page.keyboard.down('a')
   await body('leaping')
   await page.keyboard.up('a')
@@ -166,6 +208,6 @@ export async function worldEvidence({page,visit,read,shoot,width,height,path}){
   assert(await page.locator('.shop-body').evaluate(n=>n.scrollWidth<=n.clientWidth+1))
   await page.click('#close')
   await page.setViewportSize({width,height})
-  await writeFile(resolve(path,'stations.json'),JSON.stringify({fixture:'v1 with five worlds open',screens},null,2)+'\n')
+  await writeFile(resolve(path,'stations.json'),JSON.stringify({fixture:'v1 with five worlds open',offlineSHA256,screens},null,2)+'\n')
   console.log('PASS five destinations, world hits, timer transitions, suspended fossil reload and unique revival')
 }

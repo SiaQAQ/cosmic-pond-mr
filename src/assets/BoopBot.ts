@@ -7,7 +7,7 @@ export type Mood='hello'|'blink'|'bite'|'happy'|'cry'|'star'|'worry'|'smug'
 const FACES:Record<Mood,number>={hello:0,blink:1,bite:2,happy:3,cry:4,star:5,worry:6,smug:7}
 
 function bakeFaces(){
-  const atlas=new CanvasArt(512,192)
+  const atlas=new CanvasArt(512,384)
   const c=atlas.ctx
   if(!c) return atlas
   for(let i=0;i<8;i++){
@@ -88,6 +88,42 @@ function bakeFaces(){
     c.stroke()
     c.restore()
   }
+  // A single immutable atlas supplies both terminals. The lower-left
+  // 192px disc is the collection screen, under the eight expressions.
+  c.save()
+  c.translate(96,288)
+  c.fillStyle='#205f69'
+  c.fillRect(-96,-96,192,192)
+  c.fillStyle='#367b83'
+  c.beginPath()
+  c.ellipse(-10,-50,89,44,-.3,0,Math.PI*2)
+  c.fill()
+  c.fillStyle='#ffae59'
+  c.beginPath()
+  c.moveTo(-26,-22)
+  c.quadraticCurveTo(-78,-70,-63,-24)
+  c.quadraticCurveTo(-79,25,-26,-10)
+  c.fill()
+  c.fillStyle='#ffda65'
+  c.beginPath()
+  c.ellipse(4,-17,41,31,-.18,0,Math.PI*2)
+  c.fill()
+  for(const [x,y,r,fill] of [[21,-24,14,'white'],[25,-26,8,'#264651'],[27,-29,3,'white'],
+      [53,-43,6,'#adfff2'],[63,-58,4,'#adfff2'],[-9,-49,5,'#ffb566']] as const){
+    c.fillStyle=fill
+    c.beginPath()
+    c.arc(x,y,r,0,Math.PI*2)
+    c.fill()
+  }
+  c.fillStyle='#ff9677'
+  c.beginPath()
+  c.ellipse(-13,-12,15,8,-.4,0,Math.PI*2)
+  c.fill()
+  c.fillStyle='#a5ffde'
+  c.font='900 30px system-ui, sans-serif'
+  c.textAlign='center'
+  c.fillText('宇宙鱼鉴',0,54,132)
+  c.restore()
   atlas.refresh()
   return atlas
 }
@@ -114,7 +150,7 @@ function botModel() {
 }
 
 export class BoopBot extends Group {
-  private readonly body=botModel()
+  readonly body=botModel()
   private mood:Mood='hello'
   private until=0
   private time=0
@@ -125,7 +161,8 @@ export class BoopBot extends Group {
     this.body.rotation.x=-.26
   }
   screen(out:Vector3){
-    return this.body.localToWorld(out.set(0,.008,.083))
+    this.body.updateMatrix()
+    return this.localToWorld(out.set(0,.008,.083).applyMatrix4(this.body.matrix))
   }
   emote(mood:Mood,seconds=2){
     this.mood=mood

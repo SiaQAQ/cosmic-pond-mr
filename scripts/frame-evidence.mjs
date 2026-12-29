@@ -42,7 +42,7 @@ export async function frameEvidence({page,visit,read}){
     const series=await page.evaluate(()=>window.finishSample())
     const r=await read()
     assert(r.withinBudget && r.activeStencilPonds===1)
-    assert(r.peakCalls<=50 && r.peakTriangles<=55000)
+    assert(r.peakCalls<=48 && r.peakTriangles<=55000)
     const summary=summarize(series)
     records[name]={...summary,hudFps:r.fps,station:r.game.station,drawCalls:r.drawCalls,triangles:r.triangles,
       peakCalls:r.peakCalls,peakTriangles:r.peakTriangles}
@@ -53,8 +53,23 @@ export async function frameEvidence({page,visit,read}){
   // sequence, but keep the screenshot encoder off this measuring path.
   const key=k=>page.keyboard.press(k)
   assert.equal((await read()).game.station,1)
+  // Capture synchronous audio-device startup separately. A cold browser
+  // can spend a full frame or more opening its first output device.
+  await page.evaluate(()=>{
+    let start=0
+    const button=document.querySelector('#audio')
+    button.addEventListener('click',()=>{start=performance.now()},{once:true,capture:true})
+    button.addEventListener('click',()=>{window.firstAudioMs=performance.now()-start},{once:true})
+  })
   await page.click('#audio')
-  await key('Space')
+  const firstAudioMs=round(await page.evaluate(()=>window.firstAudioMs))
+  assert((await read()).game.audio&&Number.isFinite(firstAudioMs))
+  console.log('First audio click handler',firstAudioMs,'ms')
+  await page.mouse.move(620,370)
+  await page.keyboard.down('Space')
+  await measure('P1 moving sling',5200)
+  assert.equal((await read()).game.phase,'charging_cast')
+  await page.keyboard.up('Space')
   await page.waitForFunction(()=>window.pondReport().game.phase==='bite_window')
   await key('Space')
   await page.keyboard.down('a')
@@ -89,6 +104,23 @@ export async function frameEvidence({page,visit,read}){
   await page.click('#close')
   assert.equal((await read()).game.deskCount,1)
   assert.equal((await read()).game.coins,0)
+  const desk=await read()
+  await measure('P1 reader and dex',5100,async()=>{
+    await page.mouse.click(...fromWorld(desk,desk.game.readerScreen,width,height))
+    await page.waitForSelector('#workshop[open] [data-entry]:enabled')
+  })
+  await measure('P1 dex detail',5100,()=>page.click('[data-entry]:enabled'))
+  await page.click('[data-back]')
+  await measure('Six dex pages',390,async()=>{
+    for(let i=0;i<4;i++){
+      for(let j=1;j<=6;j++){
+        await page.click('[data-dex-page="'+j%6+'"]')
+        await page.waitForTimeout(186)
+      }
+    }
+  })
+  await page.click('#close')
+  assert.equal((await read()).game.quote.coins,0)
 
   const s=passport(3)
   s.dexCatchCounts={crumb_carp:2,meatball_skipper:2,fondue_ray:2,sunbeam_eel:2}
@@ -128,5 +160,5 @@ export async function frameEvidence({page,visit,read}){
       assert.equal(r.pond.radius,start.pond.radius)
     }
   })
-  return {fixture:'P1 first catch with locked tank resident, then P3 eligible for P4, no concurrent screenshot or recording',unit:'desktop requestAnimationFrame',records}
+  return {fixture:'P1 first catch with locked tank resident, then P3 eligible for P4, no concurrent screenshot or recording',unit:'desktop requestAnimationFrame',firstAudioMs,records}
 }

@@ -79,7 +79,10 @@ export class WorkshopManager {
     if(def.grantsKeyPart && !parts.includes(def.grantsKeyPart)) parts=[...parts,def.grantsKeyPart]
     const voyage=this.data.voyage,bits=stampBits(f)
     const stamps=bits?{...voyage.stamps,[id]:(voyage.stamps[id]??0)|bits}:voyage.stamps
+    const dex=this.data.dex
     this.commit({
+      dex:(dex.smallestKg[id]??Infinity)<=f.weightKg?dex:
+        {...dex,smallestKg:{...dex.smallestKg,[id]:f.weightKg}},
       voyage:{...voyage,stamps,bone:null},
       m2:{...this.data.m2,pending:f},
       shop:kingClue(this.data)&&f.caughtInPond===HOME?

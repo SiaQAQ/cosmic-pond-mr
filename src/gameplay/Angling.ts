@@ -108,7 +108,7 @@ export const BAITS: Record<BaitId,{name:string,price:number,benefit:string,wait:
 export const ROD_UPGRADES = [
   {name:'木柄玩具竿',price:0,benefit:'手摇和电动收线'},
   {name:'强磁抗抖轮',price:28,benefit:'抛投更稳，张力增长减缓'},
-  {name:'涡轮舒适马达',price:65,benefit:'电动收线提速 35%'},
+  {name:'涡轮舒适马达',price:65,benefit:'马达加速，张力更稳'},
   {name:'黄金彩虹竿',price:135,benefit:'拉力更大，收线再提速'},
 ] as const
 export const TUNER_UPGRADES = [
@@ -136,14 +136,14 @@ export function reward(fish:CaughtFishInstance,fedCount=0) {
 }
 
 export function tensionState(tension:number):TensionVisualState {
-  return tension>=.8?'danger':tension>=.55?'taut':'relaxed'
+  return tension>=.78?'danger':tension>=.48?'taut':'relaxed'
 }
 // Numerical sublevels remain in diagnostic reports for older clients.
 export function tensionLevel(tension:number):0|1|2|3 {
-  return tension>=.8?3:tension>=.55?2:tension>=.35?1:0
+  return tension>=.78?3:tension>=.48?2:tension>=.35?1:0
 }
 export function lineShake(t:number){
-  return t>=.8?.006+.004*(t-.8)/.2:t>=.55?.002+.002*(t-.55)/.25:0
+  return t>=.78?.006+.004*(t-.78)/.22:t>=.48?.002+.002*(t-.48)/.30:0
 }
 
 export function schoolChance(index:number, bait:BaitId, sonar:boolean, spot:boolean,

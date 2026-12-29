@@ -51,4 +51,4 @@ export interface SaleQuote {
   readonly dust:number
   readonly tankCount:number
 }
-export type ShopTab='market'|'food'|'pass'|'gear'
+export type ShopTab='market'|'food'|'pass'|'gear'|'dex'

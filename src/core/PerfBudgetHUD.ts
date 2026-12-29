@@ -1,7 +1,9 @@
+import { M35_LIMITS } from '../types/contracts-m35'
 import type { WebGLRenderer } from 'three'
 import { PERF_BUDGETS, type PerfBudgetSnapshot } from '../types/contracts'
 
 export class PerfBudgetHUD {
+  private maxDraws:number=M35_LIMITS.vr
   private fps=0
   private start=0
   private frames=0
@@ -19,7 +21,8 @@ export class PerfBudgetHUD {
   private renderer:WebGLRenderer
   private ponds=0
   constructor(renderer:WebGLRenderer) { this.renderer=renderer }
-  session(enter:boolean) {
+  session(enter:boolean,passthrough=false) {
+    this.maxDraws=passthrough?M35_LIMITS.mr:M35_LIMITS.vr
     if(!enter && this.xrFrames>0) {
       const ms=Math.max(1,performance.now()-this.xrStart)
       const rate=Math.round(this.xrFrames*1000/ms)
@@ -61,7 +64,7 @@ export class PerfBudgetHUD {
     this.hud.classList.toggle('over', !this.withinBudget())
   }
   private withinBudget(){
-    return this.peakCalls<=PERF_BUDGETS.MR_MAX_DRAW_CALLS
+    return this.peakCalls<=this.maxDraws
       && this.peakTriangles<=PERF_BUDGETS.MR_MAX_TRIANGLES
       && this.ponds<=PERF_BUDGETS.MAX_ACTIVE_STENCIL_PONDS
   }

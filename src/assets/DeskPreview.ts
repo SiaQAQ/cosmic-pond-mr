@@ -7,6 +7,7 @@ import type { Vec3Tuple } from '../types/contracts'
 
 /** Opaque turntable plus one translucent, open-topped glass and water mesh. */
 export class DeskPreview extends Group {
+  protected readonly base:ReturnType<typeof toyMesh>
   private t=0
   private r=1
   get targetScale(){return this.r}
@@ -15,11 +16,11 @@ export class DeskPreview extends Group {
     this.visible=false
     this.name='Desk preview'
     const base=new Parts(true)
-    base.stick(PINE,0,0,0,0,.034,0,.254,.27,32)
-    base.stick(CREAM,0,.032,0,0,.092,0,.271,.25,32)
-    base.stick(0x83deea,0,.093,0,0,.099,0,.223,.223,32)
-    base.ring(MINT,0,.342,0,.228,.012,Math.PI/2,0,0,32,5)
-    base.ring(0xc9fff4,0,.301,0,.223,.003,Math.PI/2,0,0,24,3)
+    base.stick(PINE,0,0,0,0,.034,0,.254,.27,24)
+    base.stick(CREAM,0,.032,0,0,.092,0,.271,.25,24)
+    base.stick(0x83deea,0,.093,0,0,.099,0,.223,.223,24)
+    base.ring(MINT,0,.342,0,.228,.012,Math.PI/2,0,0,26,4)
+    base.ring(0xc9fff4,0,.301,0,.223,.003,Math.PI/2,0,0,20,3)
     for(let i=0;i<6;i++) {
       const a=i*2.39
       base.ball(i%2?0xa9d1db:0xffe59d,.16*Math.cos(a),.105,.16*Math.sin(a),.026,.018,.02,6,3)
@@ -66,7 +67,8 @@ export class DeskPreview extends Group {
     surface.dispose()
     tank.position.y=.218
     tank.renderOrder=3
-    this.add(toyMesh(base),tank)
+    this.base=toyMesh(base)
+    this.add(this.base,tank)
   }
   place(point:Vec3Tuple,radius:number) {
     this.position.fromArray(point)

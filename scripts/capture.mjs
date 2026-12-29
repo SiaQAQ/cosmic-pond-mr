@@ -1,7 +1,9 @@
+import { iconEvidence } from './m35-evidence.mjs'
 import { frameEvidence } from './frame-evidence.mjs'
 import { oddityEvidence } from './oddity-evidence.mjs'
 import { playVoyage } from './play-voyage.mjs'
 import { worldEvidence } from './world-evidence.mjs'
+import { createHash } from 'node:crypto'
 import { chromium } from 'playwright-core'
 import { fishingEvidence } from './fishing-evidence.mjs'
 import { endurance } from './endurance.mjs'
@@ -18,10 +20,11 @@ import { once } from 'node:events'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
 
-const path=resolve('docs/captures/m3')
+const path=resolve('docs/captures/m35')
 await mkdir(path,{recursive:true})
 const dist=resolve(process.env.POND_CAPTURE_DIST??'dist')
 assert(existsSync(resolve(dist,'index.html')), 'Run npm run build first')
+const offlineSHA256=createHash('sha256').update(await readFile(resolve(dist,'星塘开洞.html'))).digest('hex')
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'}
 const server=createServer(async (req,res)=>{
   const name=new URL(req.url,'http://127.0.0.1').pathname
@@ -94,6 +97,7 @@ try {
     results[name]=snapshot
     console.log(name,snapshot.fps+' FPS',snapshot.drawCalls+' DC',snapshot.triangles+' TRI',snapshot.game?.phase??'',snapshot.game?.body??'')
     await page.screenshot({path:resolve(path,name+'.png')})
+    return snapshot
   }
   // Project world circles into screen pixels. Every point goes through DOM
   // pointer events, the app's ray and its regular recognizer.
@@ -103,6 +107,7 @@ try {
   c.rotation.x=-.81
   c.updateMatrixWorld()
   async function circle(x,y,z,r,trace=false){
+    if(y===0 && await page.locator('#floor').getAttribute('aria-pressed')!=='true')await page.click('#floor')
     for(let i=0;i<=42;i++){
       const a=i/42*Math.PI*2
       const p=new Vector3(x+r*Math.cos(a),y,z+r*Math.sin(a)).project(c)
@@ -121,27 +126,30 @@ try {
   if(process.argv.includes('--voyage')){
     const run=await playVoyage({page,visit,read,shoot,width,height})
     assert.deepEqual(errors,[])
-    await writeFile(resolve(path,'voyage.json'),JSON.stringify({browser:browser.version(),run,results},null,2)+'\n')
+    await writeFile(resolve(path,'voyage.json'),JSON.stringify({browser:browser.version(),offlineSHA256,run,results},null,2)+'\n')
   }else if(process.argv.includes('--frames')){
     const frames=await frameEvidence({page,visit,read})
     assert.deepEqual(errors,[])
-    await writeFile(resolve(path,'frames.json'),JSON.stringify({browser:browser.version(),width,height,...frames},null,2)+'\n')
+    await writeFile(resolve(path,'frames.json'),JSON.stringify({browser:browser.version(),offlineSHA256,width,height,...frames},null,2)+'\n')
+  }else if(process.argv.includes('--cards')){
+    await iconEvidence({page,visit,read,shoot,width,height})
+    assert.deepEqual(errors,[])
   }else if(process.argv.includes('--oddities')){
     await oddityEvidence({page,visit,read,shoot})
     assert.deepEqual(errors,[])
   }else if(process.argv.includes('--worlds')){
-    await worldEvidence({page,visit,read,shoot,width,height,path})
+    await worldEvidence({page,visit,read,shoot,width,height,path,offlineSHA256})
     assert.deepEqual(errors,[])
   }else if(process.argv.includes('--audio')){
     const meter=await audioEvidence(page,pathToFileURL(resolve(dist,'星塘开洞.html')).href)
     assert.deepEqual(errors,[])
-    await writeFile(resolve(path,'audio.json'),JSON.stringify({browser:browser.version(),...meter},null,2)+'\n')
+    await writeFile(resolve(path,'audio.json'),JSON.stringify({browser:browser.version(),offlineSHA256,...meter},null,2)+'\n')
   }else if(process.argv.includes('--stereo')){
-    await stereoEvidence({browser,base,path})
+    await stereoEvidence({browser,base,path,offlineSHA256})
   }else if(longRun){
     const summary=await endurance({visit,page,read,shoot,c,width,height})
     assert.deepEqual(errors,[])
-    await writeFile(resolve(path,'endurance.json'),JSON.stringify({browser:browser.version(),width,height,summary,results},null,2)+'\n')
+    await writeFile(resolve(path,'endurance.json'),JSON.stringify({browser:browser.version(),offlineSHA256,width,height,summary,results},null,2)+'\n')
   }else{
   await visit('sim=1')
   await page.click('#audio')
@@ -167,8 +175,9 @@ try {
   assert((await read()).desk,'desk preview was not placed')
   await shoot('sim_desk_preview')
   await fishingEvidence({visit,page,read,shoot,c,width,height})
-  await worldEvidence({page,visit,read,shoot,width,height,path})
+  await worldEvidence({page,visit,read,shoot,width,height,path,offlineSHA256})
   await oddityEvidence({page,visit,read,shoot})
+  await iconEvidence({page,visit,read,shoot,width,height})
   await visit('showcase=1')
   await shoot('showcase_assets',0)
   await page.locator('.specimen').first().click()
@@ -242,7 +251,7 @@ try {
   await page.waitForFunction(()=>window.pondReport?.().mode==='desktop_sim')
   assert.deepEqual(errors,[])
   assert.deepEqual(external,[],'offline preview must not request the network')
-  await writeFile(resolve(path,'metrics.json'),JSON.stringify({browser:browser.version(),width,height,offlinePreview:true,offlineFishing:true,offlineRequests:external.length,loopbackHttps:true,results},null,2)+'\n')
+  await writeFile(resolve(path,'metrics.json'),JSON.stringify({browser:browser.version(),offlineSHA256,width,height,offlinePreview:true,offlineFishing:true,offlineRequests:external.length,loopbackHttps:true,results},null,2)+'\n')
   }
 } finally {
   await browser?.close()

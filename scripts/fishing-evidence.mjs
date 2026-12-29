@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
+import {shootMark} from './world-evidence.mjs'
 
 /** These tests use pointer, keyboard, and DOM actions only. The public
  * pondReport is read for timing, just like a player watching the bobber. */
@@ -13,13 +14,22 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   }
   await visit('sim=1')
   assert.equal(await page.locator('#tension,#meter,#lineState,#progress,footer .bar').count(),0,'bottom tension bar must be removed')
+  await page.mouse.move(545,352)
   await page.keyboard.down('Space')
   await phase('charging_cast')
-  await page.waitForTimeout(330)
+  await page.waitForFunction(()=>window.pondReport().game.charge>=.51)
   assert((await game()).charge>0 && (await game()).audio)
+  await shoot('sim_sling_preview',1,true,0)
+  await page.waitForFunction(()=>window.pondReport().game.charge>.99)
+  await shoot('sim_sling_rim_aim',1,true,0)
+  // PNG encoding takes time. Reacquire the crest before actually casting.
+  await page.waitForFunction(()=>{const g=window.pondReport().game;return g.charge>.975 && g.shot.rim})
   await page.keyboard.up('Space')
   await phase('bobber_flying')
-  await shoot('sim_cast',1,false,163)
+  assert((await game()).shot.rim,JSON.stringify((await game()).shot))
+  await shoot('sim_cast',1,true,94)
+  await page.waitForFunction(()=>window.pondReport().game.shot.bumped)
+  await shoot('sim_sling_bounce',1,true,0)
   await phase('waiting_bite')
   await shoot('sim_splash',1,false,258)
   await phase('bite_window')
@@ -29,6 +39,21 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   assert((await game()).stencilClipped)
   assert.equal((await game()).visual,'relaxed')
   await shoot('sim_hook',1,false,231)
+  const [hx,hy]=screen((await game()).crankHub)
+  await page.mouse.move(hx,hy)
+  await page.waitForFunction(()=>window.pondReport().game.reelScale>1.27)
+  assert.equal((await game()).reelState,'near')
+  await shoot('sim_reel_near',1,true,150)
+  await page.mouse.move(hx+66,hy)
+  await page.mouse.down()
+  await page.waitForFunction(()=>window.pondReport().game.reelLocked)
+  await shoot('sim_reel_locked',1,true,150)
+  for(let i=1;i<=27;i++){
+    await page.mouse.move(hx+66*Math.cos(i*.112),hy+66*Math.sin(i*.112))
+  }
+  await page.waitForFunction(()=>window.pondReport().game.ratchets>0)
+  await shoot('sim_reel_ratchet',1,true,0)
+  await page.mouse.up()
   await page.keyboard.down('Shift')
   const beforeCrank=(await game()).progress
   for(let i=0;i<5;i++){
@@ -51,13 +76,31 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
       }
       wheel()
     },target)
-    await page.waitForFunction(t=>window.pondReport().game.tension>=t,target,{timeout:3500})
+    await page.waitForFunction(t=>window.pondReport().game.tension>=t,target,{timeout:9000})
     assert.equal((await game()).visual,visual)
     await shoot('sim_line_'+visual,1,true,58)
     assert.equal((await game()).visual,visual)
   }
   await page.evaluate(()=>cancelAnimationFrame(window.evidenceWheel))
-  await page.waitForFunction(()=>window.pondReport().game.tension<.45)
+  const tight=await game()
+  await page.mouse.wheel(0,-195)
+  await page.waitForFunction(()=>window.pondReport().game.payingOut)
+  const firstReverse=await game()
+  assert(firstReverse.tension<tight.tension && firstReverse.progress<=tight.progress+.022)
+  // Follow the same gesture from the warning to a visibly slack curve.
+  // A release label on a still-red line alone cannot confirm relaxation.
+  for(let i=0;i<16 && (await game()).tension>.055;i++){
+    await page.mouse.wheel(0,-195)
+    await page.waitForTimeout(68)
+  }
+  await page.mouse.wheel(0,-195)
+  const loose=(await shoot('sim_reel_unwind',1,true,72)).game
+  assert(loose.payingOut&&loose.tension<.055)
+  assert.equal(loose.progress,firstReverse.progress)
+  assert.equal(loose.visual,'relaxed')
+  assert.equal(loose.reelState,'release')
+  console.log('PASS reverse wheel at constant progress',firstReverse.progress,
+    'tension',tight.tension,'→',firstReverse.tension,'→',loose.tension)
   await page.keyboard.down('a')
   await page.waitForFunction(()=>window.pondReport().game.progress>.52)
   await shoot('sim_reeling',1,false,0)
@@ -197,6 +240,7 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
     const s=JSON.parse(localStorage.getItem(key))
     delete s.shop
     delete s.voyage
+    delete s.dex
     s.dexCatchCounts={dew_guppy:2,mint_moon:1,orchid_octo:1,comet_loach:1}
     delete s.bestCatchBySpecies.crooked_king
     s.keyPartsCollected=[]
@@ -213,7 +257,7 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   assert.deepEqual(migrated.tankFish,legacy.m2.tank)
   assert.equal(migrated.kingReady,true)
   await shoot('sim_king_clue',1,false,480)
-  await page.mouse.click(...screen([.57*1.07,0,-.19*1.07]))
+  await shootMark(page,screen([.57*1.07,0,-.19*1.07]))
   await phase('waiting_bite')
   assert((await game()).kingStrike)
   await page.keyboard.press('b')

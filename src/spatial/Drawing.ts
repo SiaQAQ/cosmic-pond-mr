@@ -37,8 +37,8 @@ export class Drawing {
     this.aim.point[2]=target.z
     this.hit=true
   }
-  showRay(o:Vector3) {
-    if(this.hit) this.guide.update(o,this.aim.point,this.drawing?this.stroke:null)
+  showRay(o:Vector3,panel=false) {
+    if(this.hit) this.guide.update(o,this.aim.point,this.drawing?this.stroke:null,panel)
   }
 
   start() {

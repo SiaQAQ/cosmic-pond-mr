@@ -1,0 +1,322 @@
+{
+  "offlineSHA256": "9abc9b8a60ebc96e7d65ad8c1426476605f92b1baec1a5f7ccfd3990b85521df",
+  "limits": {
+    "mr": 46,
+    "vr": 48,
+    "triangles": 55000
+  },
+  "measurements": {
+    "Shared BoopMart and dex canvas (px)": {
+      "count": 512,
+      "limit": 512
+    },
+    "fish-0.webp (px)": {
+      "count": 510,
+      "limit": 512
+    },
+    "fish-1.webp (px)": {
+      "count": 510,
+      "limit": 512
+    },
+    "fish-2.webp (px)": {
+      "count": 510,
+      "limit": 512
+    },
+    "fish-3.webp (px)": {
+      "count": 510,
+      "limit": 512
+    },
+    "Left glove": {
+      "count": 828,
+      "limit": 850
+    },
+    "Right glove": {
+      "count": 828,
+      "limit": 850
+    },
+    "Planet tuner": {
+      "count": 796,
+      "limit": 800
+    },
+    "Rod": {
+      "count": 832,
+      "limit": 950
+    },
+    "Reef incl. fish": {
+      "count": 14208,
+      "limit": 16000
+    },
+    "Desk assembly": {
+      "count": 1084,
+      "limit": 1800
+    },
+    "BoopBot": {
+      "count": 570,
+      "limit": 700
+    },
+    "Desk + reader": {
+      "count": 1530,
+      "limit": 1800
+    },
+    "Packed rod + both floats + working line": {
+      "count": 940,
+      "limit": 950
+    },
+    "dew_guppy": {
+      "count": 458,
+      "limit": 550
+    },
+    "mint_moon": {
+      "count": 382,
+      "limit": 550
+    },
+    "orchid_octo": {
+      "count": 540,
+      "limit": 550
+    },
+    "comet_loach": {
+      "count": 532,
+      "limit": 550
+    },
+    "crooked_king": {
+      "count": 524,
+      "limit": 550
+    },
+    "scallion_fry": {
+      "count": 518,
+      "limit": 550
+    },
+    "naruto_disc": {
+      "count": 490,
+      "limit": 550
+    },
+    "sesame_puff": {
+      "count": 538,
+      "limit": 550
+    },
+    "noodle_octo": {
+      "count": 546,
+      "limit": 550
+    },
+    "onsen_eel": {
+      "count": 540,
+      "limit": 550
+    },
+    "crumb_carp": {
+      "count": 534,
+      "limit": 550
+    },
+    "meatball_skipper": {
+      "count": 458,
+      "limit": 550
+    },
+    "fondue_ray": {
+      "count": 408,
+      "limit": 550
+    },
+    "sunbeam_eel": {
+      "count": 532,
+      "limit": 550
+    },
+    "shy_cheese_whale": {
+      "count": 540,
+      "limit": 550
+    },
+    "dust_minnow": {
+      "count": 532,
+      "limit": 550
+    },
+    "satellite_ray": {
+      "count": 450,
+      "limit": 550
+    },
+    "toast_squid": {
+      "count": 540,
+      "limit": 550
+    },
+    "lunar_ribbon": {
+      "count": 546,
+      "limit": 550
+    },
+    "orbit_goldfish": {
+      "count": 532,
+      "limit": 550
+    },
+    "pixel_perch": {
+      "count": 382,
+      "limit": 550
+    },
+    "pager_eel": {
+      "count": 518,
+      "limit": 550
+    },
+    "cassette_octo": {
+      "count": 546,
+      "limit": 550
+    },
+    "second_hand": {
+      "count": 510,
+      "limit": 550
+    },
+    "rewind_coelacanth": {
+      "count": 550,
+      "limit": 550
+    },
+    "suds_puffer": {
+      "count": 390,
+      "limit": 550
+    },
+    "bath_slipper": {
+      "count": 450,
+      "limit": 550
+    },
+    "towel_squid": {
+      "count": 540,
+      "limit": 550
+    },
+    "shower_comet": {
+      "count": 532,
+      "limit": 550
+    },
+    "ducky_leviathan": {
+      "count": 452,
+      "limit": 550
+    },
+    "pink_toaster": {
+      "count": 548,
+      "limit": 550
+    },
+    "lonely_sock": {
+      "count": 428,
+      "limit": 550
+    },
+    "rubber_carp": {
+      "count": 466,
+      "limit": 550
+    },
+    "tiny_ufo_mug": {
+      "count": 548,
+      "limit": 550
+    },
+    "expired_ticket": {
+      "count": 320,
+      "limit": 550
+    },
+    "mini_angler_toy": {
+      "count": 500,
+      "limit": 550
+    },
+    "Glowing fossil": {
+      "count": 504,
+      "limit": 550
+    },
+    "P1 pond incl. actors and full school": {
+      "count": 14208,
+      "limit": 16000
+    },
+    "P1 MR stereo calls": {
+      "count": 40,
+      "limit": 46
+    },
+    "P1 MR stereo triangles": {
+      "count": 50736,
+      "limit": 55000
+    },
+    "P1 VR fallback stereo calls": {
+      "count": 44,
+      "limit": 48
+    },
+    "P1 VR fallback stereo triangles": {
+      "count": 53756,
+      "limit": 55000
+    },
+    "P2 pond incl. actors and full school": {
+      "count": 12924,
+      "limit": 16000
+    },
+    "P2 MR stereo calls": {
+      "count": 42,
+      "limit": 46
+    },
+    "P2 MR stereo triangles": {
+      "count": 48168,
+      "limit": 55000
+    },
+    "P2 VR fallback stereo calls": {
+      "count": 46,
+      "limit": 48
+    },
+    "P2 VR fallback stereo triangles": {
+      "count": 51188,
+      "limit": 55000
+    },
+    "P3 pond incl. actors and full school": {
+      "count": 13686,
+      "limit": 16000
+    },
+    "P3 MR stereo calls": {
+      "count": 42,
+      "limit": 46
+    },
+    "P3 MR stereo triangles": {
+      "count": 49692,
+      "limit": 55000
+    },
+    "P3 VR fallback stereo calls": {
+      "count": 46,
+      "limit": 48
+    },
+    "P3 VR fallback stereo triangles": {
+      "count": 52712,
+      "limit": 55000
+    },
+    "P4 pond incl. actors and full school": {
+      "count": 14144,
+      "limit": 16000
+    },
+    "P4 MR stereo calls": {
+      "count": 42,
+      "limit": 46
+    },
+    "P4 MR stereo triangles": {
+      "count": 50608,
+      "limit": 55000
+    },
+    "P4 VR fallback stereo calls": {
+      "count": 46,
+      "limit": 48
+    },
+    "P4 VR fallback stereo triangles": {
+      "count": 53628,
+      "limit": 55000
+    },
+    "P5 pond incl. actors and full school": {
+      "count": 12378,
+      "limit": 16000
+    },
+    "P5 MR stereo calls": {
+      "count": 40,
+      "limit": 46
+    },
+    "P5 MR stereo triangles": {
+      "count": 47076,
+      "limit": 55000
+    },
+    "P5 VR fallback stereo calls": {
+      "count": 44,
+      "limit": 48
+    },
+    "P5 VR fallback stereo triangles": {
+      "count": 50096,
+      "limit": 55000
+    },
+    "Max texture dimension (px)": {
+      "count": 512,
+      "limit": 512
+    },
+    "All dist bytes": {
+      "count": 2145125,
+      "limit": 12582912
+    }
+  }
+}

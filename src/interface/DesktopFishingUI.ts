@@ -3,12 +3,13 @@ import { CHUM_IDS, STAR_PASS_IDS, type ChumId, type ShopTab, type StarPassId } f
 import {
   BAITS, RARITY_NAME, ROD_UPGRADES, SPECIES, STAGE_BY_ID, TUNER_UPGRADES,
 } from '../gameplay/Angling'
-import { MOON, PARTS, titleOf, worldClue } from '../gameplay/Voyage'
+import { MOON, MOODS, titleOf, worldClue } from '../gameplay/Voyage'
 import { localHint, stationCue } from './WorldHints'
 import { CHUM, ROUTE, localDiversity } from '../gameplay/BoopMart'
 import type { Track, Purchase } from '../gameplay/WorkshopManager'
 import type { DesktopMRSimulator } from '../sim/DesktopMRSimulator'
-import { icon, speciesIcon, worldIcon } from './WorkshopIcons'
+import { BOOK_PAGES, BOOK_SIZE, bookEntry, bookStrip, discoveries } from '../gameplay/CollectionBook'
+import { icon, speciesIcon, worldIcon, FOOD_TAGS, BAIT_TITLES, BAIT_TAGS, SHORT_WORLDS, GEAR_TAGS } from './WorkshopIcons'
 
 const get=(id:string)=>document.getElementById(id)!
 const button=(id:string)=>get(id) as HTMLButtonElement
@@ -18,7 +19,9 @@ const messages={
   corrupt:'无法读取旧存档，已启用新进度。', ok:'本机浏览器自动存档'
 }
 const disable=(off:boolean)=>off?' disabled':''
-const pageSize=4
+const pageSize=6
+const crowns=(giant:boolean,mini:boolean)=>'<span class="crowns"><i class="'+(giant?'won':'')+'" title="大金冠">'+
+  icon('crown')+'</i><i class="little '+(mini?'won':'')+'" title="小金冠">'+icon('crown')+'</i></span>'
 
 export class DesktopFishingUI {
   private host:DesktopMRSimulator
@@ -30,6 +33,7 @@ export class DesktopFishingUI {
   private comfort=get('comfort') as HTMLInputElement
   private tab:ShopTab='market'
   private page=0
+  private entry=-1
   private lures=false
   private entries:readonly CaughtFishInstance[]=[]
   private receipt?:object
@@ -69,6 +73,22 @@ export class DesktopFishingUI {
     button('stow').onclick=()=>host.stow()
     button('cancel').onclick=()=>game.recast()
     button('shop').onclick=()=>this.show()
+    button('dex').innerHTML=icon('book')+'<span>鱼鉴</span>'
+    button('dex').onclick=()=>this.show('dex')
+    get('tab-dex').onclick=e=>{
+      const btn=(e.target as Element).closest('button')
+      if(!btn||btn.disabled)return
+      const previous=this.entry
+      if(btn.hasAttribute('data-dex-page')){
+        this.page=Number(btn.dataset.dexPage)
+        this.entry=-1
+      }else if(btn.hasAttribute('data-entry'))this.entry=Number(btn.dataset.entry)
+      else this.entry=-1
+      this.dex()
+      this.body.scrollTop=0
+      const key=this.entry>=0?'[data-back]':previous>=0&&btn.hasAttribute('data-back')?'[data-entry="'+previous+'"]':'[data-dex-page="'+this.page+'"]'
+      this.panel.querySelector<HTMLButtonElement>(key)?.focus({preventScroll:true})
+    }
     button('close').onclick=()=>this.panel.close()
     this.panel.onclose=()=>{this.confirm=false;this.receipt=undefined;this.refresh()}
     this.panel.onclick=e=>{
@@ -77,7 +97,12 @@ export class DesktopFishingUI {
       if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) this.panel.close()
     }
     this.panel.onkeydown=e=>{
-      if(e.code==='KeyK'){e.preventDefault();e.stopPropagation();this.panel.close();return}
+      if(e.code==='Escape' && this.tab==='dex' && this.entry>=0){
+        e.preventDefault()
+        this.panel.querySelector<HTMLButtonElement>('[data-back]')?.click()
+        return
+      }
+      if(e.code==='KeyK'||e.code==='KeyJ'){e.preventDefault();e.stopPropagation();this.panel.close();return}
       if(!(e.target as Element).matches('[role=tab]') || !['ArrowLeft','ArrowRight'].includes(e.code)) return
       e.preventDefault()
       const tabs=Array.from(this.panel.querySelectorAll<HTMLButtonElement>('[role=tab]'))
@@ -214,7 +239,13 @@ export class DesktopFishingUI {
   private selectTab(tab:ShopTab,lures=false){
     this.tab=tab
     this.lures=lures
-    this.page=0
+    const book=tab==='dex'
+    this.page=book?Math.max(0,BOOK_PAGES.findIndex(p=>p.id===this.game.workshop.state.selectedPond)):0
+    this.entry=-1
+    this.panel.classList.toggle('book-open',book)
+    get('shopName').innerHTML=book?'宇宙鱼鉴<small>COSMIC DEX</small>':'啵啵商店<small>BOOPMART</small>'
+    get('close').setAttribute('aria-label',book?'关闭宇宙鱼鉴':'关闭啵啵商店')
+    get('dex-count').hidden=!book
     this.notice('')
     for(const btn of this.panel.querySelectorAll<HTMLButtonElement>('[data-tab]')){
       btn.setAttribute('aria-selected',String(btn.dataset.tab===tab))
@@ -252,7 +283,7 @@ export class DesktopFishingUI {
   private renderShop(){
     const w=this.game.workshop,s=w.state
     this.clearConfirm()
-    get('mascot').innerHTML=icon('bot')
+    get('mascot').innerHTML=icon(this.tab==='dex'?'book':'bot')
     get('purse').textContent=String(s.starCoins)
     get('dust').textContent=String(w.shop.stardust)
     get('badgeMarket').textContent=String(w.basket.length+w.tank.length)
@@ -261,43 +292,41 @@ export class DesktopFishingUI {
       case 'market':this.market();break
       case 'food':this.food();break
       case 'pass':this.passes();break
-      case 'gear':this.gear()
+      case 'gear':this.gear();break
+      case 'dex':this.dex()
     }
   }
   private market(){
     const g=this.game,w=g.workshop,s=w.state,order=w.order,def=SPECIES.get(order.speciesId)!
     const q=w.quote(),all=[...w.basket,...w.tank],pages=Math.ceil(all.length/pageSize)
     const progress=w.shop.orderProgress
-    get('order').innerHTML='<div class="order-fish">'+speciesIcon(def.id,def.primaryColorHex)+'</div>'+
-      '<div><small>今日悬赏　·　'+order.client+'</small><strong>'+def.nameZh+' × '+order.quantity+'</strong>'+
-      '<span>已交 '+progress+' / '+order.quantity+' 条</span></div>'+
-      '<div class="prize"><b>× 1.8 星币</b><span>交齐再得 ✦ '+order.dust+' 星尘</span></div>'
-    get('capacity').textContent='鱼篓 '+w.basket.length+'　鱼缸 '+w.tank.length+'/8'
+    get('order').innerHTML='<div class="order-fish" title="'+def.nameZh+'">'+speciesIcon(def.id)+'</div>'+
+      '<strong>悬赏</strong><b>×1.8</b><span class="progress" aria-label="已交 '+progress+' 条">'+
+      '<progress max="'+order.quantity+'" value="'+progress+'"></progress>'+progress+' / '+order.quantity+'</span>'
+    get('capacity').innerHTML=icon('basket')+w.basket.length+icon('tank')+w.tank.length+'/8'
     get('pendingBox').textContent=g.catchRecord?(g.body.phase==='held'?'手里的鱼要先入缸或进篓，才能上架。':'先摘下钩上的鱼，入缸或进篓后就能卖。'):''
     this.page=Math.max(0,Math.min(this.page,pages-1))
     this.entries=all.slice(pageSize*this.page,pageSize*(this.page+1))
     get('residents').innerHTML=this.entries.length?this.entries.map((f,i)=>{
       const d=SPECIES.get(f.speciesId)!,id=f.instanceId,tank=w.tank.includes(f),favorite=w.isLocked(id)
-      const fed=w.fedLevel(id)
-      const name=titleOf(f)
-      const tags=(name?' · '+name:'')+(f.speciesId===order.speciesId?' · 悬赏':'')+(fed?' · 喂养 ×'+fed:'')
-      const row=' data-row="'+i+'"'
-      return '<div class="fish-row'+(favorite?' favorite':'')+'">'+
-        '<div class="source">'+icon(tank?'tank':'basket')+(tank?'缸中':'鱼篓')+'</div>'+
-        speciesIcon(d.id,d.primaryColorHex)+'<div class="fish-id"><strong>'+d.nameZh+'</strong>'+
-        '<small>'+RARITY_NAME[d.rarity]+' · '+f.weightKg.toFixed(2)+' kg'+tags+'</small></div>'+
+      const label=d.nameZh+' · '+f.weightKg.toFixed(2)+' kg '+titleOf(f)
+      const row=' data-row="'+i+'"',value=w.unitPrice(f)
+      const action=tank?'从缸中取出':g.full?'鱼缸已满':'从鱼篓放入缸'
+      return '<article class="fish-row tile '+d.rarity+(favorite?' favorite':'')+'" title="'+label+'">'+
+        '<button class="take"'+row+(tank?' data-fish':' data-to-tank')+disable(!g.canCast||!tank&&g.full)+
+        ' aria-label="'+action+d.nameZh+'" title="'+action+'">'+icon(tank?'tank':'basket')+'</button>'+
         '<button class="lock" aria-pressed="'+favorite+'" aria-label="'+(favorite?'取消收藏':'锁定收藏')+d.nameZh+'"'+
         ' title="'+(favorite?'取消收藏':'锁定防误卖')+'" data-lock'+row+'>'+(favorite?'★':'☆')+'</button>'+
-        '<button class="take"'+row+(tank?' data-fish':' data-to-tank')+disable(!g.canCast||!tank&&g.full)+'>'+
-        (tank?'取出':g.full?'缸满':'入缸')+'</button>'+
-        '<button class="sellOne" data-sell-fish'+row+disable(favorite)+'>'+(favorite?'已锁定':'卖出 '+coin+' '+w.unitPrice(f))+'</button></div>'
-    }).join(''):'<div class="empty-note">'+icon('basket')+'<strong>鱼篓和鱼缸还是空的</strong><small>钓到鱼后点鱼摘下，选「收入鱼篓」就能在这里卖鱼。</small></div>'
+        (f.crown==='none'?'':'<span class="size-medal">'+icon('crown')+(f.crown==='mini_gold'?'小金':'大金')+'</span>')+
+        speciesIcon(d.id)+'<button class="sellOne" data-sell-fish'+row+disable(favorite)+
+        ' aria-label="卖出'+label+'，'+value+' 星币">'+(favorite?'★ 锁':coin+' '+value)+'</button></article>'
+    }).join(''):'<div class="empty-note">'+icon('basket')+'<strong>鱼篓空空</strong><small>摘下鱼，放进鱼篓或鱼缸</small></div>'
     get('pages').innerHTML=pages>1?
       '<button data-turn="-1"'+disable(!this.page)+'>上一页</button>'+(this.page+1)+' / '+pages+
       '<button data-turn="1"'+disable(this.page+1>=pages)+'>下一页</button>':''
     button('sellAll').disabled=!q.count
-    button('sellAll').innerHTML='卖掉全部未锁定渔获　'+coin+' +'+q.coins
-    get('protect').textContent=(all.length-q.count?'★ 已锁定 '+(all.length-q.count)+' 条':'点 ☆ 锁定收藏')+
+    button('sellAll').innerHTML='批量卖出　'+coin+' '+q.coins
+    get('protect').textContent=(all.length-q.count?'★ 已锁 '+(all.length-q.count):'☆ 锁定防卖')+
       (s.shop.unlockedPasses.includes('pass_p2')?'　·　星湖加成 10%':'')
   }
   private food(){
@@ -306,66 +335,100 @@ export class DesktopFishingUI {
     button('lures').setAttribute('aria-pressed',String(this.lures))
     get('foods').hidden=this.lures
     get('baits').hidden=!this.lures
-    get('foodStatus').textContent=this.lures?'买一次就能反复换用，每竿只挂一种。':a?CHUM[a.id].name+'生效中，剩 '+a.castsLeft+' 竿。用完可再撒。':
-      !g.canCast?'请先安顿好面前的鱼，空竿时再撒。':'购买后立即撒入星湖，接下来 3 次抛竿生效。'
+    get('foodStatus').textContent=this.lures?'':a?CHUM[a.id].name+' · 余 '+a.castsLeft+' 竿':
+      !g.canCast?'先安置渔获':''
     if(!this.lures){
       get('foods').innerHTML=CHUM_IDS.map(id=>{
-        const item=CHUM[id],active=a?.id===id
-        return '<article class="food-card '+id+'">'+icon(id)+'<strong>'+item.name+'</strong>'+
-          '<p>'+item.benefit+'</p><button class="buy" data-food="'+id+'"'+disable(blocked||s.starCoins<item.price)+'>'+
-          (active?'生效中 · '+a.castsLeft+' 竿':'购买并撒入 '+coin+item.price)+'</button></article>'
-      }).join('')+'<div class="exchange"><span>完成悬赏，星尘换香香粉</span>'+
-        '<button data-dust data-food="bubble_chum"'+disable(blocked||s.shop.stardust<2)+'>✦ 2 星尘兑换</button></div>'
+        const item=CHUM[id],active=a?.id===id,tag=FOOD_TAGS[id]
+        return '<article class="food-card tile '+id+'" title="'+item.benefit+'">'+
+          '<button class="choose buy" data-food="'+id+'"'+disable(blocked||s.starCoins<item.price)+'>'+
+          icon(id)+'<strong>'+item.name+'</strong><span class="tag">'+icon(tag[0])+tag[1]+'</span>'+
+          '<b class="cost">'+(active?'余 '+a.castsLeft+' 竿':coin+item.price)+'</b></button></article>'
+      }).join('')+'<div class="exchange"><button data-dust data-food="bubble_chum"'+disable(blocked||s.shop.stardust<2)+
+        '>✦ 2　→　'+icon('bubble_chum')+' 快咬粉</button></div>'
       return
     }
-    get('baits').innerHTML=BAIT_IDS.map(bait=>{
+    get('baits').innerHTML=BAIT_IDS.map((bait,i)=>{
       const data=BAITS[bait],active=bait===s.equippedBait, owned=s.m2.baits.includes(bait)
-      return '<button data-bait="'+bait+'" aria-pressed="'+active+'"'+disable(active||!owned&&s.starCoins<data.price)+'>'+icon(bait)+
-        '<span>'+data.name+'<small>'+data.benefit+'</small></span><b>'+(active?'已装上':owned?'换上':coin+data.price)+'</b></button>'
+      return '<article class="tile" title="'+data.name+' · '+data.benefit+'"><button class="choose" data-bait="'+bait+
+        '" aria-pressed="'+active+'"'+disable(active||!owned&&s.starCoins<data.price)+'>'+icon(bait)+
+        '<strong>'+BAIT_TITLES[i]+'</strong><span class="tag">'+BAIT_TAGS[i]+'</span>'+
+        '<b class="cost">'+(active?'✓ 已装':owned?'换上':coin+data.price)+'</b></button></article>'
     }).join('')
   }
   private passes(){
     const g=this.game,w=g.workshop,s=w.state
-    const crowns=Object.values(s.voyage.stamps).reduce((n,bits)=>n+(bits&1)+((bits>>1)&1),0)
-    get('passIntro').innerHTML='<span>浴缸塞零件　<b>'+s.keyPartsCollected.length+' / 5</b>　·　尺寸金冠 '+crowns+'</span><strong>'+
-      (g.catchRecord?'先安置手中渔获再换星':'完成悬赏 '+s.shop.ordersCompleted+' 单　·　已签发 '+s.shop.unlockedPasses.length+' 站')+'</strong>'
+    get('passIntro').innerHTML=icon('tools')+s.keyPartsCollected.length+'/5　'+icon('bounty')+s.shop.ordersCompleted+
+      (g.catchRecord?'　先安置渔获':'')
     get('passes').innerHTML=STAR_PASS_IDS.map((id,i)=>{
-      const p=w.passProgress(id),route=ROUTE[i]!,current=s.selectedPond===p.world
-      const part=i<5&&s.keyPartsCollected.some(n=>n===i+1)
-      const progress=p.issued&&i<5?'<div class="criteria">'+
-        '<span class="done">本塘鱼种 '+localDiversity(s,i)+'/5</span>'+
-        '<span class="'+(part?'done':'')+'">'+(part?'✓ ':'◇ ')+PARTS[i]+'</span></div>':
-        i===1?'<div class="criteria">'+
-        '<span class="'+(p.caught>=4?'done':'')+'">星湖鱼种 '+Math.min(4,p.caught)+'/4</span>'+
-        '<span class="'+(p.hasKing?'done':'')+'">歪皇冠呆王鱼 '+(p.hasKing?'✓':'0/1')+'</span></div>':
-        '<small class="goal">'+(i===5||p.previous?'':('需 P'+i+'　'))+p.hint+'</small>'
-      const stamp=p.issued&&i?'<div class="stamp"><b>APPROVED!</b><span>已签发</span></div>':''
-      const footer=i===5?'<span class="preview">终点预告　·　集齐五枚零件等候开航</span>':
-        current?'<strong class="valid">✓ 当前星塘</strong>':
-        p.issued?stamp+'<button data-travel="'+p.world+'"'+disable(!g.canTravel)+'>前往 P'+(i+1)+' ↗</button>':
-        '<button data-pass="'+id+'"'+disable(!p.canBuy)+'>购证盖章 '+coin+' '+p.price+'</button>'
-      const copy=i===0&&part?'已找到呆王鱼'+(s.shop.unlockedPasses.includes('pass_p2')?'　·　星湖卖鱼 +10%':''):
-        p.issued&&i<5?part?route.tease:worldClue(p.world):i===1?'签发后开放拉面池，星湖卖鱼 +10%。':route.tease
-      return '<article class="ticket p'+(i+1)+(p.issued?' valid-ticket':'')+(current?' here':'')+'">'+
-        '<div class="destination">'+worldIcon(i)+'<div><small>P'+(i+1)+(i===5?' · VIP':'')+'</small><strong>'+route.name+'</strong></div></div>'+
-        '<p>'+copy+'</p>'+progress+'<div class="stub">'+footer+'</div></article>'
+      const p=w.passProgress(id),current=s.selectedPond===p.world
+      const part=s.keyPartsCollected.some(n=>n===i+1)
+      const progress=!p.available?'集齐 5 枚零件':p.issued?
+        icon('book')+localDiversity(s,i)+'/5　'+icon('tools')+(part?'✓':'◇'):
+        icon('book')+Math.min(p.caught,p.target)+'/'+p.target+'　'+
+        (i===1?icon('crown')+(p.hasKing?'✓':'0/1'):icon('bounty')+Math.min(p.orders,p.orderTarget)+'/'+p.orderTarget)
+      const dest=p.available && p.issued && !current
+      const attr=dest?' data-travel="'+p.world+'"':!p.issued&&p.available?' data-pass="'+id+'"':''
+      const footer=!p.available?'预告':current?'✓ 当前':dest?'前往 ↗':coin+p.price
+      const note=ROUTE[i]!.name+' · '+(p.issued?worldClue(p.world):p.hint)
+      return '<article title="'+note+'" class="ticket tile p'+(i+1)+(p.issued?' valid-ticket':'')+(current?' here':'')+'">'+
+        '<button class="choose"'+attr+disable(!(dest?g.canTravel:p.canBuy))+' aria-label="P'+(i+1)+' '+note+'">'+
+        '<span class="code">P'+(i+1)+'</span>'+worldIcon(i)+'<strong>'+SHORT_WORLDS[i]+'</strong>'+
+        '<span class="tag">'+progress+'</span><b class="cost">'+footer+'</b></button>'+
+        (p.issued&&i?'<div class="stamp" aria-label="已签发">✓</div>':'')+'</article>'
     }).join('')
   }
   private gear(){
     const w=this.game.workshop,s=w.state
-    get('tracks').innerHTML=(['rod','tuner'] as const).map(track=>{
+    get('tracks').innerHTML=(['rod','tuner'] as const).map((track,i)=>{
       const rod=track==='rod',tier=rod?s.rodTier:s.tunerTier,list=rod?ROD_UPGRADES:TUNER_UPGRADES
       const current=list[tier-1]!,next=tier===4?undefined:list[tier]
-      const text=next?'升级至 T'+(tier+1)+'　'+coin+next.price:'已升至最高阶'
-      return '<article>'+icon(track)+'<div><small>'+(rod?'钓竿':'调频仪')+'　T'+tier+' / 4</small><strong>'+current.name+
-        '</strong></div><p>'+(next?'<b>下一级 · '+next.name+'</b>':'')+(next??current).benefit+'</p><button class="buy" data-track="'+track+'"'+disable(!next||s.starCoins<next.price)+'>'+text+'</button></article>'
+      return '<article class="tile" title="'+current.name+' · '+(next??current).benefit+'">'+
+        '<button class="choose" data-track="'+track+'"'+disable(!next||s.starCoins<next.price)+'>'+
+        icon(track)+'<strong>'+(rod?'钓竿':'调频仪')+' T'+tier+'</strong>'+
+        '<span class="tag">'+GEAR_TAGS[i]![tier-1]+'</span><b class="cost">'+(next?coin+next.price:'✓ 满级')+'</b></button></article>'
     }).join('')
     const canFeed=w.tank.some(f=>w.fedLevel(f.instanceId)<2)
-    get('tankFood').innerHTML=icon('star_pellets')+'<div>星光成长颗粒<small>全缸增重 25%，身价加成 35%，每条最多吃两次。</small></div>'+
-      '<button data-feed'+disable(!canFeed || s.starCoins<18)+'>喂全缸 '+coin+' 18</button>'
+    get('tankFood').innerHTML='<article class="tile" title="全缸增重 25%，身价增加 35%，每条最多两次">'+
+      '<button class="choose" data-feed'+disable(!canFeed || s.starCoins<18)+'>'+icon('star_pellets')+
+      '<strong>喂全缸</strong><span class="tag">增重 25%</span><b class="cost">'+coin+' 18</b></button></article>'
     this.comfort.checked=this.game.auto
     get('storage').textContent=messages[w.storageStatus]
     get('storage').className=w.storageStatus==='ok'?'':'warning'
+  }
+  private dex(){
+    const s=this.game.workshop.state,p=BOOK_PAGES[this.page]!,strip=bookStrip(this.page)
+    const grid=get('dex-grid'),detail=get('dex-detail')
+    get('dex-count').textContent=discoveries(s)+' / '+BOOK_SIZE
+    get('dex-nav').innerHTML=BOOK_PAGES.slice(strip.begin,strip.end).map((page,n)=>
+      '<button data-dex-page="'+(n+strip.begin)+'" aria-label="'+page.title+'" title="'+page.title+
+      '" aria-pressed="'+(page===p)+'">'+worldIcon(page.world)+page.short+'</button>').join('')+
+      (strip.next<0?'':'<button data-dex-page="'+strip.next+'">›</button>')
+    const def=p.species[this.entry]
+    grid.hidden=!!def
+    detail.hidden=!def
+    if(!def){
+      detail.innerHTML=''
+      grid.innerHTML=p.species.map((f,i)=>{
+        const d=bookEntry(s,f)
+        const tags=d.quirks.map(q=>'<i title="'+MOODS[q]+'">'+icon(q)+'</i>').join('')
+        const clue=f.preferredBait==='any'?'探索奇物':BAITS[f.preferredBait].name
+        return '<article class="tile '+(d.found?f.rarity:'mystery')+'">'+
+          '<button aria-label="'+(d.found?f.nameZh+' ×'+d.count:'未发现 · '+clue)+'" data-entry="'+i+'"'+disable(!d.found)+'>'+
+          (d.found?crowns(d.giant,d.mini):'')+speciesIcon(f.id,!d.found)+
+          (d.found?'<span class="facets">'+tags+'</span><strong>'+d.max+' <em>×'+d.count+'</em></strong>':
+            '<span class="clue" title="'+clue+'">'+icon(d.clue)+'</span>')+'</button></article>'
+      }).join('')
+      return
+    }
+    const d=bookEntry(s,def)
+    detail.innerHTML='<button data-back>‹　'+p.title+'</button><div class="specimen-view">'+
+      '<div class="display '+def.rarity+'">'+speciesIcon(def.id)+'</div><div class="stats">'+
+      '<strong>'+def.nameZh+'</strong><span>钓获 ×'+d.count+'</span><span class="facets">'+
+      d.quirks.map(q=>'<i title="'+MOODS[q]+'">'+icon(q)+'</i>').join('')+'</span>'+
+      '<div><b>'+icon('crown')+' 大金 '+(d.giant?'✓':'—')+'</b><b>'+icon('crown')+' 小金 '+(d.mini?'✓':'—')+'</b></div>'+
+      '<div><b>最大 '+d.max+'</b><b>'+d.minLabel+' '+d.min+'</b></div></div></div>'+
+      '<div class="quip">'+icon('bot')+def.boopBotQuipZh+'</div>'
   }
   refresh(){
     const g=this.game,f=g.engine,p=f.getPhase(),b=g.body,record=g.catchRecord,table=this.host.atDesk
@@ -381,6 +444,7 @@ export class DesktopFishingUI {
     cue.hidden=!label || table || !!g.autoPlaced && !fishing
     cue.className=q.cue==='reverse'?'rewind':q.cue==='inhale'||q.cue==='scream'||q.cue==='impact'||q.cue==='contest'||q.cue==='incoming'?'attention':''
     button('shop').disabled=fishing || b.transferring || b.fossil&&!!record || travelling
+    button('dex').disabled=button('shop').disabled
     button('tune').hidden=fishing || !!record
     button('tune').disabled=!g.canTravel
     button('nudge').hidden=q.worldId!==MOON||!fight
@@ -435,14 +499,19 @@ export class DesktopFishingUI {
     get('action').closest('nav')!.hidden=!!record
     const hint=get('hint')
     hint.classList.toggle('alert',p==='bite_window')
-    let text=mobile?'点水面抛竿　·　拖动画圈':'点水面抛竿　·　拖动画圈　·　右键转视角　·　K 啵啵商店'
-    if(table) text=desk?'点小电脑逛商店　·　点缸中鱼取出　·　点彩钮改装':'在腰高处画小圈，或点「移到面前」'
-    else if(desk) text=mobile?'点小电脑卖鱼　·　点鱼取出':'点小电脑开商店　·　点缸中鱼取出　·　按空格继续抛竿'
+    let text=button('floor').getAttribute('aria-pressed')==='true'?'拖动画圈 · 重新开塘':
+      mobile?'按住蓄力　·　滑动瞄准　·　松开抛竿':'按住左键或空格蓄力　·　移动瞄准　·　松开抛竿'
+    if(table) text=desk?'左边卖鱼　·　中间取鱼　·　右边看鱼鉴':'在腰高处画小圈，或点「移到面前」'
+    else if(desk) text='左边卖鱼　·　中间取鱼　·　右边看鱼鉴'
     if(!table && !desk && p==='idle') text=localHint(g)||text
-    if(p==='charging_cast') text=g.aimedOrb>=0?'瞄准水球了，松开破泡！':f.kingReady?'松开抛向金圈，挑战呆王鱼':'松开抛竿，星星标出落点'
-    if(p==='bobber_flying' || p==='waiting_bite') text='留意红白浮标，等它下沉'
+    if(p==='charging_cast') text=g.aimedOrb>=0?'瞄准水球了，松开破泡！':f.flight.rim?'将碰池沿 · 轻一点':'瞄准星星 · 松开抛竿'
+    if(p==='bobber_flying' || p==='waiting_bite') text=f.bumpedRim?'碰到塘沿，已弹回水面':'留意红白浮标，等它下沉'
     if(p==='bite_window') text='咬钩啦！点一下，或向上轻划'
-    if(fight) text=localHint(g)
+    if(fight){
+      text=g.reelState==='release'?'放线中　·　张力快速下降':
+        localHint(g)||(g.visual==='danger'?'松开收线　·　向上滚轮放线':g.visual==='taut'?'放慢摇轮　·　Shift 稳竿':
+        g.reelState==='near'?'握住转盘　·　顺时针收线':f.struggling?'鱼在发力　·　向上滚轮放线':'趁现在收线　·　按住 A 或顺时针摇轮')
+    }
     if(p==='line_snapped') text=f.stolen?'鱼被筷子夹走了，下次一上钩就快收线':'鱼线断了，变红时记得松一松'
     if(p==='idle' && f.missed && g.speech) text='鱼溜走啦！下次浮标一沉就扬竿'
     if(record){

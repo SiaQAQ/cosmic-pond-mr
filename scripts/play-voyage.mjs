@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { planets,fromWorld } from './world-evidence.mjs'
+import { planets,fromWorld,shootMark,shootPocket } from './world-evidence.mjs'
 
 /** End-to-end M3 campaign, normal clock, isolated empty Chrome profile.
  * The only inputs are retail controls. No RNG seeding or storage writes. */
@@ -59,9 +59,15 @@ export async function playVoyage({page,visit,read,shoot,width,height}){
     }else if(index>0) await bait('gummy_worm')
     const before=await read()
     assert.equal(before.game.coins,v.coins)
-    if(hero&&index===3)await page.mouse.click(...fromWorld(before,before.game.gimmick.orbs[0].center,width,height))
-    else if(!hero&&index===1)await page.mouse.click(...fromWorld(before,[.246,0,.148],width,height))
-    else await key('Space')
+    const marks=[[.57,0,-.19],[-.43,0,-.245],[-.43,0,-.34],[0,0,0],[-.405,0,-.19]]
+    if(hero&&index===3)await shootPocket(page,read,width,height)
+    else if(hero || index===0 && before.game.kingReady){
+      await shootMark(page,fromWorld(before,marks[index].map(n=>n*1.07),width,height))
+    }else{
+      // Sight the lower water on P4 to avoid hitting either airborne fish.
+      const pos=index===3?[.05,0,.54]:[.246,0,.148]
+      await shootMark(page,fromWorld(before,pos,width,height))
+    }
     await phase('bite_window')
     if(hero&&index===2)assert((await game()).gimmick.sunCatch)
     if(hero&&index===1)assert((await game()).gimmick.hotCatch)

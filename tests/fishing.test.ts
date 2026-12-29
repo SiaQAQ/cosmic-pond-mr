@@ -20,7 +20,7 @@ describe('M2 casting and catching',()=>{
     expect(f.getPhase()).toBe('idle')
     cast(f)
     expect(f.getPhase()).toBe('bobber_flying')
-    expect(f.castPower).toBeGreaterThan(.8)
+    expect(f.castPower).toBe(.5)
     expect(f.nodes).toHaveLength(NODES*3)
     const y=f.bobber[1]
     tick(f,.27)
@@ -34,7 +34,7 @@ describe('M2 casting and catching',()=>{
     expect(f.nodes[NODES*3-2]).toBeCloseTo(f.bobber[1])
     expect(f.nodes[16]).toBeLessThan(y*6/11)
   })
-  it('clamps a sweep of 1000 off-centre casts, including a parallel ray',()=>{
+  it('rebounds a sweep of 1000 off-centre casts, including a parallel ray',()=>{
     const f=e()
     f.setPond(-.56,.1,-.38,.48)
     for(let i=0;i<=1000;i++){
@@ -64,14 +64,14 @@ describe('M2 casting and catching',()=>{
     const f=e()
     hooked(f)
     let n=0
-    for(let i=0;i<fps*10;i++){
+    for(let i=0;i<fps*12;i++){
       f.applyReelInput(0,true,1/fps)
       const fish=f.update(1/fps,OPEN_WATER)
       if(fish){
         n++
         expect(fish.speciesId).toBe('crooked_king')
         expect(fish.weightKg).toBeGreaterThan(0)
-        expect(i/fps).toBeGreaterThan(3)
+        expect(i/fps).toBeGreaterThan(8)
       }
       expect(f.getLineTension()).toBeLessThan(1)
     }
@@ -79,17 +79,18 @@ describe('M2 casting and catching',()=>{
     expect(f.getPhase()).toBe('popped_into_room')
     expect(f.chargeCast()).toBe(false)
   })
-  it('accepts circular input in either direction and unwraps the seam',()=>{
+  it('distinguishes circular input in both directions across the seam',()=>{
     expect(crankTurn(3.12,-3.12)).toBeCloseTo(.04318)
     expect(crankTurn(-3.12,3.12)).toBeCloseTo(-.04318)
     for(const dir of [-1,1]){
       const f=new FishingLoopEngine(()=>0)
       hooked(f)
-      for(let i=0;i<420;i++){
+      for(let i=0;i<555;i++){
         f.applyReelInput(dir*.091,false,1/60)
         f.update(1/60,OPEN_WATER)
       }
-      expect(f.getPhase()).toBe('popped_into_room')
+      expect(f.getPhase()).toBe(dir===1?'popped_into_room':'reeling_fight')
+      if(dir<0)expect(f.getLineTension()).toBe(0)
     }
   })
   it('relaxes when stopped and breaks under excessive crank input',()=>{
@@ -100,7 +101,7 @@ describe('M2 casting and catching',()=>{
     const high=f.getLineTension()
     tick(f,.2)
     expect(f.getLineTension()).toBeLessThan(high)
-    for(let i=0;i<44;i++) {
+    for(let i=0;i<6*60 && f.attached;i++) {
       f.applyReelInput(1,false,1/60)
       expect(f.update(1/60,OPEN_WATER)).toBeNull()
     }
@@ -126,7 +127,8 @@ describe('M2 casting and catching',()=>{
   })
   it('classifies diegetic line tension cues, solves dangling line, and supports multi-stage & food buffs',()=>{
     expect(tensionLevel(0.1)).toBe(0)
-    expect(tensionLevel(0.5)).toBe(1)
+    expect(tensionLevel(0.4)).toBe(1)
+    expect(tensionLevel(0.5)).toBe(2)
     expect(tensionLevel(0.75)).toBe(2)
     expect(tensionLevel(0.9)).toBe(3)
     const f=new FishingLoopEngine(()=>.12)

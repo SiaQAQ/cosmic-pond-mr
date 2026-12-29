@@ -35,8 +35,8 @@ function makeLine(sim:FishingLoopEngine){
         vec3 diff=mat3(modelViewMatrix)*dir;
         vec2 screen=diff.xy*mv.z-mv.xy*diff.z;
         vec2 axis=normalize(vec2(-screen.y,screen.x)+vec2(1e-6));
-        float swell=1.+.57*smoothstep(.50,.57,uTension)+.48*smoothstep(.77,.81,uTension);
-        float pulse=1.+.20*sin(uTime*23.)*step(.8,uTension);
+        float swell=1.+.57*smoothstep(.456,.48,uTension)+.48*smoothstep(.76,.78,uTension);
+        float pulse=1.+.20*sin(uTime*23.)*step(.78,uTension);
         mv.xy+=axis*(position.y*max(.00125,-mv.z*.00203)*swell*pulse);
         vEdge=position.y;
         vAlong=u;
@@ -50,9 +50,9 @@ function makeLine(sim:FishingLoopEngine){
         vec3 safe=vec3(221.,249.,247.)/255.;
         vec3 warm=vec3(255.,190.,59.)/255.;
         vec3 danger=vec3(255.,77.,109.)/255.;
-        vec3 col=mix(safe,warm,smoothstep(.53,.57,uTension));
-        col=mix(col,danger,smoothstep(.78,.81,uTension));
-        float warn=(.5+.5*sin(uTime*23.-vAlong*7.))*step(.80,uTension);
+        vec3 col=mix(safe,warm,smoothstep(.468,.48,uTension));
+        col=mix(col,danger,smoothstep(.768,.78,uTension));
+        float warn=(.5+.5*sin(uTime*23.-vAlong*7.))*step(.78,uTension);
         col=mix(col,vec3(1.,.87,.79),warn*.36);
         col=mix(col,col*vec3(.62,.44,.49),.72*smoothstep(.45,.82,abs(vEdge)));
         float alpha=.985*(1.-smoothstep(.62,1.,abs(vEdge)));

@@ -2,17 +2,20 @@ import { Mesh, PlaneGeometry, Quaternion, ShaderMaterial, Vector2, Vector3, Vect
 import { BAIT_IDS } from '../types/contracts'
 import { CHUM_IDS, STAR_PASS_IDS, type ShopTab } from '../types/contracts-shop'
 import { BAITS, ROD_UPGRADES, SPECIES, TUNER_UPGRADES } from '../gameplay/Angling'
-import { PARTS,titleOf,worldClue } from '../gameplay/Voyage'
-import { CHUM, ROUTE,localDiversity } from '../gameplay/BoopMart'
+import type { IconName,PointingHand,PanelButton } from '../types/contracts-m35'
+import { BOOK_PAGES,BOOK_SIZE,bookEntry,bookStrip,discoveries } from '../gameplay/CollectionBook'
+import { BAIT_TAGS,BAIT_TITLES,FOOD_TAGS,SHORT_WORLDS,GEAR_TAGS,iconsReady,drawIcon,drawPortrait } from './WorkshopIcons'
+import { CHUM,localDiversity } from '../gameplay/BoopMart'
 import type { FishingSession } from '../gameplay/FishingSession'
 import { CanvasArt } from '../shaders/CanvasArt'
 import { outputColor } from '../shaders/ToyFlatCelShader'
 
 const tabs:ShopTab[]=['market','food','pass','gear']
-const labels=['卖鱼悬赏','特殊鱼食','通行证','改装']
+const labels=['卖鱼','鱼食','通行证','改装']
 const navy='#234956', sea='#167970', milk='#fffbeb', gold='#ffda78', rose='#c54446'
-const W=.735
-type Button={x:number,y:number,w:number,h:number,act:()=>void,key:string}
+const W=.654
+const fills=['#cff3e9','#ffdbc7','#ffebb5','#e7e0fc','#d2f3e7','#fceabe']
+const rarity={common:'#d5f4e7',rare:'#e7dffa',legendary:'#ffe8ae',cosmic_oddity:'#ffddda'}
 
 /** One canvas, one quad, one ray hit. Button rectangles are rebuilt only on
  * transactions or page changes. Pointer motion just changes shader uniforms. */
@@ -22,8 +25,8 @@ export class SpatialMart {
   private readonly hover=new Vector4(-100,-100,0,0)
   private readonly mat=new ShaderMaterial({
     name:'BoopMart single spatial screen',
-    transparent:true,depthWrite:false,depthTest:false,
-    uniforms:{uSheet:{value:this.art.texture},uPoint:{value:this.cursor},uBox:{value:this.hover},uStamp:{value:0},uRow:{value:0}},
+    transparent:true,depthWrite:false,depthTest:true,
+    uniforms:{uSheet:{value:this.art.texture},uPoint:{value:this.cursor},uBox:{value:this.hover},uStamp:{value:0},uStampAt:{value:new Vector2()}},
     vertexShader:`
       varying vec2 vUV;
       void main(){
@@ -34,14 +37,12 @@ export class SpatialMart {
       uniform sampler2D uSheet;
       uniform vec2 uPoint;
       uniform vec4 uBox;
-      uniform float uStamp,uRow;
+      uniform float uStamp;
+      uniform vec2 uStampAt;
       varying vec2 vUV;
       void main(){
         vec2 p=vUV;
-        if(uStamp>0. && abs(p.y-uRow)<26. && p.x>312.){
-          p=mix(p,vec2(403.,uRow),uStamp*.25);
-          p=clamp(p,vec2(313.,uRow-26.),vec2(490.,uRow+26.));
-        }
+        if(uStamp>0. && distance(p,uStampAt)<25.)p=mix(p,uStampAt,uStamp*.35);
         vec4 c=texture2D(uSheet,vec2(p.x,512.-p.y)/512.);
         vec3 col=c.rgb;
         float alpha=c.a;
@@ -59,7 +60,8 @@ export class SpatialMart {
   private readonly local=new Vector3()
   private readonly normal=new Vector3()
   private readonly inverse=new Quaternion()
-  private buttons:Button[]=[]
+  private buttons:PanelButton[]=[]
+  private entry=-1
   private selected=-1
   private page=0
   private opened=0
@@ -72,6 +74,7 @@ export class SpatialMart {
   baits=false
   constructor(game:FishingSession){
     this.game=game
+    void iconsReady?.then(()=>{if(this.mesh.visible)this.paint()})
     this.mesh.name='BoopMart'
     this.mesh.visible=false
     this.mesh.frustumCulled=false
@@ -81,7 +84,8 @@ export class SpatialMart {
     const c=this.game.camera,m=this.mesh
     this.tab=tab
     this.baits=baits
-    this.page=0
+    this.page=tab==='dex'?Math.max(0,BOOK_PAGES.findIndex(p=>p.id===this.game.workshop.state.selectedPond)):0
+    this.entry=-1
     this.confirm=false
     this.note=''
     this.stamp=this.opened=0
@@ -92,10 +96,8 @@ export class SpatialMart {
     this.normal.normalize()
     // A fixed shop window just above the computer. Pivot once, never chase
     // head rotation or force a straight-down gaze.
-    m.position.copy(c.position).addScaledVector(this.normal,.88)
-    m.position.x+=this.normal.z*.105
-    m.position.z-=this.normal.x*.105
-    m.position.y-=.036
+    m.position.copy(c.position).addScaledVector(this.normal,.709)
+    m.position.y-=.107
     m.lookAt(c.position)
     this.normal.set(0,0,1).applyQuaternion(m.quaternion)
     this.inverse.copy(m.quaternion).invert()
@@ -108,20 +110,17 @@ export class SpatialMart {
     this.mesh.visible=false
     this.unpoint()
   }
-  private unpoint(){
+  unpoint(){
     this.cursor.set(-100,-100)
     this.selected=-1
     this.hover.set(-100,-100,0,0)
   }
-  aim(origin:Vector3,ray:Vector3){
-    const den=ray.dot(this.normal)
-    if(!this.mesh.visible || den>=-.02){this.unpoint();return false}
-    const distance=this.local.subVectors(this.mesh.position,origin).dot(this.normal)/den
-    if(distance<=0 || distance>3){this.unpoint();return false}
-    this.point.copy(origin).addScaledVector(ray,distance)
-    this.local.subVectors(this.point,this.mesh.position).applyQuaternion(this.inverse)
-    const x=256+512*this.local.x/this.mesh.scale.x,y=256-512*this.local.y/this.mesh.scale.x
-    if(x<0 || y<0 || x>512 || y>512){this.unpoint();return false}
+  private coords(x:number,y:number,commit:boolean){
+    if(x<0 || y<0 || x>512 || y>512){
+      if(commit)this.unpoint()
+      return false
+    }
+    if(!commit)return true
     this.cursor.set(x,y)
     this.selected=-1
     this.hover.set(-100,-100,0,0)
@@ -134,22 +133,48 @@ export class SpatialMart {
     }
     return true
   }
-  press(origin:Vector3,ray:Vector3){
-    if(!this.mesh.visible || this.cool>0) return
-    if(!this.aim(origin,ray)){this.game.closeXrMarket();return}
+  /** A probe never changes the active pointer. Only the winning hand
+   * commits a hover; a trigger always tests the firing hand's own ray. */
+  aim(origin:Vector3,ray:Vector3,commit=true){
+    const den=ray.dot(this.normal)
+    if(!this.mesh.visible || den>=-.02){if(commit)this.unpoint();return false}
+    const distance=this.local.subVectors(this.mesh.position,origin).dot(this.normal)/den
+    if(distance<=0 || distance>3){if(commit)this.unpoint();return false}
+    this.local.copy(origin).addScaledVector(ray,distance)
+    if(commit)this.point.copy(this.local)
+    this.local.sub(this.mesh.position).applyQuaternion(this.inverse)
+    return this.coords(256+512*this.local.x/this.mesh.scale.x,256-512*this.local.y/this.mesh.scale.x,commit)
+  }
+  finger(tip:Vector3,commit=false,slop=.024){
+    if(!this.mesh.visible)return false
+    const v=this.local.subVectors(tip,this.mesh.position).applyQuaternion(this.inverse)
+    if(v.z<-.048 || v.z>slop)return false
+    if(commit)this.point.copy(tip).addScaledVector(this.normal,-v.z)
+    return this.coords(256+512*v.x/this.mesh.scale.x,256-512*v.y/this.mesh.scale.x,commit)
+  }
+  private activate(hand:PointingHand){
     const b=this.buttons[this.selected]
-    if(!b) return
+    if(!b || this.cool>0 || !this.mesh.visible)return
     this.cool=.24
-    this.game.draw.sound.pulseHaptic('left',.13,32)
+    this.game.draw.sound.pulseHaptic(hand,.13,32)
     this.note=''
     b.act()
-    if(this.mesh.visible) this.paint()
+    if(this.mesh.visible)this.paint()
+  }
+  get ready(){return this.mesh.visible && this.cool<=0}
+  press(origin:Vector3,ray:Vector3,hand:PointingHand='left'){
+    if(!this.mesh.visible || this.cool>0)return
+    if(!this.aim(origin,ray)){this.game.closeXrMarket();return}
+    this.activate(hand)
+  }
+  tap(tip:Vector3,hand:PointingHand){
+    if(this.finger(tip,true))this.activate(hand)
   }
   snapshot(){
     if(!this.mesh.visible) return null
-    return {tab:this.tab,baits:this.baits,page:this.page,confirm:this.confirm,selected:this.buttons[this.selected]?.key,
+    return {tab:this.tab,entry:this.entry,baits:this.baits,page:this.page,confirm:this.confirm,selected:this.buttons[this.selected]?.key,
       position:this.mesh.position.toArray(),quaternion:this.mesh.quaternion.toArray(),scale:this.mesh.scale.x,
-      buttons:this.buttons.map(({key,x,y,w,h})=>({key,x:x+w/2,y:y+h/2})),note:this.note,stamp:this.stamp}
+      buttons:this.buttons.map(({key,x,y,w,h})=>({key,x:x+w/2,y:y+h/2,w,h})),note:this.note,stamp:this.stamp}
   }
   update(dt:number){
     if(!this.mesh.visible) return
@@ -181,6 +206,21 @@ export class SpatialMart {
     this.box(x,y,w,h,act?bg:'#e4e6dc')
     this.text(label,x+w/2,y+h/2,size,w-10,act?fg:'#62797a',true)
   }
+  private image(key:IconName|number,x:number,y:number,r:number){
+    drawIcon(this.art.ctx,key,x,y,r)
+  }
+  private fish(id:string,x:number,y:number,r:number,shadow=false){
+    drawPortrait(this.art.ctx,id,x,y,r,shadow)
+  }
+  private cell(key:string,x:number,y:number,w:number,h:number,fill:string,act:(()=>void)|null){
+    this.box(x,y+3,w,h,'#bed2c7',16)
+    this.box(x,y,w,h,fill,16)
+    if(act)this.buttons.push({x,y,w,h,act,key})
+  }
+  private cost(label:string,x:number,y:number,width:number,enabled:boolean){
+    this.box(x,y,width,34,enabled?sea:milk,17)
+    this.text(label,x+width/2,y+17,19,width-8,enabled?milk:navy,true)
+  }
   private paintedState?:FishingSession['workshop']['state']
   private travelAllowed=false
   // Ambient cues keep ticking behind the shop. A clock tick should never
@@ -199,10 +239,20 @@ export class SpatialMart {
     this.box(1,1,510,510,navy,32)
     this.box(6,6,500,500,milk,27)
     this.box(10,10,492,58,navy,23)
-    this.text('啵啵商店',27,39,26,118,milk)
-    this.text('★ '+s.starCoins,171,39,24,128,gold)
-    this.text('✦ '+w.shop.stardust+' 星尘',310,39,18,119,'#b3ffea')
+    const book=this.tab==='dex'
+    this.image(book?'book':'bot',19,14,47)
+    this.text(book?'宇宙鱼鉴':'啵啵商店',73,39,25,118,milk)
+    if(book)this.text(discoveries(s)+' / '+BOOK_SIZE,368,39,23,126,'#a9f6dc',true)
+    else{
+      this.text('★ '+s.starCoins,216,39,22,125,gold)
+      this.text('✦ '+w.shop.stardust,355,39,21,80,'#b3ffea')
+    }
     this.button('close','×',446,16,45,46,()=>g.closeXrMarket(),milk,navy,31)
+    if(book){
+      this.dexPage()
+      this.art.refresh()
+      return
+    }
     tabs.forEach((tab,i)=>{
       const active=tab===this.tab
       this.button(tab,labels[i]!,18+i*120,79,114,44,()=>{
@@ -222,121 +272,184 @@ export class SpatialMart {
   }
   private fishPage(){
     const g=this.game,w=g.workshop,order=w.order,q=w.quote()
-    const all=[...w.basket,...w.tank], pages=Math.max(1,Math.ceil(all.length/3))
+    const all=[...w.basket,...w.tank],pages=Math.max(1,Math.ceil(all.length/6))
     this.page=Math.min(this.page,pages-1)
-    this.box(18,134,475,65,'#feebbc')
-    this.text(order.client+' 收 '+SPECIES.get(order.speciesId)!.nameZh,31,154,20,324)
-    this.text(w.shop.orderProgress+' / '+order.quantity,398,155,22,81,rose)
-    this.text('悬赏价 ×1.8　交齐另奖 '+order.dust+' 星尘',31,182,17,448,sea)
+    this.box(18,132,475,58,'#ffe6a5',17)
+    this.fish(order.speciesId,33,131,60)
+    this.text('悬赏',109,162,20,73)
+    this.text('×1.8',178,162,26,81,rose)
+    this.box(295,156,91,11,milk,6)
+    if(w.shop.orderProgress)this.box(295,156,91*w.shop.orderProgress/order.quantity,11,sea,6)
+    this.text(w.shop.orderProgress+' / '+order.quantity,440,162,22,81,navy,true)
     if(this.confirm){
-      this.text('确认出售 '+q.count+' 条？',256,258,30,430,navy,true)
-      this.text('含缸中 '+q.tankCount+' 条，所有收藏都会保留',256,306,21,436,sea,true)
-      this.button('cancel','返回',24,363,142,64,()=>{this.confirm=false},'#d4f0e5',navy)
-      this.button('confirm','确认收款  ★ '+q.coins,178,363,308,64,()=>this.sale(),sea,milk,24)
+      this.image('basket',214,195,84)
+      this.text('确认出售 '+q.count+' 条？',256,300,27,430,navy,true)
+      this.text('含缸中 '+q.tankCount+' 条 · 已锁的鱼会留下',256,341,19,436,sea,true)
+      this.button('cancel','返回',24,381,142,64,()=>{this.confirm=false},'#d4f0e5',navy)
+      this.button('confirm','确认收款  ★ '+q.coins,178,381,308,64,()=>this.sale(),sea,milk,24)
       return
     }
-    const rows=all.slice(this.page*3,this.page*3+3)
+    const rows=all.slice(this.page*6,this.page*6+6)
     if(!rows.length){
-      this.text('鱼篓空空，去钓一条吧！',256,265,24,454,sea,true)
-      this.text('摘鱼后在缸外松手，就能收进鱼篓。',256,306,18,454,navy,true)
+      this.image('basket',208,237,96)
+      this.text(this.note||'鱼篓空空 · 去钓一条吧',256,371,22,436,sea,true)
     }
     rows.forEach((f,i)=>{
-      const y=209+i*56,id=f.instanceId,locked=w.isLocked(id),tank=w.tank.includes(f)
-      this.box(18,y,475,51,tank?'#e4f2fe':'#e0f6ea')
-      this.text((tank?'缸 · ':'篓 · ')+SPECIES.get(f.speciesId)!.nameZh,28,y+15,18,192)
-      this.text(f.weightKg.toFixed(2)+' kg'+' '+titleOf(f)+(f.speciesId===order.speciesId?'  悬赏':''),29,y+36,15,184,sea)
-      this.button('lock-'+i,locked?'★':'☆',224,y+3,52,45,()=>g.lock(id),locked?gold:milk,navy,28)
-      if(!tank) this.button('tank-'+i,g.full?'缸满':'入缸',283,y+3,80,45,g.full?null:()=>{
-        if(g.moveToTank(id)) g.closeXrMarket()
-      },milk,sea)
-      else this.text('观赏中',323,y+26,16,67,sea,true)
-      this.button('sell-'+i,locked?'已锁定':'卖 +'+w.unitPrice(f),370,y+3,116,45,locked?null:()=>this.sale(id))
+      const x=18+i%3*161,y=198+Math.floor(i/3)*117,id=f.instanceId,tank=w.tank.includes(f),lock=w.isLocked(id)
+      this.cell('',x,y,153,108,rarity[SPECIES.get(f.speciesId)!.rarity],null)
+      this.fish(f.speciesId,x+41,y+1,70)
+      this.box(x+3,y+4,39,40,milk,15)
+      this.image(tank?'tank':'basket',x+8,y+9,29)
+      if(!tank && !g.full)this.buttons.push({key:'tank-'+i,x:x+3,y:y+4,w:39,h:40,act:()=>{
+        if(g.moveToTank(id))g.closeXrMarket()
+      }})
+      if(f.crown!=='none'){
+        this.image('crown',x+4,y+45,22)
+        this.text(f.crown==='giant_gold'?'大':'小',x+25,y+56,15,16)
+      }
+      this.button('lock-'+i,lock?'★':'☆',x+110,y+4,40,40,()=>g.lock(id),lock?gold:milk,navy,26)
+      this.button('sell-'+i,lock?'★ 锁':'★ '+w.unitPrice(f),x+12,y+68,129,37,lock?null:()=>this.sale(id),milk,navy,20)
     })
-    this.button('prev','‹',19,384,50,42,this.page?()=>{this.page--}:null,'#d4f0e5',navy,27)
-    this.text((this.page+1)+'/'+pages,108,406,18,69,navy,true)
-    this.button('next','›',151,384,50,42,this.page+1<pages?()=>{this.page++}:null,'#d4f0e5',navy,27)
-    this.text(this.note||'☆ 锁定收藏　 鱼篓 '+w.basket.length+'　缸 '+w.tank.length+'/8',211,406,16,278,sea)
-    this.button('all','卖全部未锁定 · '+q.count+' 条　+ '+q.coins+' 星币',18,436,475,54,q.count?()=>{this.confirm=true}:null,sea,milk,22)
+    this.button('prev','‹',18,442,44,48,this.page?()=>{this.page--}:null,'#d4f0e5',navy,27)
+    this.text((this.page+1)+'/'+pages,103,466,18,70,navy,true)
+    this.button('next','›',142,442,44,48,this.page+1<pages?()=>{this.page++}:null,'#d4f0e5',navy,27)
+    this.button('all','批量卖出　★ '+q.coins,197,442,297,48,q.count?()=>{this.confirm=true}:null,sea,milk,20)
   }
   private sale(id?:string){
     const q=this.game.sale(id)
     this.confirm=false
     this.note='成交 +'+q.coins+' 星币'+(q.dust?'　+'+q.dust+' 星尘':'')
   }
+
   private foodPage(){
     const g=this.game,w=g.workshop,s=w.state,a=w.shop.activeChum
-    this.button('chum','撒窝 · 3 竿',18,134,230,41,()=>{this.baits=false},this.baits?'#e1e9e4':sea,this.baits?navy:milk)
-    this.button('bait','挂钩诱饵 · 永久',257,134,236,41,()=>{this.baits=true},this.baits?sea:'#e1e9e4',this.baits?milk:navy)
+    this.button('chum','鱼食 · 3 竿',18,133,232,42,()=>{this.baits=false},this.baits?'#e1e9e4':sea,this.baits?navy:milk)
+    this.button('bait','诱饵 · 永久',258,133,236,42,()=>{this.baits=true},this.baits?sea:'#e1e9e4',this.baits?milk:navy)
     if(this.baits){
       BAIT_IDS.forEach((id,i)=>{
-        const bait=BAITS[id],y=183+i*51,owned=s.m2.baits.includes(id),on=s.equippedBait===id
-        this.text(bait.name,28,y+12,18,262)
-        this.text(bait.benefit,28,y+33,15,296,sea)
-        this.button(id,on?'使用中':owned?'装备':'购入  ★ '+bait.price,333,y,158,44,
-          on || !owned && s.starCoins<bait.price?null:()=>g.equip(id))
+        const bait=BAITS[id],x=18+i%3*161,y=184+Math.floor(i/3)*157
+        const owned=s.m2.baits.includes(id),on=s.equippedBait===id,can=!on&&(owned||s.starCoins>=bait.price)
+        this.cell(id,x,y,153,148,on?'#9ae7ce':fills[i]!,can?()=>g.equip(id):null)
+        this.image(id,x+46,y+3,61)
+        this.text(BAIT_TITLES[i]!,x+76,y+73,19,143,navy,true)
+        this.text(BAIT_TAGS[i]!,x+76,y+96,16,143,sea,true)
+        this.cost(on?'✓ 已装':owned?'换上':'★ '+bait.price,x+12,y+110,129,can)
       })
       return
     }
     CHUM_IDS.forEach((id,i)=>{
-      const item=CHUM[id],y=185+i*62
-      this.box(18,y,475,57,['#d3f3eb','#c4f3e5','#ffecbc','#efe3fb'][i]!)
-      this.text(item.name,29,y+17,19,286)
-      const help=i===2?'稀有权重加 60%，更容易钓到大鱼':i===3?'闪光鱼卖 1.6 倍，奇物更常见':item.benefit
-      this.text(help,29,y+40,16,294,sea)
-      this.button(id,a?.id===id?'还剩 '+a.castsLeft+' 竿':'撒入  ★ '+item.price,331,y+6,155,45,
-        a || !g.canCast || s.starCoins<item.price?null:()=>{
-          if(g.scatter(id)==='unlocked') g.closeXrMarket()
-        })
+      const item=CHUM[id],x=18+i%2*242,y=185+Math.floor(i/2)*126
+      const tag=FOOD_TAGS[id],can=!a && g.canCast && s.starCoins>=item.price
+      this.cell(id,x,y,233,116,['#ceeff6','#cef3df','#ffedba','#ebdffa'][i]!,can?()=>{
+        if(g.scatter(id)==='unlocked')g.closeXrMarket()
+      }:null)
+      this.image(id,x+7,y+13,88)
+      this.text(item.name,x+159,y+22,21,126,navy,true)
+      this.image(tag[0],x+115,y+38,27)
+      this.text(tag[1],x+147,y+52,18,75,sea)
+      this.cost(a?.id===id?'余 '+a.castsLeft+' 竿':'★ '+item.price,x+99,y+73,123,can)
     })
-    this.button('dust','2 星尘换香香粉',18,440,209,46,a || !g.canCast || w.shop.stardust<2?null:()=>{
-      if(g.scatter('bubble_chum',true)==='unlocked') g.closeXrMarket()
+    this.button('dust','✦ 2　→　快咬粉',18,442,233,48,a||!g.canCast||w.shop.stardust<2?null:()=>{
+      if(g.scatter('bubble_chum',true)==='unlocked')g.closeXrMarket()
     },gold,navy)
-    this.text(!g.draw.pond.visible?'先在地面画圈开塘':a?'当前窝料用完再撒':'购买后立即撒入本塘',242,463,17,243,sea)
+    this.text(!g.draw.pond.visible?'先在地面画圈开塘':a?'余 '+a.castsLeft+' 竿':'买完即撒',377,466,18,218,sea,true)
   }
   private passPage(){
     const g=this.game,w=g.workshop,s=w.state
-    for(let i=0;i<5;i++){
-      const id=STAR_PASS_IDS[i]!,p=w.passProgress(id),y=132+i*58
+    STAR_PASS_IDS.forEach((id,i)=>{
+      const p=w.passProgress(id),x=18+i%3*161,y=134+Math.floor(i/3)*182
       const current=s.selectedPond===p.world,owned=s.keyPartsCollected.some(n=>n===i+1)
-      this.box(18,y,475,54,current?'#cbf0e2':p.issued?'#fff0c7':'#e8eaf2')
-      this.text('P'+(i+1)+'　'+ROUTE[i]!.name,28,y+15,19,277)
-      const goal=i===1&&!p.issued?'星湖鱼 '+Math.min(4,p.caught)+'/4　呆王鱼 '+(p.hasKing?'✓':'0/1'):p.hint
-      this.text(p.issued?'本塘 '+localDiversity(s,i)+'/5　'+(owned?'✓ ':'◇ ')+PARTS[i]:goal,
-        28,y+38,16,285,p.issued?sea:rose)
-      if(current)this.text('✓ 当前星塘',405,y+27,19,152,sea,true)
-      else if(p.issued){
-        this.button('travel-'+(i+1),'前往 P'+(i+1)+' ↗',320,y+4,165,46,g.canTravel?()=>g.travel(p.world):null)
-      }else this.button(id,'签发  ★ '+p.price,320,y+4,165,46,p.canBuy?()=>{
+      const go=p.available && p.issued && !current && g.canTravel
+      const act=go?()=>g.travel(p.world):p.canBuy?()=>{
         if(g.issue(id)==='unlocked'){
           this.stamp=.57
-          this.mat.uniforms.uRow!.value=y+27
-          this.note='已盖章 · '+ROUTE[i]!.name
+          this.mat.uniforms.uStampAt!.value.set(x+133,y+21)
+          this.note='已盖章 · '+SHORT_WORLDS[i]
         }
-      }:null,rose)
-    }
-    this.box(18,423,475,69,'#ffecbe')
-    this.text(this.note||'P6  澡堂海预告　·　零件 '+s.keyPartsCollected.length+'/5　悬赏 '+s.shop.ordersCompleted+' 单',
-      29,443,18,450,navy)
-    this.text(worldClue(s.selectedPond),29,473,16,453,sea)
+      }:null
+      this.cell(go?'travel-'+(i+1):id,x,y,153,172,current?'#aaf0d9':fills[i]!,act)
+      this.text('P'+(i+1),x+10,y+20,17,36,sea)
+      this.image(i,x+40,y+6,72)
+      if(i && p.issued){
+        this.box(x+119,y+7,27,27,sea,14)
+        this.text('✓',x+132,y+21,19,24,milk,true)
+      }
+      this.text(SHORT_WORLDS[i]!,x+76,y+88,20,145,navy,true)
+      if(p.available){
+        this.image('book',x+9,y+103,23)
+        this.text(p.issued?localDiversity(s,i)+'/5':Math.min(p.caught,p.target)+'/'+p.target,x+35,y+115,16,40)
+        this.image(p.issued?'tools':i===1?'crown':'bounty',x+81,y+103,23)
+        this.text(p.issued?owned?'✓':'◇':i===1?p.hasKing?'✓':'0/1':Math.min(p.orders,p.orderTarget)+'/'+p.orderTarget,x+108,y+115,16,41)
+      }else this.text('零件 '+s.keyPartsCollected.length+'/5',x+76,y+115,17,137,sea,true)
+      this.cost(!p.available?'预告':current?'✓ 当前':p.issued?'前往 ↗':'★ '+p.price,x+10,y+132,133,!!act)
+    })
   }
   private gearPage(){
     const g=this.game,w=g.workshop,s=w.state
-    for(const track of ['rod','tuner'] as const){
-      const rod=track==='rod',tier=rod?s.rodTier:s.tunerTier,y=rod?136:235
-      const def=rod?ROD_UPGRADES:TUNER_UPGRADES,next=tier===4?null:def[tier]
-      this.box(18,y,475,91,rod?'#ffedc5':'#e6e3ff')
-      this.text((rod?'钓竿':'调频仪')+'　T'+tier+' '+def[tier-1]!.name,29,y+21,20,301)
-      this.text(next?'T'+(tier+1)+' '+next.name:'已满级',29,y+49,17,270,sea)
-      this.text(next?.benefit??def[3].benefit,29,y+72,16,282)
-      this.button(track,next?'升级  ★ '+next.price:'满级',324,y+19,158,55,
-        next && s.starCoins>=next.price?()=>g.upgrade(track):null)
+    const ready=w.tank.some(f=>w.fedLevel(f.instanceId)<2)
+    for(let i=0;i<3;i++){
+      const track=i===0?'rod':'tuner',tier=i===0?s.rodTier:s.tunerTier
+      const next=tier===4?undefined:(i===0?ROD_UPGRADES:TUNER_UPGRADES)[tier]
+      const x=18+i*161,feed=i===2,price=feed?18:next?.price
+      const can=price!==undefined && s.starCoins>=price && (!feed||ready)
+      this.cell(feed?'feed':track,x,140,153,214,fills[(i+2)%5]!,can?()=>feed?g.buyFood('star_pellets'):g.upgrade(track):null)
+      this.image(feed?'star_pellets':track,x+29,149,95)
+      this.text(feed?'喂全缸':(i?'调频仪':'钓竿')+' T'+tier,x+76,260,21,142,navy,true)
+      this.text(feed?'增重 25%':GEAR_TAGS[i]![tier-1]!,x+76,288,18,137,sea,true)
+      this.cost(price!==undefined?'★ '+price:'✓ 满级',x+11,308,131,can)
     }
-    this.button('comfort',g.auto?'全程自动收线　✓':'手摇收线 · 按住 A 辅助',18,336,475,51,()=>{
-      w.setComfort(!g.auto)
-    },'#d4f0e5',navy,20)
-    const feed=w.tank.some(f=>w.fedLevel(f.instanceId)<2)
-    this.button('feed','喂全缸　★ 18',18,401,210,51,feed && s.starCoins>=18?()=>g.buyFood('star_pellets'):null)
-    this.text('每条增重 25% · 最多两次',240,426,17,242)
-    this.text('左扳机选择　·　点面板外或按 B 收起',256,476,16,461,sea,true)
+    this.button('comfort',g.auto?'自动收线　✓':'手摇收线 · A 辅助',18,372,476,57,()=>w.setComfort(!g.auto),g.auto?sea:'#d4f0e5',g.auto?milk:navy,21)
+    this.text('双手可点 · B 收起',256,467,18,455,sea,true)
+  }
+  private dexPage(){
+    const s=this.game.workshop.state,p=BOOK_PAGES[this.page]!,strip=bookStrip(this.page)
+    BOOK_PAGES.slice(strip.begin,strip.end).forEach((page,n)=>{
+      const x=18+n*80,i=n+strip.begin,active=this.page===i
+      this.cell('dex-'+i,x,78,74,68,active?sea:'#e3f3eb',()=>{this.page=i;this.entry=-1})
+      this.image(page.world,x+16,80,42)
+      this.text(page.short,x+37,134,16,65,active?milk:navy,true)
+    })
+    if(strip.next>=0)this.button('more','›',418,78,74,67,()=>{this.page=strip.next;this.entry=-1})
+    const def=p.species[this.entry]
+    if(def){
+      const d=bookEntry(s,def)
+      this.button('back','‹　返回',18,158,129,43,()=>{this.entry=-1},'#d4f0e5',sea)
+      this.text(def.nameZh,321,180,22,319,navy,true)
+      this.cell('',18,213,209,196,rarity[def.rarity],null)
+      this.fish(def.id,25,215,193)
+      this.text('钓获 ×'+d.count,359,237,21,225,navy,true)
+      d.quirks.forEach((tag,i)=>this.image(tag,358-d.quirks.length*16+i*32,255,31))
+      for(let i=0;i<2;i++){
+        const has=i?d.mini:d.giant,x=242+i*128
+        this.box(x,295,122,41,has?'#ffebb0':'#e9eee7')
+        this.image('crown',x+6,301,29)
+        this.text((i?'小金 ':'大金 ')+(has?'✓':'—'),x+40,316,18,75,has?navy:'#5d7376')
+      }
+      this.text('最大　'+d.max,249,358,20,230)
+      this.text(d.minLabel+'　'+d.min,249,392,20,230)
+      this.box(18,424,476,65,'#d7f0e8',18)
+      this.image('bot',23,428,56)
+      this.text(def.boopBotQuipZh,87,457,19,393)
+      return
+    }
+    p.species.forEach((fish,i)=>{
+      const d=bookEntry(s,fish),x=18+i%3*161,y=157+Math.floor(i/3)*172
+      this.cell('entry-'+i,x,y,153,162,d.found?rarity[fish.rarity]:'#e1edeb',d.found?()=>{this.entry=i}:null)
+      this.fish(fish.id,x+23,y+(d.found?6:23),107,!d.found)
+      if(!d.found){
+        this.box(x+103,y+111,44,44,milk,22)
+        this.image(d.clue,x+107,y+115,36)
+        return
+      }
+      for(let j=0;j<2;j++){
+        const c=this.art.ctx,has=j?d.mini:d.giant
+        if(c && !has)c.filter='grayscale(1) opacity(.48)'
+        this.image('crown',x+(j?123:3),y+3,j?26:32)
+        if(c)c.filter='none'
+      }
+      d.quirks.forEach((tag,j)=>this.image(tag,x+76-d.quirks.length*12+j*24,y+105,24))
+      this.text(d.max,x+8,y+143,17,88)
+      this.text('×'+d.count,x+122,y+143,17,50,sea,true)
+    })
   }
 }

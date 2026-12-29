@@ -1,7 +1,8 @@
+import type { PointingHand,ReelState } from '../types/contracts-m35'
 import { Group, Vector3, type PerspectiveCamera } from 'three'
 import { PondActors } from '../assets/PondActors'
-import { PondGimmicks,rayGap,HOT_X,HOT_Z,SUN_X,SUN_Z,TAPE_X,TAPE_Z } from './PondGimmicks'
-import { RAMEN,SUN,MOON,TAPE,PARTS,QUIPS,scaleFor } from './Voyage'
+import { PondGimmicks,HOT_X,HOT_Z } from './PondGimmicks'
+import { SUN,MOON,TAPE,PARTS,QUIPS,scaleFor } from './Voyage'
 import { FishingRig } from '../assets/FishingRig'
 import type { HeldTools } from '../assets/Handheld'
 import type { Mood } from '../assets/BoopBot'
@@ -12,7 +13,8 @@ import {
   BAITS, HOME, STAGE_BY_ID, SPECIAL_FOODS, SPECIES, baitNumber,
   tensionLevel, tensionState, lineShake, type FoodId,
 } from './Angling'
-import { FishingLoopEngine, castScale, FLICK_SPEED, KING_X, KING_Z, type Point } from './FishingLoopEngine'
+import { castSight } from './Slingshot'
+import { FishingLoopEngine, FLICK_SPEED, type Point } from './FishingLoopEngine'
 import { CatchBody } from './CatchBody'
 import { WorkshopManager, type Purchase, type Track } from './WorkshopManager'
 
@@ -28,7 +30,7 @@ const FISH_LINES:Record<string,string>={
   rewind_coelacanth:'倒带中，请勿揉捏。', ducky_leviathan:'救生圈归我了！',
 }
 const MAX_FISH=PERF_BUDGETS.MAX_AQUARIUM_LIVE_FISH
-export const BOT=3, TANK=4, FIRST_FISH=5
+export const BOT=3, TANK=4, DEX=5, FIRST_FISH=6
 export const TANK_CENTRE=new Vector3(0,.248,0)
 const UP=new Vector3(0,1,0)
 
@@ -58,6 +60,7 @@ export class FishingSession {
   readonly camera:PerspectiveCamera
   readonly tankPoint=new Vector3()
   readonly botPoint=new Vector3()
+  readonly readerPoint=new Vector3()
   private readonly point=new Vector3()
   private readonly hookAnchor=new Vector3()
   private readonly side=new Vector3()
@@ -69,7 +72,11 @@ export class FishingSession {
   private readonly aimOrigin=new Vector3()
   private readonly aimDirection=new Vector3()
   private aimed=-1
-  private aimTime=0
+  private tone=0
+  private rimWarning=false
+  private readonly arcPoint:Point=[0,0,0]
+  private readonly screenUp=new Vector3()
+  private readonly stepDir=new Vector3()
   private hasRay=false
   get aimedOrb(){return this.engine.getPhase()==='charging_cast'?this.aimed:-1}
   private readonly origin:Point=[0,0,0]
@@ -81,6 +88,34 @@ export class FishingSession {
   private drops=0
   private warning=0
   private ticks=0
+  private wheel=0
+  private dragAngle=0
+  private dragSpan=0
+  private unwindCue=0
+  private windCue=0
+  private wasPulling=false
+  private priorReel:ReelState='away'
+  ratchets=0
+  get reelState():ReelState {
+    if(this.unwindCue>0)return 'release'
+    if(this.tools.cranking&&!this.tools.reelLocked&&this.xr)return 'near'
+    if(this.windCue>0)return this.rules.timeReversed?'reverse':'wind'
+    return this.tools.reelLocked?'locked':this.tools.cranking?'near':'away'
+  }
+  /** A 30 Hz touch device may report two or three frames at once. Apportion
+   * only the distance actually travelled over at most 50 ms, never invent
+   * a turn. A direction change or pointer-up empties it immediately. */
+  pointerTurn(angle:number,seconds:number){
+    if(!this.tools.reelLocked || !Number.isFinite(angle) || !Number.isFinite(seconds))return
+    if(this.dragAngle*angle<0)this.dragAngle=this.dragSpan=0
+    this.dragAngle+=angle
+    this.dragSpan=Math.min(.050,this.dragSpan+Math.max(0,seconds))
+  }
+  wheelTurn(angle:number){
+    if(this.engine.getPhase()!=='reeling_fight'||!Number.isFinite(angle)) return
+    if(angle*this.wheel<0)this.wheel=0
+    this.wheel=Math.max(-2.2,Math.min(2.2,this.wheel+angle))
+  }
   private pulse=0
   private speechTime=0
   private tankTime=0
@@ -109,6 +144,8 @@ export class FishingSession {
   hover=-1
   baitIndex=0
   readonly market=new SpatialMart(this)
+  rightOver=false
+  pointingHand:PointingHand|null=null
   get xrMarketOpen(){return this.market.mesh.visible}
   onChange?:()=>void
 
@@ -136,7 +173,7 @@ export class FishingSession {
   get catchRecord(){return this.draw.pond.visible?this.workshop.pending??this.caught:null}
   get transferValue(){const f=this.catchRecord;return f?this.workshop.fishValue(f):0}
   get strainLevel():0|1|2|3{return tensionLevel(this.engine.getLineTension())}
-  get hot(){return this.engine.getLineTension()>=.55}
+  get hot(){return this.engine.getLineTension()>=.48}
   get visual(){return tensionState(this.engine.getLineTension())}
   get flavour(){
     const active=this.engine.attached?this.engine.chum:this.workshop.shop.activeChum?.id
@@ -147,9 +184,16 @@ export class FishingSession {
     this.hover=index
     this.change()
   }
-  setCranking(active:boolean){
-    if(this.tools.cranking===active) return
-    this.tools.cranking=active
+  setCranking(active:boolean,locked=false){
+    const t=this.tools
+    if(t.cranking===active && t.reelLocked===locked) return
+    if(locked && !t.reelLocked)this.draw.sound.pulseHaptic('left',.17,33)
+    t.cranking=active
+    t.reelLocked=locked
+    if(!locked){
+      this.windCue=this.unwindCue=0
+      this.manualDelta=this.dragAngle=this.dragSpan=0
+    }
     this.change()
   }
   private syncGear(){
@@ -238,8 +282,10 @@ export class FishingSession {
   }
   clearInput(){
     this.gripRequested=this.earlyGrab=false
-    this.motorHeld=this.engine.braced=this.tools.cranking=false
-    this.manualDelta=0
+    this.motorHeld=this.engine.braced=this.tools.cranking=this.tools.reelLocked=false
+    this.manualDelta=this.dragAngle=this.dragSpan=this.wheel=this.unwindCue=this.windCue=this.ticks=0
+    this.tools.reelFlash=0
+    this.priorReel='away'
     if(this.engine.getPhase()==='charging_cast') this.engine.cancel()
     this.change()
   }
@@ -274,6 +320,8 @@ export class FishingSession {
   }
   recenter(xr:boolean){
     this.xr=xr
+    this.rightOver=this.tools.handMode=false
+    this.pointingHand=null
     this.market.close()
     if(!this.draw.desk.visible) this.autoDesk=false
     this.dragging=false
@@ -297,7 +345,7 @@ export class FishingSession {
     if(desk){
       this.autoDesk=false
       this.deskFacing()
-      this.say('水族台就位！点小电脑可进鱼获商店。','hello',true)
+      this.say('水族台就位！左边卖鱼，右边看鱼鉴。','hello',true)
     }else if(!this.body.transferring){
       if(this.body.phase!=='held') this.recenter(this.xr)
     }
@@ -305,9 +353,7 @@ export class FishingSession {
   }
   private deskFacing(){
     const d=this.draw.desk, c=this.camera
-    this.side.set(1,0,0).applyQuaternion(c.quaternion)
-    const right=this.point.subVectors(d.position,c.position).dot(this.side)>0
-    d.faceViewer(c.position,this.xr?right:!right)
+    d.faceViewer(c.position)
     d.update(0)
     this.targets()
   }
@@ -315,6 +361,7 @@ export class FishingSession {
     const d=this.draw.desk
     // Use the final scale even during opening, so a first toss arrives inside.
     this.tankPoint.copy(TANK_CENTRE).multiplyScalar(d.targetScale).applyQuaternion(d.quaternion).add(d.position)
+    this.readerPoint.copy(d.reader.position).multiplyScalar(d.targetScale).applyQuaternion(d.quaternion).add(d.position)
     this.botPoint.copy(d.bot.position).multiplyScalar(d.targetScale).applyQuaternion(d.quaternion).add(d.position)
   }
   showDesk(reposition=false){
@@ -325,8 +372,8 @@ export class FishingSession {
     if(this.point.lengthSq()<.001) this.point.set(0,0,-1)
     this.point.normalize()
     this.side.crossVectors(this.point,UP)
-    const range=this.xr?.72:Math.max(.64,(c.position.y-.977)*1.1)
-    this.point.multiplyScalar(range).addScaledVector(this.side,this.xr?-.24:c.aspect<1?.135:.157).add(c.position)
+    const range=this.xr?.74:Math.max(.735,(c.position.y-.977)*1.18)
+    this.point.multiplyScalar(range).addScaledVector(this.side,this.xr?-.097:0).add(c.position)
     this.desktop[0]=this.point.x
     this.desktop[1]=this.xr?Math.max(.50,Math.min(.82,c.position.y-.58)):.78
     this.desktop[2]=this.point.z
@@ -351,7 +398,8 @@ export class FishingSession {
     this.presentation=null
     this.aimed=-1
     this.hasRay=false
-    this.aimTime=0
+    this.tone=0
+    this.rimWarning=false
     const charging=this.engine.chargeCast()
     this.change()
     return charging
@@ -362,63 +410,69 @@ export class FishingSession {
     this.aimOrigin.copy(origin)
     this.aimDirection.copy(direction)
   }
-  /** Use exactly the same aiming rule while holding and releasing. Near the
-   * rim of a moving bubble, tolerate a small wrist flick for up to 180 ms. */
-  private landing(x:number,y:number,z:number,r:number,origin?:Vector3,dir?:Vector3){
-    const q=this.rules,f=this.engine
-    let orb=origin&&dir?q.target(origin,dir):-1
-    if(orb>=0)this.aimTime=.18
-    else if(origin&&dir&&this.aimed>=0&&this.aimTime>0){
-      const b=q.orbs[this.aimed]!
-      if(b.visible && rayGap(origin,dir,b.center)<b.radius+.17) orb=this.aimed
-    }
-    if(!origin && q.worldId===MOON && !this.workshop.state.keyPartsCollected.includes(4) && q.orbs[0]!.radius>=.08)orb=0
-    const t=origin&&dir?(y-origin.y)/dir.y:-1
-    if(orb>=0) assign(this.target,q.orbs[orb]!.center)
-    else if(origin && dir && t>0 && t<8) assign(this.target,this.point.copy(origin).addScaledVector(dir,t))
-    else{
-      const ramen=q.worldId===RAMEN&&q.ramenHotBubbleActive&&!this.workshop.state.keyPartsCollected.includes(2)
-      const sun=q.worldId===SUN&&q.sunScreamState!=='calm'&&f.bait==='cheese_puff'
-      const tape=q.worldId===TAPE&&f.bait==='rewind_battery'
-      this.target[0]=x+(f.kingReady?KING_X:ramen?HOT_X:sun?SUN_X:tape?TAPE_X:-.12)*r
-      this.target[1]=y
-      this.target[2]=z+(f.kingReady?KING_Z:ramen?HOT_Z:sun?SUN_Z:tape?TAPE_Z:.16)*r
-    }
-    return orb
+  private sight(){
+    const f=this.engine,p=this.draw.pond.position,q=this.rules
+    f.setPond(p.x,p.y,p.z,this.draw.pond.scale.x,q.worldId)
+    assign(this.origin,this.tools.tip)
+    if(this.hasRay)castSight(this.target,f.pond,f.radius,this.aimOrigin,this.aimDirection,q.worldId===MOON,f.charge)
+    else assign(this.target,p)
   }
   private preview(dt:number,time:number){
-    const pond=this.draw.pond,p=pond.position,r=pond.scale.x
-    this.aimTime=Math.max(0,this.aimTime-dt)
-    const orb=this.landing(p.x,p.y,p.z,r,this.hasRay?this.aimOrigin:undefined,this.hasRay?this.aimDirection:undefined)
-    if(orb!==this.aimed){
-      this.aimed=orb
-      if(orb>=0 && this.xr)this.draw.sound.pulseHaptic('right',.074,22)
+    this.sight()
+    const f=this.engine,q=this.rules,s=f.flight,fx=this.fx,power=f.charge
+    s.solve(this.origin,this.target,f.pond,f.radius,power,q.worldId===MOON?q.orbs:undefined)
+    if(s.orb!==this.aimed || this.rimWarning!==s.rim){
+      this.aimed=s.orb
+      this.rimWarning=s.rim
+      if(s.orb>=0 && this.xr)this.draw.sound.pulseHaptic('right',.074,22)
       this.change()
     }
-    if(orb>=0){
-      const b=this.rules.orbs[orb]!,c=b.center
-      this.fx.mote(c.x,c.y,c.z,b.radius*(2.84+.073*Math.cos(time*7)),8,0xffd654,1)
-    }else{
-      const dx=this.target[0]-p.x,dz=this.target[2]-p.z
-      const k=castScale(r,this.engine.rodTier,dx,dz),x=p.x+k*dx,z=p.z+k*dz
-      this.fx.mote(x,p.y+.006,z,.183+.012*Math.sin(6*time),9,0xffffff,1)
-      this.fx.mote(x,p.y+.016,z,.059,11,0xffce44,1,time)
+    this.tone-=dt
+    if(this.tone<=0){
+      this.draw.sound.playCharge(power)
+      this.tone=.14
     }
+    const p=this.arcPoint,h=this.tools.hub,c=this.camera
+    this.side.set(1,0,0).applyQuaternion(c.quaternion)
+    this.screenUp.set(0,1,0).applyQuaternion(c.quaternion)
+    const n=19
+    this.point.fromArray(s.start)
+    for(let i=1;i<=n;i++){
+      const u=(i-.75+(time*2.7)%1*.6)/n
+      s.sample(p,u)
+      this.stepDir.fromArray(p).sub(this.point)
+      this.point.fromArray(p)
+      const theta=Math.atan2(this.stepDir.dot(this.screenUp),this.stepDir.dot(this.side))
+      const size=Math.max(.012,Math.min(.067,this.point.distanceTo(c.position)*.022))
+      fx.mote(p[0],p[1],p[2],size,15,s.rim&&u>s.rimAt?0xff785b:i%3===0?0xffafde:i%3===1?0x74ffec:0xffe569,1,theta)
+    }
+    const pulse=.5+.5*Math.sin(time*6)
+    if(s.orb>=0){
+      const b=q.orbs[s.orb]!,v=b.center
+      fx.mote(v.x,v.y,v.z,b.radius*(2.68+.21*pulse),8,0xffd654,1)
+      fx.mote(s.end[0],s.end[1],s.end[2],.067,11,0xffdb53,1,time)
+    }else{
+      const x=s.end[0],z=s.end[2],y=f.pond[1]+.014
+      fx.mote(x,y,z,.221+.032*pulse,9,s.rim?0xff8966:0x9ffff6,1)
+      fx.mote(x,y+.008,z,.144+.034*pulse,9,0xffffff,.91)
+      fx.mote(x,y+.018,z,.079,11,0xffce44,1,time)
+      if(s.rim)fx.mote(s.edge[0],s.edge[1],s.edge[2],.162+.046*pulse,8,0xff8a66,1)
+    }
+    this.point.copy(h).addScaledVector(this.side,-.008).addScaledVector(this.screenUp,.006)
+    fx.mote(this.point.x,this.point.y,this.point.z,this.xr?.213:.195,14,s.rim?0xff8866:0x55ffce,1,power)
   }
-  cast(origin?:Vector3,dir?:Vector3,speed=FLICK_SPEED){
+  cast(origin?:Vector3,dir?:Vector3){
     const f=this.engine
     if(!this.available || f.getPhase()!=='charging_cast'){
       if(f.getPhase()==='charging_cast') this.clearInput()
       return false
     }
-    const pond=this.draw.pond.getState()!
-    const p=pond.center
-    f.setPond(p[0],p[1],p[2],pond.radius,pond.worldId)
-    assign(this.origin,this.tools.tip)
-    const q=this.rules,orb=this.landing(p[0],p[1],p[2],pond.radius,origin,dir)
-    if(orb>=0)q.orbs[orb]!.held=true
+    if(origin && dir)this.aimCast(origin,dir)
+    this.sight()
+    const q=this.rules
     f.chum=this.workshop.shop.activeChum?.id
-    f.castLine(this.origin,this.target,pond.worldId,speed,q,orb)
+    f.castLine(this.origin,this.target,q.worldId,f.charge,q,q.orbs)
+    if(f.orbIndex>=0)q.orbs[f.orbIndex]!.held=true
     this.workshop.consumeCast()
     this.draw.sound.playCastWhistle()
     this.draw.sound.pulseHaptic('right',.11,36)
@@ -438,7 +492,7 @@ export class FishingSession {
     this.fx.say('YOINK!',this.point,.405)
     this.fx.burst(this.point,true,9,.78)
     this.ripple()
-    this.ticks=this.pulse=0
+    this.ticks=this.pulse=this.ratchets=this.unwindCue=this.windCue=0
     this.lift=.21
     this.change()
     return true
@@ -498,13 +552,40 @@ export class FishingSession {
     if(this.body.phase==='hooked') this.body.track(f,this.camera.position)
     if(f.getPhase()!=='reeling_fight') return
     const tension=f.getLineTension(), lvl=tensionLevel(tension)
-    this.ticks+=f.reelSpeed*dt*9
+    const t=this.tools
     this.pulse-=dt
     this.warning-=dt
-    if(this.ticks>=1){
+    this.unwindCue=Math.max(0,this.unwindCue-dt)
+    this.windCue=Math.max(0,this.windCue-dt)
+    const turns=f.signedTurns
+    if(f.payingOut){
+      if(!this.unwindCue) sound.playUnwind()
+      this.windCue=0
+      this.unwindCue=.23
+    }else if(turns!==0){
+      this.unwindCue=0
+      this.windCue=.15
+    }
+    if(this.priorReel!==this.reelState || this.wasPulling!==f.struggling){
+      this.wasPulling=f.struggling
+      this.priorReel=this.reelState
+      this.change()
+    }
+    // Count signed angular travel. Tiny back-and-forth jitter cancels.
+    this.ticks+=turns*4
+    if(Math.abs(this.ticks)>=1){
       this.ticks%=1
-      sound.playReelClick(Math.min(1,f.reelSpeed*.74))
-      if(this.tools.cranking) sound.pulseHaptic('left',.08,22)
+      this.ratchets++
+      t.reelFlash=1
+      if(f.payingOut)sound.playUnwind()
+      else sound.playReelClick(Math.min(1,f.reelSpeed*.74))
+      if(t.reelLocked) sound.pulseHaptic('left',f.payingOut?.066:this.ratchets%4?.125:.21,this.ratchets%4?25:38)
+    }
+    if(t.cranking||t.reelFlash>0 || f.payingOut){
+      const size=(.134+.045*t.reelFlash)*t.spoolScale
+      const color=f.payingOut?0x73ddff:t.reelLocked?0xffba57:0x7affdc
+      this.fx.mote(t.hub.x,t.hub.y,t.hub.z,size,8,color,t.reelLocked?1:.76)
+      if(t.reelFlash>0) this.fx.mote(t.hub.x,t.hub.y,t.hub.z,size*1.36,8,color,t.reelFlash)
     }
     if(lvl!==this.lastStrainLevel){
       this.lastStrainLevel=lvl
@@ -518,7 +599,7 @@ export class FishingSession {
     }
     if(this.pulse<=0 && lvl>=2){
       this.pulse=lvl===3?.094:.127
-      sound.pulseHaptic('right',lvl===3?.63:.11+(tension-.55)*.76,lvl===3?47:112)
+      sound.pulseHaptic('right',lvl===3?.63:.11+(tension-.48)*.72,lvl===3?47:112)
     }
   }
   private pop(record:CaughtFishInstance){
@@ -752,7 +833,8 @@ export class FishingSession {
     return result
   }
   openXrMarket(tab:ShopTab='market',baits=false){
-    if(this.engine.attached || this.body.transferring || this.catchRecord || this.draw.drawing) return
+    if(this.engine.getPhase()!=='idle' || this.draw.pond.travelling || this.body.transferring || this.catchRecord || this.draw.drawing) return
+    this.setCranking(false)
     this.market.open(tab,baits)
     this.draw.desk.bot.emote('hello',3)
     this.draw.sound.playBoopBotGibberish(this.rules.timeReversed)
@@ -761,6 +843,7 @@ export class FishingSession {
   closeXrMarket(){
     if(!this.xrMarketOpen) return
     this.market.close()
+    this.rightOver=false
     this.change()
   }
   /** Ray-disk tests in world metres, with a small tolerance for hand tremor. */
@@ -780,6 +863,7 @@ export class FishingSession {
     if(index>=0) return index
     const bot=this.offset(o,d,this.botPoint)
     if(bot<.156*scale) return BOT
+    if(this.offset(o,d,this.readerPoint)<.154*scale)return DEX
     if(includeFish && !this.catchRecord){
       best=.074*scale
       for(let i=0;i<desk.count;i++){
@@ -840,8 +924,14 @@ export class FishingSession {
       nearFish:this.nearFish,atTank:this.atTank,kingReady:f.kingReady,kingStrike:f.kingStrike,
       wait:f.waitForBite,shiny:f.shiny,shop:w.shop,pass:w.passProgress('pass_p2'),
       basket:w.basket.length,tankFish:w.tank,order:w.order,quote:w.quote(),chum:f.chum??null,
-      market:this.market.snapshot(),
-      progress:f.progress,charge:f.charge,missed:f.missed,crank:this.tools.cranking,
+      market:this.market.snapshot(),pointingHand:this.pointingHand,hover:this.hover,
+      rightGlove:this.tools.handMode,handMix:this.tools.handMix,smallestKg:s.dex.smallestKg,
+      progress:f.progress,charge:f.charge,castPower:f.castPower,drawBack:f.drawBack,
+      shot:{start:f.flight.start.slice(),sight:this.target.slice(),end:f.flight.end.slice(),raw:f.flight.raw.slice(),
+        rim:f.flight.rim,orb:f.flight.orb,rimAt:f.flight.rimAt,edge:f.flight.edge.slice(),bumped:f.bumpedRim,
+        duration:f.flight.duration,pose:this.lift},missed:f.missed,crank:this.tools.cranking,
+      reelState:this.reelState,reelLocked:this.tools.reelLocked,reelScale:this.tools.spoolScale,ratchets:this.ratchets,
+      reelFlash:this.tools.reelFlash,payingOut:f.payingOut,requiredTurns:f.requiredTurns,struggling:f.struggling,period:f.period,
       braced:f.braced,reelSpeed:f.reelSpeed,stencilClipped:b.mesh.material.stencilWrite,
       position:b.position.toArray(),bodyTime:b.time,deskCount:this.draw.desk.count,autoDesk:this.autoDesk,
       tip:f.tip.slice(),bobber:f.bobber.slice(),crankHub:this.tools.hub.toArray(),
@@ -850,7 +940,8 @@ export class FishingSession {
       worldId:s.selectedPond,unlockedPonds:s.unlockedPonds.slice(),keyParts:s.keyPartsCollected.slice(),
       foodBuffs:{...w.foodBuffs},xrMarketOpen:this.xrMarketOpen,
       auto:this.auto,audio:this.draw.sound.enabled,storage:w.storageStatus,
-      tank:this.tankPoint.toArray(),bot:this.botPoint.toArray(),speech:this.speech,
+      tank:this.tankPoint.toArray(),bot:this.botPoint.toArray(),reader:this.readerPoint.toArray(),speech:this.speech,
+      readerScreen:this.draw.desk.readerScreen(new Vector3()).toArray(),
       screen:this.draw.desk.bot.screen(new Vector3()).toArray(),
     })
   }
@@ -859,6 +950,10 @@ export class FishingSession {
     this.tools.morphProgress=p.morph.progress
     this.actors.visible=p.visible&&!p.travelling&&p.scale.x>.11
     if(!p.visible||p.travelling)return
+    if(this.tools.cranking && !f.attached && !this.xrMarketOpen){
+      const h=this.tools.hub
+      this.fx.mote(h.x,h.y,h.z,.138*this.tools.spoolScale,8,this.tools.reelLocked?0xffba57:0x7affdc,.93)
+    }
     if(this.travelStarted){
       this.travelStarted=false
       this.change()
@@ -916,7 +1011,6 @@ export class FishingSession {
     const phase=f.getPhase()
     if(this.squeakCooldown>0)this.squeakCooldown-=dt
     this.updatePond(dt)
-    if(phase==='charging_cast') this.preview(dt,time)
     if(this.waveTime<.44){
       this.waveTime+=dt
       for(let i=0;i<3;i++){
@@ -936,29 +1030,52 @@ export class FishingSession {
       if(this.xr) this.highPose=Math.max(this.highPose,this.tools.presentationPitch(this.camera.position.y+.045))
       pose=this.highPose+.016*Math.sin(time*2.2)
     }else if(phase==='charging_cast'){
-      pose=.19*f.charge
+      pose=(this.xr?.255:.184)*f.charge
     }else if(phase==='bobber_flying'){
-      pose=-.19*Math.sin(f.phaseTime*5)
+      pose=-(.41+.34*f.castPower)*Math.sin(f.phaseTime*21)*Math.exp(-f.phaseTime*7.7)
     }else if(phase==='reeling_fight'){
       const t=f.getLineTension()
       pose=-.055-.10*t+.013*Math.sin(time*11)
     }
-    this.lift+=(pose-this.lift)*(1-Math.exp(-dt*(this.whipTime>0?22:12)))
+    this.lift+=(pose-this.lift)*(1-Math.exp(-dt*(phase==='bobber_flying'?37:this.whipTime>0?22:12)))
     const load=f.getLineTension()
-    const bend=phase==='reeling_fight'?.009+.122*load*load:b.onLine?.024:0
+    const bend=phase==='charging_cast'?-(this.xr?.115:.076)*f.charge:phase==='bobber_flying'?
+      .27*Math.sin(f.phaseTime*23)*Math.exp(-f.phaseTime*6.6):
+      phase==='reeling_fight'?.009+.122*load*load:b.onLine?.024:0
     tools.flex.x=lineShake(load)*Math.sin(time*(41+load*34))
     tools.flex.y+=(bend-tools.flex.y)*(1-Math.exp(-dt*17))
-    if(!tools.busy && tools.flex.y<.0002) tools.flex.y=0
+    if(Math.abs(tools.flex.y)<.0002 && bend===0) tools.flex.y=0
     tools.lift=this.lift
     tools.wind=f.rotation
-    tools.busy=f.attached || b.onLine
-    tools.holding=b.phase==='held' || this.xr && (this.nearFish || this.xrMarketOpen)
-    tools.update(time)
+    tools.busy=f.attached || b.onLine || phase==='charging_cast'
+    tools.handMode=this.xr && (this.xrMarketOpen || this.rightOver)
+    tools.holding=b.phase==='held' || tools.handMode || this.xr && this.nearFish
+    tools.update(time,dt)
     assign(f.tip,tools.tip)
     const safe=this.rules.sunScreamState!=='screaming'&&!this.rules.timeReversed
-    f.applyReelInput(this.manualDelta,this.motorHeld||this.auto&&safe,dt)
+    if(this.dragAngle!==0){
+      const step=this.dragAngle*(this.dragSpan>dt?dt/this.dragSpan:1)
+      this.manualDelta+=step
+      this.dragAngle-=step
+      this.dragSpan=Math.max(0,this.dragSpan-dt)
+    }
+    if(this.wheel!==0){
+      const roll=Math.sign(this.wheel)*Math.min(Math.abs(this.wheel),dt*10.4)
+      this.wheel-=roll
+      this.manualDelta+=roll
+    }
+    f.applyReelInput(this.manualDelta,this.motorHeld||this.auto&&safe&&!tools.reelLocked,dt)
     this.manualDelta=0
+    const wasRim=f.bumpedRim
     const landed=f.update(dt,this.rules)
+    if(phase==='charging_cast') this.preview(dt,time)
+    if(!wasRim && f.bumpedRim){
+      a.playRim()
+      const v=this.point.fromArray(f.flight.edge)
+      this.fx.burst(v,true,9,.78)
+      this.fx.mote(v.x,v.y,v.z,.272,8,0xff9967,1)
+      this.say('碰到塘沿，轻一点！','worry')
+    }
     this.phaseEvents()
     if(landed) this.pop(landed)
     if(b.phase==='lift_wait'){

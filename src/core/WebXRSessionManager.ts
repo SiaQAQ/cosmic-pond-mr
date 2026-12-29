@@ -128,7 +128,7 @@ export class WebXRSessionManager {
       const l=hand.source.handedness==='left'
       const model=l?left:right
       hand.trackedFinger=false
-      if(l && hand.source.hand && frame.getJointPose){
+      if(hand.source.hand && frame.getJointPose){
         const index=hand.source.hand.get('index-finger-tip')
         const space=this.renderer.xr.getReferenceSpace()
         const tip=index && space && frame.getJointPose(index,space)
@@ -143,7 +143,7 @@ export class WebXRSessionManager {
       model.visible=true
       model.position.copy(pose.position)
       model.quaternion.copy(hand.ray.quaternion)
-      model.rotateX(l?-.47:-.65)
+      model.rotateX(l?-.47:-.65+.18*this.tools.handMix)
       if(!pointer || l) pointer=hand
     }
     if(this.pointer!==pointer) this.resetPointer()

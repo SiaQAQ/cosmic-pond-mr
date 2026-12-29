@@ -42,7 +42,7 @@ export async function audioEvidence(page,offlineURL){
       return result
     }
     window.readAudioMeter=()=>{
-      const snapshot={buses,state:context?.state,sampleRate:context?.sampleRate,frames,peak,overall}
+      const snapshot={buses,state:context?.state,time:context?.currentTime,sampleRate:context?.sampleRate,frames,peak,overall}
       frames=peak=0
       return snapshot
     }
@@ -57,16 +57,20 @@ export async function audioEvidence(page,offlineURL){
     assert.equal(sample.buses,1,'expected one shared output')
     assert.equal(sample.state,'running')
     assert(sample.frames>1 && sample.overall<1,'invalid meter or clipped signal')
-    assert(muted?sample.peak<1e-6:sample.peak>.001,label+' peak '+sample.peak)
+    assert(muted?sample.peak<1e-6:sample.peak>.001,label+' '+JSON.stringify(sample))
     peaks[label]=sample.peak
     console.log('PASS',label,sample.peak.toFixed(5))
   }
   await page.goto(offlineURL)
   await page.waitForFunction(()=>window.pondReport?.().fps>0)
   assert.equal((await read()).buses,0,'audio must wait for a user gesture')
+  await page.waitForTimeout(1000)
   await page.click('#audio')
-  await measure('open',710)
-  await page.keyboard.press('Space')
+  await measure('open',880)
+  await page.keyboard.down('Space')
+  await phase('charging_cast')
+  await measure('slingshot_charge',573)
+  await page.keyboard.up('Space')
   await phase('bobber_flying')
   await measure('cast',395)
   await phase('waiting_bite')
@@ -76,8 +80,27 @@ export async function audioEvidence(page,offlineURL){
   await page.keyboard.press('Space')
   await phase('reeling_fight')
   await measure('hook',520)
-  await page.evaluate(()=>new Promise(resolve=>{
+  await page.mouse.move(790,480)
+  await page.mouse.wheel(0,173)
+  await page.waitForFunction(()=>window.pondReport().game.ratchets>0)
+  await measure('ratchet',170)
+  // 8192-sample analyser history can otherwise include the previous tooth.
+  // Wait for buffered forward input to finish, flush, then prove a quiet
+  // interval before sending the reverse gesture.
+  await page.waitForFunction(()=>window.pondReport().game.reelSpeed===0)
+  await page.waitForTimeout(360)
+  await read()
+  await page.waitForTimeout(130)
+  const quietBeforeUnwind=(await read()).peak
+  assert(quietBeforeUnwind<1e-6,'residual audio before reverse '+quietBeforeUnwind)
+  console.log('PASS silence before reverse',quietBeforeUnwind)
+  await page.mouse.wheel(0,-153)
+  await page.waitForFunction(()=>window.pondReport().game.payingOut)
+  await measure('unwind',211)
+  await page.evaluate(()=>new Promise((resolve,reject)=>{
+    const start=performance.now()
     const wheel=()=>{
+      if(performance.now()-start>12000){reject(Error('No tension warning'));return}
       if(window.pondReport().game.tension>=.8){resolve();return}
       document.querySelector('#world').dispatchEvent(new WheelEvent('wheel',{deltaY:115,cancelable:true}))
       requestAnimationFrame(wheel)
@@ -124,6 +147,17 @@ export async function audioEvidence(page,offlineURL){
   await phase('idle')
   await page.click('#audio')
   await measure('unmute',620)
+  await page.mouse.move(800,227)
+  await page.keyboard.down('Space')
+  await page.waitForFunction(()=>window.pondReport().game.charge>=.99)
+  await page.keyboard.up('Space')
+  // Discard the louder launch whistle before measuring the rim tap.
+  await page.waitForTimeout(501)
+  await read()
+  await page.waitForFunction(()=>window.pondReport().game.shot.bumped)
+  await measure('soft_rim',139)
+  await page.keyboard.press('b')
+  await phase('idle')
   const main=await read()
   // The repeated cash earning / unlock flow is independently exercised in
   // endurance.mjs. A second isolated audio case starts on an eligible ticket.
@@ -191,5 +225,5 @@ export async function audioEvidence(page,offlineURL){
   const peak=Math.max(overall,main.overall,shop.overall,cheese.overall,orbit.overall,(await read()).overall)
   assert(peak<1)
   return {source:'offline HTML',method:'AnalyserNode sample peaks at final gain',eligibleFixture:['stamp','sprinkle'],
-    worldFixtures:[3,4,5],handFixture:'rubber_carp',buses,sampleRate,overall:peak,matchedReversal,peaks}
+    worldFixtures:[3,4,5],handFixture:'rubber_carp',buses,sampleRate,overall:peak,matchedReversal,quietBeforeUnwind,peaks}
 }

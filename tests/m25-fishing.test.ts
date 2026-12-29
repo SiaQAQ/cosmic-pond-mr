@@ -46,17 +46,17 @@ function rig(){
   return {g,draw,ui,frames,db}
 }
 describe('M2.5 three diegetic tension states',()=>{
-  it('switches at 0.55 and 0.80 with bounded millimetre vibration',()=>{
-    for(const n of [0,.15,.54,.549999]){
+  it('switches at 0.48 and 0.78 with bounded millimetre vibration',()=>{
+    for(const n of [0,.15,.46,.479999]){
       expect(tensionState(n)).toBe('relaxed')
       expect(lineShake(n)).toBe(0)
     }
-    for(const n of [.55,.66,.799999]){
+    for(const n of [.48,.66,.779999]){
       expect(tensionState(n)).toBe('taut')
       expect(lineShake(n)).toBeGreaterThanOrEqual(.002)
       expect(lineShake(n)).toBeLessThanOrEqual(.004)
     }
-    for(const n of [.8,.81,.9,1]){
+    for(const n of [.78,.81,.9,1]){
       expect(tensionState(n)).toBe('danger')
       expect(lineShake(n)).toBeGreaterThanOrEqual(.006)
       expect(lineShake(n)).toBeLessThanOrEqual(.010)
@@ -89,12 +89,12 @@ describe('M2.5 three diegetic tension states',()=>{
     g.hook()
     frames(1)
     expect(ui.sign.visible).toBe(false)
-    for(let n=0;n<100 && g.visual!=='taut';n++){g.manualDelta=.8;frames(1)}
+    for(let n=0;n<230 && g.visual!=='taut';n++){g.manualDelta=.8;frames(1)}
     await Promise.resolve()
     expect(ui.sign.visible).toBe(true)
     expect(warn).not.toHaveBeenCalled()
     const mid=g.tools.flex.y
-    for(let n=0;n<100 && g.visual!=='danger';n++){g.manualDelta=.8;frames(1)}
+    for(let n=0;n<230 && g.visual!=='danger';n++){g.manualDelta=.8;frames(1)}
     expect(warn).toHaveBeenCalledTimes(1)
     expect(buzz).toHaveBeenCalledWith('right',.63,47)
     expect(g.tools.flex.y).toBeGreaterThan(mid)
@@ -256,7 +256,7 @@ describe('Hand-off, reach, recovery and placement',()=>{
     g.cast()
     frames(156)
     g.hook()
-    for(let i=0;i<640 && g.body.phase==='hooked';i++) frames(1)
+    for(let i=0;i<864 && g.body.phase==='hooked';i++) frames(1)
     expect(g.body.phase).toBe('lift_wait')
     expect(g.body.onLine).toBe(true)
     expect(g.liftCatch()).toBe(true)

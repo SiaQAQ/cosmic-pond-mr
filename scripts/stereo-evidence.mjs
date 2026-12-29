@@ -1,3 +1,4 @@
+import { iconProfile } from './m35-evidence.mjs'
 import { passport,planets } from './world-evidence.mjs'
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
@@ -132,7 +133,7 @@ function installXR({views,poses,opaque,layerApi,size}){
   }
 }
 
-const size=768
+const size=1152
 const forward=new Vector3(0,0,-1)
 function controller(x,y,z,target){
   const pos=new Vector3(x,y,z)
@@ -158,16 +159,20 @@ function stroke(y,r,z,x=0){
   })
 }
 
-export async function stereoEvidence({browser,base,path}){
+export async function stereoEvidence({browser,base,path,offlineSHA256}){
   const cases=[
     {layerApi:true,opaque:false,name:'projection'},
     {layerApi:false,opaque:false,name:'base'},
     {layerApi:true,opaque:true,name:'vr'},
+    {layerApi:true,opaque:false,name:'feel',feel:true},
+    {layerApi:true,opaque:false,name:'cards',cards:true},
     {layerApi:true,opaque:false,name:'tour',tour:true},
+    {layerApi:true,opaque:true,name:'fallback',tour:true},
   ]
   const results={}
   for(const entry of cases){
-    if(process.argv.includes('--tour-only')&&!entry.tour)continue
+    const only=process.argv.find(arg=>arg.endsWith('-only'))
+    if(only && only!=='--'+entry.name+'-only')continue
     const page=await browser.newPage({viewport:{width:1280,height:850}})
     const errors=[]
     page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)})
@@ -199,18 +204,23 @@ export async function stereoEvidence({browser,base,path}){
       await page.evaluate(v=>window.simulatedHands.look(v),gaze(pitch))
       await page.waitForTimeout(135)
     }
-    const pointAt=async(key,click=true)=>{
-      const market=(await read()).game.market
+    const buttonPoint=(market,key)=>{
+      assert(market,'No open spatial screen for '+key)
       const btn=market.buttons.find(b=>b.key===key)
-      assert(btn,'No spatial action '+key)
-      const point=new Vector3(btn.x/512-.5,.5-btn.y/512,0).multiplyScalar(market.scale)
+      assert(btn,'No spatial action '+key+' in '+market.buttons.map(b=>b.key))
+      return new Vector3(btn.x/512-.5,.5-btn.y/512,0).multiplyScalar(market.scale)
         .applyQuaternion(new Quaternion(...market.quaternion)).add(new Vector3(...market.position))
-      await hand(0,controller(-.25,1.22,-.13,point.toArray()))
-      assert.equal((await read()).game.market.selected,key)
+    }
+    const pointAt=async(key,click=true,h=0)=>{
+      const point=buttonPoint((await read()).game.market,key)
+      await hand(h,controller(h?.25:-.25,1.25,-.145,point.toArray()))
+      const g=(await read()).game
+      assert.equal(g.market.selected,key)
+      assert.equal(g.pointingHand,h?'right':'left')
       if(click){
-        await emit(0,'selectstart')
-        await emit(0,'selectend')
-        await page.waitForTimeout(320)
+        await emit(h,'selectstart')
+        await emit(h,'selectend')
+        await page.waitForTimeout(335)
       }
     }
     const capture=async(tag)=>{
@@ -223,16 +233,19 @@ export async function stereoEvidence({browser,base,path}){
         if(!entry.opaque){
           assert(data.clear[eye]>.11*size*size)
           assert(data.edge[eye]===0)
+        }else{
+          assert.equal(data.clear[eye],0,'uncovered VR room pixels in '+name+' eye '+eye)
         }
       }
       assert(data.different>1700)
       assert.equal(data.report.activeStencilPonds,1)
       assert(data.report.withinBudget && data.report.drawCalls>=20)
+      assert(data.report.drawCalls<=(entry.opaque?48:46) && data.report.triangles<=55000)
       results[name]=data
     }
-    if(entry.tour)await page.addInitScript(seed=>{
+    if(entry.tour||entry.cards)await page.addInitScript(seed=>{
       if(location.protocol==='http:')localStorage.setItem('cosmic-pond-mr.v1',JSON.stringify(seed))
-    },passport())
+    },entry.cards?iconProfile():passport())
     await page.goto(base)
     await page.click('#xr')
     await page.waitForFunction(()=>window.pondReport().mode!=='desktop_sim',null,{timeout:6000})
@@ -244,17 +257,204 @@ export async function stereoEvidence({browser,base,path}){
     await page.waitForFunction(()=>window.pondReport().pond?.openProgress===1,null,{timeout:8000})
     assert(Math.abs((await read()).pond.radius-.958)<.004)
     await capture('pond')
-    if(entry.tour){
+    if(entry.feel){
+      const game=async()=> (await read()).game
+      // Send actual grip-space transforms. The forward flick must launch
+      // while the trigger is still down, and releasing it may not recast.
+      await emit(1,'selectstart')
+      await page.waitForTimeout(145)
+      await hand(1,controller(.31,1.13,-.11,[.16,0,-1.43]))
+      await phase('charging_cast')
+      const loaded=await game()
+      assert(loaded.drawBack>.10 && loaded.charge>.35 && loaded.flex[1]<0)
+      await capture('sling')
+      await page.waitForTimeout(136)
+      await page.evaluate(m=>window.simulatedHands.pose(1,m),poses[1])
+      await page.waitForFunction(()=>window.pondReport().game.phase==='bobber_flying',null,{timeout:1600})
+      await page.waitForTimeout(76)
+      await capture('whip')
+      const released=await game()
+      assert(released.castPower>.37)
+      await emit(1,'selectend')
+      await phase('bite_window')
+      await emit(1,'selectstart')
+      await emit(1,'selectend')
+      await phase('reeling_fight')
+      await page.waitForTimeout(360)
+      const g=await game()
+      // The WebXR bridge tilts the modeled grip by -.65 rad. The wheel
+      // rotates around the rod's local X axis, even as the right hand tilts.
+      const rod=new Matrix4().fromArray(poses[1]).multiply(new Matrix4().makeRotationX(-.65+g.shot.pose))
+      const hub=new Vector3(-.096,.10,.015).applyMatrix4(rod)
+      assert(hub.distanceTo(new Vector3(...g.crankHub))<.003)
+      const crank=angle=>{
+        const local=new Vector3(-.132,.1+.071*Math.cos(angle),.015+.071*Math.sin(angle)).applyMatrix4(rod)
+        return controller(local.x,local.y,local.z,[.12,.5,-1.51])
+      }
+      const wind=async(a,b,n)=>{
+        const positions=Array.from({length:n},(_,i)=>crank(a+(b-a)*(i+1)/n))
+        await page.evaluate(async matrices=>{
+          for(const matrix of matrices){
+            window.simulatedHands.pose(0,matrix)
+            await new Promise(resolve=>requestAnimationFrame(resolve))
+          }
+        },positions)
+      }
+      await hand(0,crank(0))
+      await page.waitForFunction(()=>window.pondReport().game.reelScale>1.27)
+      assert.equal((await game()).reelState,'near')
+      await capture('near')
+      await emit(0,'selectstart')
+      await page.waitForFunction(()=>window.pondReport().game.reelLocked)
+      await page.waitForTimeout(320)
+      const held=await game()
+      assert.equal(held.reelState,'locked','idle rod animation must not rotate a held crank')
+      assert.equal(held.progress,g.progress)
+      assert.equal(held.ratchets,0)
+      await capture('locked')
+      assert.equal((await game()).reelState,'locked')
+      await wind(0,6.88,66)
+      const wound=await game()
+      assert.equal(wound.ratchets,4)
+      assert(wound.progress>.11 && wound.reelLocked && wound.reelFlash>0)
+      await capture('ratchet')
+      // Release is intentionally fast while the hand is still for a PNG.
+      // Wind a second turn, then reverse without a capture in between.
+      await wind(6.88,13.55,63)
+      const before=await game()
+      assert(before.tension>0 && before.progress>wound.progress)
+      await wind(13.55,10.64,27)
+      const loose=await game()
+      assert.equal(loose.reelState,'release')
+      assert(loose.tension<before.tension && loose.progress<=before.progress+.001)
+      await page.waitForTimeout(40)
+      await capture('unwind')
+      await emit(0,'selectend')
+      await hand(0,poses[0])
+      assert(!(await game()).reelLocked)
+      await press(1,5,true)
+      await phase('idle')
+      await press(1,5,false)
+      const pulses=await page.evaluate(()=>window.simulatedHands.actions)
+      for(const [force,ms] of [[.13,27],[.17,33],[.125,25],[.21,38],[.066,25]]){
+        assert(pulses.some(([h,f,t])=>h==='left'&&f===force&&t===ms),'missing pulse '+force+' '+ms)
+      }
+      console.log('PASS synthetic XR draw, held-trigger flick, near, lock, four ratchets, payout and release')
+    }else if(entry.cards){
+      // A deliberately stationary left ray cannot steal a right click.
+      const state=async()=> (await read()).game
+      const waitForGlove=()=>page.waitForFunction(()=>{
+        const g=window.pondReport().game
+        return g.rightGlove && g.handMix>.985 && g.pointingHand==='right'
+      },null,{timeout:2600})
+      const rest=async()=>{
+        // Aim into open water to the left of the desk's round reader.
+        await hand(1,controller(.21,1.26,-.17,[-.54,0,-1.62]))
+        await page.waitForFunction(()=>{
+          const g=window.pondReport().game
+          return !g.xrMarketOpen && !g.rightGlove && Math.abs(g.handMix)<.015
+        },null,{timeout:2300}).catch(async e=>{
+          const {xrMarketOpen,rightGlove,handMix,pointingHand,hover,reader,bot}=await state()
+          console.error('return to water',{xrMarketOpen,rightGlove,handMix,pointingHand,hover,reader,bot})
+          throw e
+        })
+        assert.equal((await state()).phase,'idle')
+      }
+      const hover=async terminal=>{
+        const target=(await state())[terminal]
+        await hand(1,controller(.28,1.18,-.135,target))
+        await waitForGlove()
+        const g=await state()
+        assert.equal(g.hover,terminal==='bot'?3:5)
+        assert(!g.xrMarketOpen)
+        await capture('right_'+terminal)
+        await emit(1,'selectstart')
+        await emit(1,'selectend')
+        await look(-.15)
+        await page.waitForTimeout(330)
+        assert.equal((await state()).market?.tab,terminal==='bot'?'market':'dex')
+        assert((await state()).rightGlove)
+      }
+      await hand(0,controller(-.29,1.095,-.17,[-.98,.63,-.71]))
+      await press(0,4,true)
+      await page.waitForTimeout(120)
+      await press(0,4,false)
+      await page.waitForTimeout(755)
+      await look(-.59)
+      assert((await read()).desk)
+      assert.equal((await state()).deskCount,3)
+      await capture('desk')
+      await hover('bot')
+      await pointAt('lock-2',false,1)
+      await capture('market')
+      await pointAt('lock-2',true,1)
+      assert.equal((await state()).quote.count,4)
+      await pointAt('lock-2',true,0)
+      assert.equal((await state()).quote.count,5)
+      await pointAt('food',true,1)
+      assert.equal((await state()).market.tab,'food')
+      await pointAt('calm_mint_drops',false,1)
+      await capture('food')
+      await pointAt('bait',true,0)
+      assert((await state()).market.baits)
+      await capture('lures')
+      await pointAt('pass',true,1)
+      assert.equal((await state()).market.tab,'pass')
+      await capture('pass')
+      await pointAt('gear',true,0)
+      assert.equal((await state()).market.tab,'gear')
+      await capture('gear')
+      await pointAt('close',true,1)
+      await rest()
+      await look(-.58)
+      await hover('reader')
+      await pointAt('entry-0',false,1)
+      await capture('dex')
+      await pointAt('entry-0',true,1)
+      assert.equal((await state()).market.entry,0)
+      await capture('entry')
+      await pointAt('back',true,0)
+      await pointAt('dex-1',true,1)
+      assert.equal((await state()).market.page,1)
+      assert(!(await state()).market.buttons.some(b=>b.key.startsWith('entry-')))
+      await capture('silhouettes')
+      await pointAt('dex-5',true,0)
+      assert.equal((await state()).market.page,5)
+      await capture('oddities')
+      // Right fingertip enters once, stays down, then retracts.
+      const m=(await state()).market
+      const tip=buttonPoint(m,'dex-0')
+      await hand(1,controller(tip.x,tip.y,tip.z+.09,tip.toArray()))
+      await page.waitForTimeout(460)
+      assert.equal((await state()).market.page,0)
+      assert.equal((await state()).market.entry,-1)
+      await capture('right_poke')
+      await hand(1,poses[1])
+      await pointAt('close',true,0)
+      await rest()
+      await look(-.66)
+      await capture('rod_return')
+      const g=await state()
+      assert.equal(g.coins,iconProfile().starCoins)
+      assert.deepEqual(g.shop.locked,iconProfile().shop.locked)
+      const pulses=await page.evaluate(()=>window.simulatedHands.actions)
+      for(const side of ['left','right'])assert(pulses.some(([h,f,ms])=>h===side&&f===.13&&ms===32))
+      console.log('PASS right glove, both terminals, both controllers, physical poke, four shop tabs and dex')
+    }else if(entry.tour){
       // A paid-pass fixture isolates the hardware bridge from the real-time
       // wallet run. All transitions below are actual controller events.
       const travel=async(stage)=>{
         await page.evaluate(()=>window.simulatedHands.axis(0,2,.86))
-        await page.waitForFunction(n=>window.pondReport().game.station===n,stage,{timeout:5500})
+        await page.waitForFunction(n=>window.pondReport().game.station===n,stage,{timeout:5500}).catch(async e=>{
+          const {phase,body,hover,pointingHand,rightGlove,station}= (await read()).game
+          console.error('tuner to P'+stage,{phase,body,hover,pointingHand,rightGlove,station})
+          throw e
+        })
         await page.waitForFunction(()=>window.pondReport().pond.morphProgress===1)
         await page.waitForTimeout(295)
         const s=await read()
         assert.equal(s.game.station,stage,'one station per flick')
-        assert.deepEqual(s.pond.center,results.synthetic_tour_pond.report.pond.center)
+        assert.deepEqual(s.pond.center,results['synthetic_'+entry.name+'_pond'].report.pond.center)
         assert.equal(s.activeStencilPonds,1)
         assert.equal(s.game.worldId,planets[stage-1])
         assert.equal(s.game.scenery,s.game.worldId)
@@ -275,9 +475,15 @@ export async function stereoEvidence({browser,base,path}){
       assert(target[1]>1.56,'upper orb must lift above the synthetic player')
       await hand(1,controller(.28,1.14,-.16,target))
       await emit(1,'selectstart')
-      await page.waitForTimeout(160)
-      assert.equal((await read()).game.gimmick.aimedOrb,0)
-      await capture('aim')
+      for(let pass=0;pass<2;pass++){
+        for(let i=0;i<80;i++){
+          const g=(await read()).game
+          if(g.gimmick.aimedOrb===0)break
+          await hand(1,controller(.28,1.14,-.16,g.gimmick.orbs[0].center))
+        }
+        assert.equal((await read()).game.gimmick.aimedOrb,0)
+        if(!pass)await capture('aim')
+      }
       await emit(1,'selectend')
       await phase('waiting_bite')
       assert.equal((await read()).game.gimmick.orbIndex,0)
@@ -429,8 +635,8 @@ export async function stereoEvidence({browser,base,path}){
     assert.deepEqual(errors,[])
     await page.close()
   }
-  if(!process.argv.includes('--tour-only'))await writeFile(resolve(path,'synthetic-stereo.json'),JSON.stringify({
+  if(!process.argv.some(arg=>arg.endsWith('-only')))await writeFile(resolve(path,'synthetic-stereo.json'),JSON.stringify({
     type:'Synthetic XR poses in desktop Chromium. Not Quest measurements.',
-    browser:browser.version(),eyePixels:size,results,
+    browser:browser.version(),offlineSHA256,eyePixels:size,results,
   },null,2)+'\n')
 }

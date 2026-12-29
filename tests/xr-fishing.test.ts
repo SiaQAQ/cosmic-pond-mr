@@ -16,11 +16,12 @@ afterEach(()=>vi.unstubAllGlobals())
 
 /** Use Three controller events, not direct calls to the game. The two
  * synthetic poses have different ray and grip origins, as on a controller. */
-function rig(){
+function rig(fingers=false){
   vi.stubGlobal('navigator',{})
   const controller=()=>({ray:new Group(),grip:new Group(),axes:[0,0,0,0],
     buttons:Array.from({length:6},()=>({pressed:false})),pulse:vi.fn(async()=>true)})
   const left=controller(),right=controller()
+  const tips=[new Vector3(3,3,3),new Vector3(3,3,3)]
   const hands=[right,left]
   const xr={
     getController:(i:number)=>hands[i]!.ray,getControllerGrip:(i:number)=>hands[i]!.grip,
@@ -35,7 +36,8 @@ function rig(){
   g.recenter(true)
   const manager=new WebXRSessionManager(renderer,tools,draw,{} as HTMLButtonElement,vi.fn(),vi.fn(),g)
   function send(hand:typeof left,type:string){
-    const data={handedness:hand===left?'left':'right',gripSpace:{},gamepad:{
+    const data={handedness:hand===left?'left':'right',gripSpace:{},
+      hand:fingers?{get:()=>tips[hands.indexOf(hand)]}:undefined,gamepad:{
       axes:hand.axes,buttons:hand.buttons,hapticActuators:[{pulse:hand.pulse}],
     }}
     hand.ray.dispatchEvent({type,data} as never)
@@ -53,7 +55,7 @@ function rig(){
   const step=(frames=1,dt=1/72)=>{
     for(let i=0;i<frames;i++){
       now+=dt
-      manager.update({} as XRFrame,dt)
+      manager.update((fingers?{getJointPose:(position:Vector3)=>({transform:{position}})}:{}) as unknown as XRFrame,dt)
       draw.update(dt)
       g.update(dt,now)
       hud.update(dt)
@@ -88,8 +90,8 @@ function rig(){
   const finishReeling=()=>{
     hook()
     right.buttons[4]!.pressed=true
-    for(let i=0;i<520 && g.engine.progress<.97;i++) step()
-    for(let i=0;i<160 && g.body.phase==='hooked';i++) step(1,1/360)
+    for(let i=0;i<930 && g.engine.progress<.98;i++) step()
+    for(let i=0;i<480 && g.body.phase==='hooked';i++) step(1,1/360)
     right.buttons[4]!.pressed=false
     expect(g.body.phase).toBe('lift_wait')
     expect(g.body.onLine).toBe(true)
@@ -103,7 +105,7 @@ function rig(){
   }
   step()
   circle(0,.82)
-  return {g,hud,left,right,send,step,circle,aim,bite,hook,beforeSurface,finishReeling}
+  return {g,hud,left,right,tips,send,step,circle,aim,bite,hook,beforeSurface,finishReeling}
 }
 
 describe('M2 controller bridge at 72 synthetic poses/s',()=>{
@@ -230,6 +232,40 @@ describe('M2 controller bridge at 72 synthetic poses/s',()=>{
     expect(g.workshop.state.starCoins).toBe(0)
   })
 
+  it('adds physical draw, fires once on a forward stroke and ignores the trailing trigger release',async()=>{
+    const {g,right,send,step}=rig()
+    const whistle=vi.spyOn(g.draw.sound,'playCastWhistle')
+    send(right,'selectstart')
+    step(10)
+    const f=g.engine
+    const base=f.charge
+    for(let i=0;i<8;i++){right.grip.position.z+=.02;step()}
+    expect(f.drawBack).toBeGreaterThan(.13)
+    expect(f.charge).toBeGreaterThan(base+.3)
+    expect(g.tools.flex.y).toBeLessThan(0)
+    const pose=g.tools.lift
+    for(let i=0;i<4;i++){right.grip.position.z-=.026;step()}
+    const landing=f.flight.end.slice()
+    await Promise.resolve()
+    expect(f.getPhase()).toBe('bobber_flying')
+    expect(f.target).toEqual(landing)
+    send(right,'selectend')
+    step(8)
+    expect(g.tools.lift).toBeLessThan(pose-.15)
+    expect(g.tools.flex.y).toBeGreaterThan(0)
+    expect(whistle).toHaveBeenCalledTimes(1)
+  })
+  it('does not fire on tremor or a cancelled draw',async()=>{
+    const {g,right,send,step}=rig()
+    send(right,'selectstart')
+    for(let i=0;i<64;i++){right.grip.position.z+=i%2?.004:-.004;step()}
+    await Promise.resolve()
+    expect(g.engine.getPhase()).toBe('charging_cast')
+    send(right,'disconnected')
+    await Promise.resolve()
+    expect(g.engine.getPhase()).toBe('idle')
+  })
+
   it('distinguishes floor and desk, and uses the correct pose for casting and upward hooks',()=>{
     const {g,hud,left,right,send,step,circle,bite}=rig()
     expect(g.xr && hud.sign.visible).toBe(true)
@@ -261,7 +297,44 @@ describe('M2 controller bridge at 72 synthetic poses/s',()=>{
     expect(g.draw.pond.visible).toBe(true)
   })
 
-  it('snaps the hand only within 25 cm and reads rotations around a tilted reel axle',()=>{
+  it.each([60,72,90,120])('at %i Hz a still grip ignores procedural rod motion and sub-mm tremor, then catches a gentle reversal',hz=>{
+    const {g,left,send,step,hook}=rig()
+    hook()
+    const {tools,engine}=g
+    step(36)
+    const plane=tools.rodPose.clone()
+    const pose=(angle:number)=>left.grip.position.set(-.132,.10+.071*Math.cos(angle),.015+.071*Math.sin(angle)).applyMatrix4(plane)
+    pose(0)
+    step()
+    send(left,'selectstart')
+    const reverse=vi.spyOn(g.draw.sound,'playUnwind'),progress=engine.progress
+    for(let i=0;i<hz*2;i++){
+      pose(i<hz?0:.008*Math.sin(i*1.35))
+      step(1,1/hz)
+      expect(g.reelState).toBe('locked')
+      expect(engine.signedTurns).toBe(0)
+    }
+    expect(reverse).not.toHaveBeenCalled()
+    expect(engine.progress).toBe(progress)
+    expect(g.ratchets).toBe(0)
+    // Slow movement builds up across frames until a physical arc is clear.
+    for(let i=1;i<=Math.ceil(hz*.09);i++){
+      pose(-i*.12*2*Math.PI/hz)
+      step(1,1/hz)
+      if(i/hz>.045)expect(engine.payingOut).toBe(true)
+    }
+    step(1,1/hz)
+    expect(engine.payingOut).toBe(false)
+    expect(engine.signedTurns).toBe(0)
+    expect(g.reelState).toBe('release')
+    expect(reverse).toHaveBeenCalledTimes(1)
+    expect(engine.progress).toBe(progress)
+    send(left,'selectend')
+    step()
+    expect(engine.signedTurns).toBe(0)
+  })
+
+  it('snaps the hand only within 28 cm and reads rotations around a tilted reel axle',()=>{
     const {g,left,send,step,hook}=rig()
     hook()
     const {tools,engine}=g
@@ -275,6 +348,12 @@ describe('M2 controller bridge at 72 synthetic poses/s',()=>{
     step()
     expect(tools.cranking).toBe(true)
     expect(left.pulse).toHaveBeenCalledWith(.13,27)
+    expect(g.reelState).toBe('near')
+    expect(tools.spoolScale).toBeGreaterThan(1)
+    step(20)
+    expect(tools.spoolScale).toBeCloseTo(1.28,2)
+    const ratchet=vi.spyOn(g.draw.sound,'playReelClick')
+    const reverse=vi.spyOn(g.draw.sound,'playUnwind')
     send(left,'selectstart')
     for(let i=0;i<98;i++){
       const angle=.07*i
@@ -282,9 +361,24 @@ describe('M2 controller bridge at 72 synthetic poses/s',()=>{
       step()
     }
     expect(g.draw.drawing).toBe(false)
-    expect(engine.progress).toBeGreaterThan(.25)
+    expect(engine.progress).toBeCloseTo(.03+.97*(97*.07)/(2*Math.PI*engine.requiredTurns),2)
     expect(engine.getLineTension()).toBeLessThan(1)
     expect(tools.left.position.distanceTo(left.grip.position)).toBeLessThan(.0001)
+    expect(tools.reelLocked).toBe(true)
+    expect(g.ratchets).toBe(4)
+    expect(ratchet).toHaveBeenCalledTimes(4)
+    expect(left.pulse).toHaveBeenCalledWith(.21,38)
+    expect(tools.reelFlash).toBeGreaterThan(0)
+    const progress=engine.progress,pressure=engine.getLineTension()
+    for(let i=1;i<=9;i++){
+      const angle=.07*(97-i)
+      left.grip.position.set(-.128,.1+.065*Math.cos(angle),.015+.065*Math.sin(angle)).applyMatrix4(tools.rodPose)
+      step()
+    }
+    expect(g.reelState).toBe('release')
+    expect(engine.progress).toBe(progress)
+    expect(engine.getLineTension()).toBeCloseTo(Math.max(0,pressure-9*.69*1.8/72),3)
+    expect(reverse).toHaveBeenCalled()
     send(left,'selectend')
     left.grip.position.x=-.5
     step()
@@ -297,10 +391,10 @@ describe('M2 controller bridge at 72 synthetic poses/s',()=>{
     hook()
     right.axes[3]=.85
     step(65)
-    expect(g.engine.progress).toBeGreaterThan(.17)
+    expect(g.engine.progress).toBeCloseTo(.03+.97*(65/72)*1.04/g.engine.requiredTurns,2)
     right.axes[3]=0
     right.buttons[4]!.pressed=true
-    step(510)
+    step(972)
     await Promise.resolve()
     expect(g.body.phase).toBe('dangling')
     expect(g.body.onLine).toBe(true)
@@ -368,7 +462,7 @@ describe('M2 controller bridge at 72 synthetic poses/s',()=>{
     const {g,right,step,circle,hook}=rig()
     hook()
     right.buttons[4]!.pressed=true
-    step(500)
+    step(972)
     await Promise.resolve()
     const old=g.catchRecord!.instanceId
     right.buttons[4]!.pressed=false
@@ -510,6 +604,32 @@ describe('M3 left tuner, orbital targeting and obstacle wave',()=>{
     expect(g.tools.station).toBe(3)
     expect(g.actors.children).toHaveLength(1)
   })
+  it('keeps the left tuner usable while the right ray rests on the reader',async()=>{
+    const {g,left,right,step,aim}=ticketed()
+    g.showDesk()
+    aim(left,new Vector3(-2,.1,-.8))
+    step(40)
+    aim(right,g.readerPoint)
+    step(25)
+    expect(g.tools.handMode).toBe(true)
+    expect(g.pointingHand).toBe('right')
+    left.axes[2]=.87
+    step()
+    await Promise.resolve()
+    expect(g.rules.worldId).toBe(RAMEN)
+    step(75)
+    expect(g.xrMarketOpen).toBe(false)
+    left.axes[2]=0
+    step()
+    const d=g.draw.desk
+    aim(left,d.worldPoint(d.knobs[1]!,new Vector3()))
+    step()
+    left.axes[2]=-.86
+    step(15)
+    await Promise.resolve()
+    expect(g.rules.worldId).toBe(RAMEN)
+    expect(g.baitIndex).toBe(5)
+  })
   it('ignores a nudge while shopping, charging or fighting, even after the stick is held',async()=>{
     const {g,left,right,send,step}=ticketed()
     g.openXrMarket('pass')
@@ -539,14 +659,14 @@ describe('M3 left tuner, orbital targeting and obstacle wave',()=>{
     expect(g.engine.getPhase()).toBe('reeling_fight')
     expect(g.rules.worldId).toBe(HOME)
   })
-  it.each([['quick release',2,.283,0],['held away',23,.317,-1],['turn away',2,.76,-1]] as const)(
+  it.each([['slight movement',2,.029,0],['held away',23,.53,-1],['turn away',2,.76,-1]] as const)(
     'previews the sky target and respects a deliberate change of aim on %s',(_,frames,offset,expected)=>{
       const {g,right,step,aim,send}=ticketed(3)
       step(308)
       const b=g.rules.orbs[0]!,ray=right.ray
       aim(right,b.center)
       send(right,'selectstart')
-      step(2)
+      step(47)
       expect(g.aimedOrb).toBe(0)
       expect(b.held).toBe(false)
       for(let i=0;i<frames;i++){
@@ -567,7 +687,7 @@ describe('M3 left tuner, orbital targeting and obstacle wave',()=>{
     step(317)
     aim(right,g.rules.orbs[0]!.center)
     send(right,'selectstart')
-    step(6)
+    step(47)
     expect(g.aimedOrb).toBe(0)
     g.recast()
     send(right,'selectend')
@@ -586,7 +706,7 @@ describe('M3 left tuner, orbital targeting and obstacle wave',()=>{
     expect(bubble.center.y).toBeGreaterThan(g.camera.position.y)
     aim(right,bubble.center)
     send(right,'selectstart')
-    step(10)
+    step(47)
     send(right,'selectend')
     expect(bubble.held).toBe(true)
     step(60)
@@ -631,7 +751,7 @@ describe('M3 left tuner, orbital targeting and obstacle wave',()=>{
       expect(lo.center.y).toBeLessThan(eyes)
       aim(right,hi.center)
       send(right,'selectstart')
-      tick(11)
+      tick(Math.round(hz*.65))
       expect(g.aimedOrb).toBe(0)
       send(right,'selectend')
       expect(hi.held).toBe(true)
@@ -646,7 +766,7 @@ describe('M3 left tuner, orbital targeting and obstacle wave',()=>{
       send(left,'selectend')
       expect(g.rules.bumps).toBe(1)
       right.buttons[4]!.pressed=true
-      for(let i=0;i<10*hz && g.body.phase!=='dangling';i++)tick()
+      for(let i=0;i<14*hz && g.body.phase!=='dangling';i++)tick()
       await Promise.resolve()
       right.buttons[4]!.pressed=false
       tick(12)
@@ -701,5 +821,159 @@ describe('M3 left tuner, orbital targeting and obstacle wave',()=>{
     expect(backwards).toBeGreaterThan(relaxed*1.25)
     expect(engine.reelSpeed).toBeGreaterThan(1.2)
     send(left,'selectend')
+  })
+})
+
+function interaction(fingers=false){
+  const r=rig(fingers),g=r.g,m=g.market
+  const centre=(key:string)=>{
+    const b=m.snapshot()?.buttons.find(x=>x.key===key)
+    if(!b)throw Error('Missing button '+key+' in '+m.tab)
+    return new Vector3(b.x/512-.5,.5-b.y/512,0).multiplyScalar(m.mesh.scale.x)
+      .applyQuaternion(m.mesh.quaternion).add(m.mesh.position)
+  }
+  const fire=(hand:typeof r.left)=>{
+    r.send(hand,'selectstart')
+    r.send(hand,'selectend')
+  }
+  const click=(hand:typeof r.left,key:string)=>{
+    r.step(22)
+    r.aim(hand,centre(key))
+    r.step(2)
+    expect(m.snapshot()?.selected).toBe(key)
+    fire(hand)
+  }
+  g.showDesk()
+  r.step(38)
+  return {...r,click,centre,fire,m}
+}
+
+describe('M3.5 two-handed spatial panels',()=>{
+  it('switches the right hand on aim, alternates rays, closes, and returns the rod with a spring',()=>{
+    const {g,m,left,right,step,aim,click,fire}=interaction()
+    aim(right,g.botPoint)
+    step(30)
+    expect(g.tools.handMode).toBe(true)
+    expect(g.tools.handMix).toBeGreaterThan(.985)
+    expect(g.pointingHand).toBe('right')
+    expect(g.draw.guide.visible).toBe(true)
+    fire(right)
+    expect(g.xrMarketOpen).toBe(true)
+    expect(m.tab).toBe('market')
+    expect(g.engine.getPhase()).toBe('idle')
+    click(right,'food')
+    expect(m.tab).toBe('food')
+    expect(right.pulse).toHaveBeenCalledWith(.13,32)
+    click(left,'bait')
+    expect(m.baits).toBe(true)
+    expect(g.pointingHand).toBe('left')
+    click(right,'pass')
+    expect(g.pointingHand).toBe('right')
+    click(left,'gear')
+    click(right,'comfort')
+    expect(g.auto).toBe(true)
+    click(right,'close')
+    step(6)
+    expect(g.tools.handMode).toBe(false)
+    expect(g.tools.handMix).toBeGreaterThan(0)
+    step(27)
+    expect(Math.abs(g.tools.handMix)).toBeLessThan(.005)
+    aim(right,g.readerPoint)
+    step(30)
+    fire(right)
+    expect(m.tab).toBe('dex')
+    click(right,'dex-2')
+    expect(m.snapshot()?.page).toBe(2)
+    click(left,'dex-5')
+    expect(m.snapshot()?.page).toBe(5)
+    click(right,'dex-0')
+    step(22)
+    aim(right,g.draw.pond.position)
+    step(2)
+    // Clicking past the panel into water arms the sling, never a sale.
+    fire(right)
+    expect(g.xrMarketOpen).toBe(false)
+    expect(g.engine.getPhase()).toBe('bobber_flying')
+  })
+  it('works with only the right controller and ignores double triggers on the same price',()=>{
+    const {g,m,left,right,step,aim,click,centre,fire,send}=interaction()
+    for(let i=0;i<7;i++){
+      g.workshop.register({instanceId:'both-'+i,speciesId:'dew_guppy',weightKg:1,
+        crown:'none',caughtInPond:HOME,quirk:'none'})
+      g.workshop.addToBasket()
+    }
+    aim(right,g.botPoint)
+    step(5)
+    fire(right)
+    step(24)
+    const button=centre('sell-0')
+    aim(left,button);aim(right,button)
+    step()
+    fire(right);fire(left)
+    expect(g.workshop.basket).toHaveLength(6)
+    expect(g.workshop.shop.orderProgress).toBe(1)
+    g.workshop.register({instanceId:'both-8',speciesId:'mint_moon',weightKg:1,
+      crown:'none',caughtInPond:HOME,quirk:'none'})
+    g.workshop.addToBasket()
+    m.sync()
+    send(left,'disconnected')
+    left.ray.visible=false
+    click(right,'next')
+    expect(m.snapshot()?.page).toBe(1)
+    click(right,'prev')
+    click(right,'lock-0')
+    expect(m.snapshot()?.buttons.some(b=>b.key==='sell-0')).toBe(false)
+    click(right,'all')
+    click(right,'cancel')
+    expect(g.workshop.basket).toHaveLength(7)
+    click(right,'close')
+    aim(right,g.draw.pond.position)
+    step(32)
+    expect(g.tools.handMode).toBe(false)
+  })
+  it.each([0,1])('uses tracked finger %i on both the round terminal and the panel, once per poke',async i=>{
+    const {g,tips,m,step,centre}=interaction(true)
+    const tip=tips[i]!
+    for(const mini of [true,false]){
+      g.workshop.register({instanceId:'dex-'+mini,speciesId:'dew_guppy',
+        weightKg:mini?.31:1.55,crown:mini?'mini_gold':'giant_gold',caughtInPond:HOME,quirk:'just_woke_up'})
+      g.workshop.addToBasket()
+    }
+    const withdraw=()=>{tip.set(2,2,2);step(24)}
+    const poke=async(key:string)=>{
+      withdraw()
+      tip.copy(centre(key))
+      step()
+      await Promise.resolve()
+    }
+    tip.copy(g.draw.desk.readerScreen(new Vector3()))
+    step()
+    await Promise.resolve()
+    expect(m.tab).toBe('dex')
+    expect(g.pointingHand).toBe(i===0?'right':'left')
+    await poke('entry-0')
+    expect(m.snapshot()?.entry).toBe(0)
+    step(24)
+    tip.copy(centre('back'))
+    step()
+    await Promise.resolve()
+    expect(m.snapshot()?.entry).toBe(0)
+    await poke('back')
+    expect(m.snapshot()?.entry).toBe(-1)
+    await poke('dex-1')
+    expect(m.snapshot()?.page).toBe(1)
+    await poke('close')
+    expect(g.xrMarketOpen).toBe(false)
+    withdraw()
+    tip.copy(g.draw.desk.bot.screen(new Vector3()))
+    step()
+    await Promise.resolve()
+    expect(m.tab).toBe('market')
+    await poke('lock-0')
+    expect(g.workshop.isLocked('dex-true')).toBe(true)
+    step(90)
+    await Promise.resolve()
+    expect(g.workshop.isLocked('dex-true')).toBe(true)
+    expect(g.workshop.basket).toHaveLength(2)
   })
 })

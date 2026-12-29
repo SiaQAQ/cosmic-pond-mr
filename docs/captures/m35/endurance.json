@@ -1,0 +1,7571 @@
+{
+  "browser": "159.0.8154.113",
+  "offlineSHA256": "9abc9b8a60ebc96e7d65ad8c1426476605f92b1baec1a5f7ccfd3990b85521df",
+  "width": 1600,
+  "height": 960,
+  "summary": {
+    "missed": true,
+    "snapped": true,
+    "manual": true,
+    "drag": true,
+    "caught": 26,
+    "sold": 26,
+    "earned": 882,
+    "spent": 879,
+    "clue": true,
+    "chums": 4,
+    "orders": 2,
+    "tankPeak": 8,
+    "allSpecies": {
+      "comet_loach": 8,
+      "dew_guppy": 3,
+      "orchid_octo": 3,
+      "mint_moon": 6,
+      "crooked_king": 5,
+      "expired_ticket": 1
+    },
+    "upgrades": 6,
+    "baits": 6,
+    "manualRests": 1,
+    "manualRestSeconds": 0.4793811659999993,
+    "manualTarget": 9.0684,
+    "manualTurns": 9.116206292000001,
+    "manualSeconds": 9.649599999999824,
+    "manualRatchets": 36,
+    "manualSpecies": "comet_loach",
+    "passCatch": 10
+  },
+  "results": {
+    "sim_snap": {
+      "fps": 60,
+      "drawCalls": 12,
+      "triangles": 18338,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 16,
+      "peakTriangles": 18854,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 12.439499999999978,
+          "flow": 12.439499999999978,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": false,
+            "previous": true,
+            "price": 120,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "再钓 4 种星湖新鱼，找到呆王鱼",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": false,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 0/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 1/5　零件 0/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {},
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {},
+        "phase": "line_snapped",
+        "body": "hidden",
+        "attached": false,
+        "tension": 1,
+        "tensionLevel": 3,
+        "visual": "danger",
+        "flex": [
+          0.0009039455632707694,
+          0.017470878065381414
+        ],
+        "presentation": null,
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 1.22,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1"
+          ],
+          "ordersCompleted": 0,
+          "orderProgress": 0,
+          "stardust": 0,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": false,
+          "previous": true,
+          "price": 120,
+          "caught": 0,
+          "target": 4,
+          "hasKing": false,
+          "orders": 0,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "再钓 4 种星湖新鱼，找到呆王鱼",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [],
+        "order": {
+          "speciesId": "dew_guppy",
+          "client": "拉面星大厨",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 0,
+          "count": 0,
+          "dust": 0,
+          "orderUnits": 0,
+          "tankCount": 0
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {},
+        "progress": 0.37864293315639397,
+        "charge": 0.09,
+        "castPower": 0.09,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.2915189295094631,
+            0.6606555145113506,
+            0.8047053051160606
+          ],
+          "sight": [
+            0,
+            0,
+            0
+          ],
+          "end": [
+            0.3257444465992533,
+            -0.09,
+            0.8991810059524981
+          ],
+          "raw": [
+            0.3257444465992533,
+            -0.09,
+            0.8991810059524981
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            0.3257444465992533,
+            -0.09,
+            0.8991810059524981
+          ],
+          "bumped": false,
+          "duration": 0.48408,
+          "pose": -0.03719204508098871
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1.0271340556005024,
+        "ratchets": 48,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 7.0764000000000005,
+        "struggling": false,
+        "period": 4.3469999999999995,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          0.2024182961819786,
+          -0.21707388738884942,
+          0.6596499829571905
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": false,
+        "tip": [
+          0.29744585554466246,
+          0.6305121260492665,
+          0.833048145016104
+        ],
+        "bobber": [
+          0.2404168468578883,
+          -0.04872461003605277,
+          0.6596499829571905
+        ],
+        "crankHub": [
+          0.21948382724932142,
+          0.9885831724380145,
+          1.441498990816993
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 0,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef"
+        ],
+        "keyParts": [],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": false,
+        "audio": false,
+        "storage": "ok",
+        "tank": [
+          0,
+          0,
+          0
+        ],
+        "bot": [
+          0,
+          0,
+          0
+        ],
+        "reader": [
+          0,
+          0,
+          0
+        ],
+        "speech": "鱼线绷断啦！红线发抖时记得松手。",
+        "readerScreen": [
+          0.3986893365092197,
+          0.2703037085579309,
+          0.027255141418628524
+        ],
+        "screen": [
+          -0.37615394497623855,
+          0.275068805632125,
+          0.06532228441217147
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_tank_full": {
+      "fps": 60,
+      "drawCalls": 13,
+      "triangles": 21278,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 16,
+      "peakTriangles": 21946,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 126.09490000001524,
+          "flow": 126.09490000001524,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": false,
+            "previous": true,
+            "price": 120,
+            "caught": 3,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "再钓 1 种星湖新鱼，找到呆王鱼",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": false,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 0/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 1/5　零件 0/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 12,
+            "orchid_octo": 4,
+            "dew_guppy": 4
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 4,
+          "dew_guppy": 2,
+          "orchid_octo": 2
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": "in_aquarium",
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 2.9334559539400287,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1"
+          ],
+          "ordersCompleted": 0,
+          "orderProgress": 0,
+          "stardust": 0,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": false,
+          "previous": true,
+          "price": 120,
+          "caught": 3,
+          "target": 4,
+          "hasKing": false,
+          "orders": 0,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "再钓 1 种星湖新鱼，找到呆王鱼",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [
+          {
+            "instanceId": "my8t2yx6-3",
+            "speciesId": "comet_loach",
+            "weightKg": 0.74,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-4",
+            "speciesId": "comet_loach",
+            "weightKg": 0.49,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-5",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.39,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-6",
+            "speciesId": "orchid_octo",
+            "weightKg": 0.6,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-7",
+            "speciesId": "comet_loach",
+            "weightKg": 0.67,
+            "crown": "none",
+            "quirk": "socially_anxious",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-8",
+            "speciesId": "comet_loach",
+            "weightKg": 0.57,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-9",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.4,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-a",
+            "speciesId": "orchid_octo",
+            "weightKg": 0.69,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          }
+        ],
+        "order": {
+          "speciesId": "dew_guppy",
+          "client": "拉面星大厨",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 192,
+          "count": 8,
+          "dust": 1,
+          "orderUnits": 2,
+          "tankCount": 8
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.49,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.27955129878424123,
+            0.7233212375933005,
+            0.7559312490224975
+          ],
+          "sight": [
+            -0.40999998578565067,
+            0,
+            -0.2560000180101143
+          ],
+          "end": [
+            -0.3860354555650003,
+            -0.09,
+            -0.22083155705198498
+          ],
+          "raw": [
+            -0.3860354555650003,
+            -0.09,
+            -0.22083155705198498
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            -0.3860354555650003,
+            -0.09,
+            -0.22083155705198498
+          ],
+          "bumped": false,
+          "duration": 0.5671321544328909,
+          "pose": 6.485376693117895e-9
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 35,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 9.010800000000001,
+        "struggling": false,
+        "period": 4.256,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bodyTime": 0,
+        "deskCount": 8,
+        "autoDesk": true,
+        "tip": [
+          0.291518928381457,
+          0.6606555190428425,
+          0.8047053032135432
+        ],
+        "bobber": [
+          -0.09102983699107955,
+          -0.008687985516899935,
+          -0.059593495570175174
+        ],
+        "crankHub": [
+          0.21822518462757773,
+          0.9918192447440711,
+          1.4429432007926684
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 0,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef"
+        ],
+        "keyParts": [],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": false,
+        "storage": "ok",
+        "tank": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bot": [
+          -0.327525,
+          0.98295,
+          1.1349637532110355
+        ],
+        "reader": [
+          0.337425,
+          0.9974683766914324,
+          1.1349637532110355
+        ],
+        "speech": "满房啦！下条鱼可以先放鱼篓。",
+        "readerScreen": [
+          0.32891870262010625,
+          0.9816915725296049,
+          1.165699244881404
+        ],
+        "screen": [
+          -0.310347394155739,
+          1.0157338899833162,
+          1.1971102898717034
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_residents": {
+      "fps": 60,
+      "drawCalls": 13,
+      "triangles": 21278,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 16,
+      "peakTriangles": 21946,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 127.26160000001549,
+          "flow": 127.26160000001549,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": false,
+            "previous": true,
+            "price": 120,
+            "caught": 3,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "再钓 1 种星湖新鱼，找到呆王鱼",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": false,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 0/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 1/5　零件 0/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 12,
+            "orchid_octo": 4,
+            "dew_guppy": 4
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 4,
+          "dew_guppy": 2,
+          "orchid_octo": 2
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": "in_aquarium",
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 2.9334559539400287,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [
+            "my8t2yx6-3"
+          ],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1"
+          ],
+          "ordersCompleted": 0,
+          "orderProgress": 0,
+          "stardust": 0,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": false,
+          "previous": true,
+          "price": 120,
+          "caught": 3,
+          "target": 4,
+          "hasKing": false,
+          "orders": 0,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "再钓 1 种星湖新鱼，找到呆王鱼",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [
+          {
+            "instanceId": "my8t2yx6-3",
+            "speciesId": "comet_loach",
+            "weightKg": 0.74,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-4",
+            "speciesId": "comet_loach",
+            "weightKg": 0.49,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-5",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.39,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-6",
+            "speciesId": "orchid_octo",
+            "weightKg": 0.6,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-7",
+            "speciesId": "comet_loach",
+            "weightKg": 0.67,
+            "crown": "none",
+            "quirk": "socially_anxious",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-8",
+            "speciesId": "comet_loach",
+            "weightKg": 0.57,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-9",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.4,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-a",
+            "speciesId": "orchid_octo",
+            "weightKg": 0.69,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          }
+        ],
+        "order": {
+          "speciesId": "dew_guppy",
+          "client": "拉面星大厨",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 163,
+          "count": 7,
+          "dust": 1,
+          "orderUnits": 2,
+          "tankCount": 7
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.49,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.27955129878424123,
+            0.7233212375933005,
+            0.7559312490224975
+          ],
+          "sight": [
+            -0.40999998578565067,
+            0,
+            -0.2560000180101143
+          ],
+          "end": [
+            -0.3860354555650003,
+            -0.09,
+            -0.22083155705198498
+          ],
+          "raw": [
+            -0.3860354555650003,
+            -0.09,
+            -0.22083155705198498
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            -0.3860354555650003,
+            -0.09,
+            -0.22083155705198498
+          ],
+          "bumped": false,
+          "duration": 0.5671321544328909,
+          "pose": 5.390620295107471e-15
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 35,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 9.010800000000001,
+        "struggling": false,
+        "period": 4.256,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bodyTime": 0,
+        "deskCount": 8,
+        "autoDesk": true,
+        "tip": [
+          0.2915189295094621,
+          0.6606555145113544,
+          0.8047053051160591
+        ],
+        "bobber": [
+          -0.09102983699107955,
+          -0.008687985516899935,
+          -0.059593495570175174
+        ],
+        "crankHub": [
+          0.21822518484722891,
+          0.9918192441848794,
+          1.4429432005297578
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 0,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef"
+        ],
+        "keyParts": [],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": false,
+        "storage": "ok",
+        "tank": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bot": [
+          -0.327525,
+          0.98295,
+          1.1349637532110355
+        ],
+        "reader": [
+          0.337425,
+          0.9974683766914324,
+          1.1349637532110355
+        ],
+        "speech": "满房啦！下条鱼可以先放鱼篓。",
+        "readerScreen": [
+          0.32891870262010625,
+          1.0061727918101064,
+          1.165699244881404
+        ],
+        "screen": [
+          -0.3100698232878462,
+          0.998023095802572,
+          1.1970348962611186
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_ninth_fish": {
+      "fps": 60,
+      "drawCalls": 16,
+      "triangles": 23288,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 16,
+      "peakTriangles": 23338,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 11.542899999999985,
+          "flow": 11.542899999999985,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": false,
+            "previous": true,
+            "price": 120,
+            "caught": 4,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "朝紫蘑菇旁的金圈抛竿，呆王必咬！",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": false,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 0/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 1/5　零件 0/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 12,
+            "orchid_octo": 4,
+            "dew_guppy": 4,
+            "mint_moon": 4
+          },
+          "bone": null
+        },
+        "pendingFish": {
+          "instanceId": "my8t5qiw-1",
+          "speciesId": "mint_moon",
+          "weightKg": 0.41,
+          "crown": "none",
+          "quirk": "monday_blues",
+          "caughtInPond": "shroomlight_reef"
+        },
+        "dex": {
+          "comet_loach": 4,
+          "dew_guppy": 2,
+          "orchid_octo": 2,
+          "mint_moon": 1
+        },
+        "phase": "popped_into_room",
+        "body": "held",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": "held_in_left_hand",
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": true,
+        "kingStrike": false,
+        "wait": 1.22,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [
+            "my8t2yx6-3"
+          ],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1"
+          ],
+          "ordersCompleted": 0,
+          "orderProgress": 0,
+          "stardust": 0,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": false,
+          "previous": true,
+          "price": 120,
+          "caught": 4,
+          "target": 4,
+          "hasKing": false,
+          "orders": 0,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "朝紫蘑菇旁的金圈抛竿，呆王必咬！",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [
+          {
+            "instanceId": "my8t2yx6-3",
+            "speciesId": "comet_loach",
+            "weightKg": 0.74,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-4",
+            "speciesId": "comet_loach",
+            "weightKg": 0.49,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-5",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.39,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-6",
+            "speciesId": "orchid_octo",
+            "weightKg": 0.6,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-7",
+            "speciesId": "comet_loach",
+            "weightKg": 0.67,
+            "crown": "none",
+            "quirk": "socially_anxious",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-8",
+            "speciesId": "comet_loach",
+            "weightKg": 0.57,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-9",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.4,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-a",
+            "speciesId": "orchid_octo",
+            "weightKg": 0.69,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          }
+        ],
+        "order": {
+          "speciesId": "dew_guppy",
+          "client": "拉面星大厨",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 163,
+          "count": 7,
+          "dust": 1,
+          "orderUnits": 2,
+          "tankCount": 7
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.49,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.41
+        },
+        "progress": 1,
+        "charge": 0.48185728507737524,
+        "castPower": 0.48185728507737524,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.27954823683664054,
+            0.7233362213022334,
+            0.7559208266930489
+          ],
+          "sight": [
+            -0.40999998578565067,
+            0,
+            -0.2560000180101143
+          ],
+          "end": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "raw": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "bumped": false,
+          "duration": 0.5671537444364035,
+          "pose": 0.00047407953880601524
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 28,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 7.0764000000000005,
+        "struggling": false,
+        "period": 4.3469999999999995,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          -0.227,
+          1.0015927421906343,
+          1.3027545952322581
+        ],
+        "bodyTime": 0.5332999999999994,
+        "deskCount": 8,
+        "autoDesk": true,
+        "tip": [
+          0.29143645072375796,
+          0.6609867935864805,
+          0.8045663113487906
+        ],
+        "bobber": [
+          -0.16825207300257078,
+          0.0271073558413185,
+          -0.054333232964853845
+        ],
+        "crankHub": [
+          0.21820912826548347,
+          0.9918601161296864,
+          1.442962429503351
+        ],
+        "pending": "my8t5qiw-1",
+        "species": "mint_moon",
+        "coins": 0,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef"
+        ],
+        "keyParts": [],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bot": [
+          -0.327525,
+          0.98295,
+          1.1349637532110355
+        ],
+        "reader": [
+          0.337425,
+          0.9945169013478519,
+          1.1349637532110355
+        ],
+        "speech": "请把我钓到星期五。",
+        "readerScreen": [
+          0.32891870262010625,
+          1.0044562703110487,
+          1.165699244881404
+        ],
+        "screen": [
+          -0.31158437896250774,
+          1.0215270540969088,
+          1.1974878723579097
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_basket_and_tank": {
+      "fps": 60,
+      "drawCalls": 14,
+      "triangles": 21304,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 16,
+      "peakTriangles": 23338,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 12.826199999999963,
+          "flow": 12.826199999999963,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": false,
+            "previous": true,
+            "price": 120,
+            "caught": 4,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "朝紫蘑菇旁的金圈抛竿，呆王必咬！",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": false,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 0/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 1/5　零件 0/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 12,
+            "orchid_octo": 4,
+            "dew_guppy": 4,
+            "mint_moon": 4
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 4,
+          "dew_guppy": 2,
+          "orchid_octo": 2,
+          "mint_moon": 1
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": "in_basket",
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": true,
+        "kingStrike": false,
+        "wait": 1.22,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [
+            {
+              "instanceId": "my8t5qiw-1",
+              "speciesId": "mint_moon",
+              "weightKg": 0.41,
+              "crown": "none",
+              "quirk": "monday_blues",
+              "caughtInPond": "shroomlight_reef"
+            }
+          ],
+          "locked": [
+            "my8t2yx6-3"
+          ],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1"
+          ],
+          "ordersCompleted": 0,
+          "orderProgress": 0,
+          "stardust": 0,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": false,
+          "previous": true,
+          "price": 120,
+          "caught": 4,
+          "target": 4,
+          "hasKing": false,
+          "orders": 0,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "朝紫蘑菇旁的金圈抛竿，呆王必咬！",
+          "available": true
+        },
+        "basket": 1,
+        "tankFish": [
+          {
+            "instanceId": "my8t2yx6-3",
+            "speciesId": "comet_loach",
+            "weightKg": 0.74,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-4",
+            "speciesId": "comet_loach",
+            "weightKg": 0.49,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-5",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.39,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-6",
+            "speciesId": "orchid_octo",
+            "weightKg": 0.6,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-7",
+            "speciesId": "comet_loach",
+            "weightKg": 0.67,
+            "crown": "none",
+            "quirk": "socially_anxious",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-8",
+            "speciesId": "comet_loach",
+            "weightKg": 0.57,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-9",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.4,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-a",
+            "speciesId": "orchid_octo",
+            "weightKg": 0.69,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          }
+        ],
+        "order": {
+          "speciesId": "dew_guppy",
+          "client": "拉面星大厨",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 173,
+          "count": 8,
+          "dust": 1,
+          "orderUnits": 2,
+          "tankCount": 7
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.49,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.41
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.27954823683664054,
+            0.7233362213022334,
+            0.7559208266930489
+          ],
+          "sight": [
+            -0.40999998578565067,
+            0,
+            -0.2560000180101143
+          ],
+          "end": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "raw": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "bumped": false,
+          "duration": 0.5671537444364035,
+          "pose": 9.72500667593865e-11
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 28,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 7.0764000000000005,
+        "struggling": false,
+        "period": 4.3469999999999995,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          -0.32,
+          0.8386828183274704,
+          1.6182137532110357
+        ],
+        "bodyTime": 0,
+        "deskCount": 8,
+        "autoDesk": true,
+        "tip": [
+          0.2915189294925483,
+          0.6606555145793016,
+          0.8047053050875318
+        ],
+        "bobber": [
+          -0.16825207300257078,
+          0.0271073558413185,
+          -0.054333232964853845
+        ],
+        "crankHub": [
+          0.21822518484393538,
+          0.9918192441932642,
+          1.4429432005337
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 0,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef"
+        ],
+        "keyParts": [],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bot": [
+          -0.327525,
+          0.98295,
+          1.1349637532110355
+        ],
+        "reader": [
+          0.337425,
+          0.9945169013478519,
+          1.1349637532110355
+        ],
+        "speech": "鱼缸已满，替你收进鱼篓啦！",
+        "readerScreen": [
+          0.32891870262010625,
+          0.9809599535062519,
+          1.165699244881404
+        ],
+        "screen": [
+          -0.3100253246933601,
+          0.9923487094960043,
+          1.1970231199378418
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_confirm_sale": {
+      "fps": 60,
+      "drawCalls": 13,
+      "triangles": 21278,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 16,
+      "peakTriangles": 23338,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 13.45949999999995,
+          "flow": 13.45949999999995,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": false,
+            "previous": true,
+            "price": 120,
+            "caught": 4,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "朝紫蘑菇旁的金圈抛竿，呆王必咬！",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": false,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 0/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 0/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 0,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 1/5　零件 0/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 12,
+            "orchid_octo": 4,
+            "dew_guppy": 4,
+            "mint_moon": 4
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 4,
+          "dew_guppy": 2,
+          "orchid_octo": 2,
+          "mint_moon": 1
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": "in_basket",
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": true,
+        "kingStrike": false,
+        "wait": 1.22,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [
+            {
+              "instanceId": "my8t5qiw-1",
+              "speciesId": "mint_moon",
+              "weightKg": 0.41,
+              "crown": "none",
+              "quirk": "monday_blues",
+              "caughtInPond": "shroomlight_reef"
+            }
+          ],
+          "locked": [
+            "my8t2yx6-3"
+          ],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1"
+          ],
+          "ordersCompleted": 0,
+          "orderProgress": 0,
+          "stardust": 0,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": false,
+          "previous": true,
+          "price": 120,
+          "caught": 4,
+          "target": 4,
+          "hasKing": false,
+          "orders": 0,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "朝紫蘑菇旁的金圈抛竿，呆王必咬！",
+          "available": true
+        },
+        "basket": 1,
+        "tankFish": [
+          {
+            "instanceId": "my8t2yx6-3",
+            "speciesId": "comet_loach",
+            "weightKg": 0.74,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-4",
+            "speciesId": "comet_loach",
+            "weightKg": 0.49,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-5",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.39,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-6",
+            "speciesId": "orchid_octo",
+            "weightKg": 0.6,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-7",
+            "speciesId": "comet_loach",
+            "weightKg": 0.67,
+            "crown": "none",
+            "quirk": "socially_anxious",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-8",
+            "speciesId": "comet_loach",
+            "weightKg": 0.57,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-9",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.4,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          },
+          {
+            "instanceId": "my8t2yx6-a",
+            "speciesId": "orchid_octo",
+            "weightKg": 0.69,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          }
+        ],
+        "order": {
+          "speciesId": "dew_guppy",
+          "client": "拉面星大厨",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 173,
+          "count": 8,
+          "dust": 1,
+          "orderUnits": 2,
+          "tankCount": 7
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.49,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.41
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.27954823683664054,
+            0.7233362213022334,
+            0.7559208266930489
+          ],
+          "sight": [
+            -0.40999998578565067,
+            0,
+            -0.2560000180101143
+          ],
+          "end": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "raw": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "bumped": false,
+          "duration": 0.5671537444364035,
+          "pose": 4.868840678008813e-14
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 28,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 7.0764000000000005,
+        "struggling": false,
+        "period": 4.3469999999999995,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          -0.32,
+          0.8386828183274704,
+          1.6182137532110357
+        ],
+        "bodyTime": 0,
+        "deskCount": 8,
+        "autoDesk": true,
+        "tip": [
+          0.29151892950945457,
+          0.6606555145113846,
+          0.8047053051160463
+        ],
+        "bobber": [
+          -0.16825207300257078,
+          0.0271073558413185,
+          -0.054333232964853845
+        ],
+        "crankHub": [
+          0.21822518484722747,
+          0.9918192441848831,
+          1.4429432005297596
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 0,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef"
+        ],
+        "keyParts": [],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bot": [
+          -0.327525,
+          0.98295,
+          1.1349637532110355
+        ],
+        "reader": [
+          0.337425,
+          0.9945169013478519,
+          1.1349637532110355
+        ],
+        "speech": "鱼缸已满，替你收进鱼篓啦！",
+        "readerScreen": [
+          0.32891870262010625,
+          0.997287020289524,
+          1.165699244881404
+        ],
+        "screen": [
+          -0.30998094131882864,
+          1.0117560889405484,
+          1.197011459355827
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_order_receipt": {
+      "fps": 60,
+      "drawCalls": 14,
+      "triangles": 17724,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 16,
+      "peakTriangles": 23338,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 14.176099999999938,
+          "flow": 14.176099999999938,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": false,
+            "previous": true,
+            "price": 120,
+            "caught": 4,
+            "target": 4,
+            "hasKing": false,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "朝紫蘑菇旁的金圈抛竿，呆王必咬！",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": false,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": false,
+            "orders": 1,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 1/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 1,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": false,
+            "orders": 1,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": false,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 1/5　零件 0/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 12,
+            "orchid_octo": 4,
+            "dew_guppy": 4,
+            "mint_moon": 4
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 4,
+          "dew_guppy": 2,
+          "orchid_octo": 2,
+          "mint_moon": 1
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": "in_basket",
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": true,
+        "kingStrike": false,
+        "wait": 1.22,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [
+            "my8t2yx6-3"
+          ],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1"
+          ],
+          "ordersCompleted": 1,
+          "orderProgress": 0,
+          "stardust": 1,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": false,
+          "previous": true,
+          "price": 120,
+          "caught": 4,
+          "target": 4,
+          "hasKing": false,
+          "orders": 1,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "朝紫蘑菇旁的金圈抛竿，呆王必咬！",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [
+          {
+            "instanceId": "my8t2yx6-3",
+            "speciesId": "comet_loach",
+            "weightKg": 0.74,
+            "crown": "none",
+            "quirk": "monday_blues",
+            "caughtInPond": "shroomlight_reef"
+          }
+        ],
+        "order": {
+          "speciesId": "mint_moon",
+          "client": "月面烘焙社",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 0,
+          "count": 0,
+          "dust": 0,
+          "orderUnits": 0,
+          "tankCount": 0
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.49,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.41
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.27954823683664054,
+            0.7233362213022334,
+            0.7559208266930489
+          ],
+          "sight": [
+            -0.40999998578565067,
+            0,
+            -0.2560000180101143
+          ],
+          "end": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "raw": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            -0.3861691282992339,
+            -0.09,
+            -0.22102792955203876
+          ],
+          "bumped": false,
+          "duration": 0.5671537444364035,
+          "pose": 8.970991696062894e-18
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 28,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 7.0764000000000005,
+        "struggling": false,
+        "period": 4.3469999999999995,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          -0.32,
+          0.8386828183274704,
+          1.6182137532110357
+        ],
+        "bodyTime": 0,
+        "deskCount": 1,
+        "autoDesk": true,
+        "tip": [
+          0.2915189295094631,
+          0.6606555145113506,
+          0.8047053051160606
+        ],
+        "bobber": [
+          -0.16825207300257078,
+          0.0271073558413185,
+          -0.054333232964853845
+        ],
+        "crankHub": [
+          0.2182251848472291,
+          0.9918192441848789,
+          1.4429432005297576
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 173,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef"
+        ],
+        "keyParts": [],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bot": [
+          -0.327525,
+          0.98295,
+          1.1349637532110355
+        ],
+        "reader": [
+          0.337425,
+          0.9945169013478519,
+          1.1349637532110355
+        ],
+        "speech": "搞定！星币 +173，星尘 +1",
+        "readerScreen": [
+          0.32891870262010625,
+          1.005041554184391,
+          1.165699244881404
+        ],
+        "screen": [
+          -0.310559563555877,
+          1.021275670810101,
+          1.1971701805301525
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_pass_eligible": {
+      "fps": 60,
+      "drawCalls": 13,
+      "triangles": 17166,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 16,
+      "peakTriangles": 23338,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 30.992099999999606,
+          "flow": 30.992099999999606,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": false,
+            "previous": true,
+            "price": 120,
+            "caught": 5,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": true,
+            "hint": "可以盖章了！",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": false,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 1/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 1/5　零件 1/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 12,
+            "orchid_octo": 4,
+            "dew_guppy": 4,
+            "mint_moon": 4
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 4,
+          "dew_guppy": 2,
+          "orchid_octo": 2,
+          "mint_moon": 1,
+          "crooked_king": 1
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": "in_basket",
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 3.123788435775557,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1"
+          ],
+          "ordersCompleted": 1,
+          "orderProgress": 0,
+          "stardust": 1,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": false,
+          "previous": true,
+          "price": 120,
+          "caught": 5,
+          "target": 4,
+          "hasKing": true,
+          "orders": 1,
+          "orderTarget": 0,
+          "canBuy": true,
+          "hint": "可以盖章了！",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [],
+        "order": {
+          "speciesId": "mint_moon",
+          "client": "月面烘焙社",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 0,
+          "count": 0,
+          "dust": 0,
+          "orderUnits": 0,
+          "tankCount": 0
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.49,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.41,
+          "crooked_king": 2.27
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.27955112720049347,
+            0.7233222068080063,
+            0.7559304110732492
+          ],
+          "sight": [
+            0.6098998897168831,
+            0,
+            -0.20330000182086283
+          ],
+          "end": [
+            0.5960423833041679,
+            -0.09,
+            -0.163062098410245
+          ],
+          "raw": [
+            0.5960423833041679,
+            -0.09,
+            -0.163062098410245
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            0.5960423833041679,
+            -0.09,
+            -0.163062098410245
+          ],
+          "bumped": false,
+          "duration": 0.56713215443289,
+          "pose": 0.0000017537406000878042
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 39,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 9.7608,
+        "struggling": false,
+        "period": 4.158,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          -0.32,
+          0.8386828183274704,
+          1.6182137532110357
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": true,
+        "tip": [
+          0.2915186244798209,
+          0.6606567398933173,
+          0.8047047906486408
+        ],
+        "bobber": [
+          0.24335895203817398,
+          0.02955646160132283,
+          -0.09015052831032515
+        ],
+        "crankHub": [
+          0.21822512545028133,
+          0.991819395398543,
+          1.4429432716247832
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 276,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef"
+        ],
+        "keyParts": [
+          1
+        ],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bot": [
+          -0.327525,
+          0.98295,
+          1.1349637532110355
+        ],
+        "reader": [
+          0.337425,
+          0.9850881957167665,
+          1.1349637532110355
+        ],
+        "speech": "搞定！星币 +74，替你数过啦！",
+        "readerScreen": [
+          0.32891870262010625,
+          0.983353477277671,
+          1.165699244881404
+        ],
+        "screen": [
+          -0.31007978807801234,
+          1.0151557354112932,
+          1.197037545124178
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_pass_stamp": {
+      "fps": 60,
+      "drawCalls": 13,
+      "triangles": 17242,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 16,
+      "peakTriangles": 23338,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": true,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 32.12539999999955,
+          "flow": 32.12539999999955,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": true,
+            "previous": true,
+            "price": 120,
+            "caught": 5,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "已盖章 · 星湖卖鱼加成 10%",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": true,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 1/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 2/5　零件 1/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 12,
+            "orchid_octo": 4,
+            "dew_guppy": 4,
+            "mint_moon": 4
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 4,
+          "dew_guppy": 2,
+          "orchid_octo": 2,
+          "mint_moon": 1,
+          "crooked_king": 1
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": "in_basket",
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 3.123788435775557,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1",
+            "pass_p2"
+          ],
+          "ordersCompleted": 1,
+          "orderProgress": 0,
+          "stardust": 1,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": true,
+          "previous": true,
+          "price": 120,
+          "caught": 5,
+          "target": 4,
+          "hasKing": true,
+          "orders": 1,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "已盖章 · 星湖卖鱼加成 10%",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [],
+        "order": {
+          "speciesId": "mint_moon",
+          "client": "月面烘焙社",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 0,
+          "count": 0,
+          "dust": 0,
+          "orderUnits": 0,
+          "tankCount": 0
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.49,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.41,
+          "crooked_king": 2.27
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.27955112720049347,
+            0.7233222068080063,
+            0.7559304110732492
+          ],
+          "sight": [
+            0.6098998897168831,
+            0,
+            -0.20330000182086283
+          ],
+          "end": [
+            0.5960423833041679,
+            -0.09,
+            -0.163062098410245
+          ],
+          "raw": [
+            0.5960423833041679,
+            -0.09,
+            -0.163062098410245
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            0.5960423833041679,
+            -0.09,
+            -0.163062098410245
+          ],
+          "bumped": false,
+          "duration": 0.56713215443289,
+          "pose": 2.176376962627374e-12
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 39,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 9.7608,
+        "struggling": false,
+        "period": 4.158,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          -0.32,
+          0.8386828183274704,
+          1.6182137532110357
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": true,
+        "tip": [
+          0.29151892950908453,
+          0.6606555145128712,
+          0.8047053051154223
+        ],
+        "bobber": [
+          0.24335895203817398,
+          0.02955646160132283,
+          -0.09015052831032515
+        ],
+        "crankHub": [
+          0.21822518484715542,
+          0.9918192441850666,
+          1.442943200529846
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 156,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef",
+          "cosmic_ramen_bowl"
+        ],
+        "keyParts": [
+          1
+        ],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bot": [
+          -0.327525,
+          0.98295,
+          1.1349637532110355
+        ],
+        "reader": [
+          0.337425,
+          0.9850881957167665,
+          1.1349637532110355
+        ],
+        "speech": "拉面池开航！星湖卖鱼多赚 10%！",
+        "readerScreen": [
+          0.32891870262010625,
+          1.0058275759138782,
+          1.165699244881404
+        ],
+        "screen": [
+          -0.3103045524128122,
+          1.0097858915413105,
+          1.1970984349884812
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_chum_bubble_chum": {
+      "fps": 56,
+      "drawCalls": 13,
+      "triangles": 18436,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 13,
+      "peakTriangles": 18436,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 1.5931999999999988,
+          "flow": 1.5931999999999988,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": true,
+            "previous": true,
+            "price": 120,
+            "caught": 5,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "已盖章 · 星湖卖鱼加成 10%",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": true,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 1/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 2/5　零件 1/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 12,
+            "orchid_octo": 4,
+            "dew_guppy": 4,
+            "mint_moon": 4
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 4,
+          "dew_guppy": 2,
+          "orchid_octo": 2,
+          "mint_moon": 1,
+          "crooked_king": 1
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": null,
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 0,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [],
+          "activeChum": {
+            "id": "bubble_chum",
+            "castsLeft": 3
+          },
+          "unlockedPasses": [
+            "pass_p1",
+            "pass_p2"
+          ],
+          "ordersCompleted": 1,
+          "orderProgress": 0,
+          "stardust": 1,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": true,
+          "previous": true,
+          "price": 120,
+          "caught": 5,
+          "target": 4,
+          "hasKing": true,
+          "orders": 1,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "已盖章 · 星湖卖鱼加成 10%",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [],
+        "order": {
+          "speciesId": "mint_moon",
+          "client": "月面烘焙社",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 0,
+          "count": 0,
+          "dust": 0,
+          "orderUnits": 0,
+          "tankCount": 0
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.49,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.41,
+          "crooked_king": 2.27
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0,
+            0,
+            0
+          ],
+          "sight": [
+            0,
+            0,
+            0
+          ],
+          "end": [
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            0,
+            0,
+            0
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            0,
+            0,
+            0
+          ],
+          "bumped": false,
+          "duration": 0.58,
+          "pose": 0
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 0,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 7.0296,
+        "struggling": false,
+        "period": 4.368,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": false,
+        "tip": [
+          0.2915189295094631,
+          0.6606555145113506,
+          0.8047053051160606
+        ],
+        "bobber": [
+          0,
+          0,
+          0
+        ],
+        "crankHub": [
+          0.2182251848472291,
+          0.9918192441848789,
+          1.4429432005297576
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 131,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef",
+          "cosmic_ramen_bowl"
+        ],
+        "keyParts": [
+          1
+        ],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0,
+          0
+        ],
+        "bot": [
+          0,
+          0,
+          0
+        ],
+        "reader": [
+          0,
+          0,
+          0
+        ],
+        "speech": "快咬粉撒好了！接下来 3 竿生效。",
+        "readerScreen": [
+          0.3986893365092197,
+          0.2703037085579309,
+          0.027255141418628524
+        ],
+        "screen": [
+          -0.37615394497623855,
+          0.275068805632125,
+          0.06532228441217147
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_chum_calm_mint_drops": {
+      "fps": 60,
+      "drawCalls": 13,
+      "triangles": 18432,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 17,
+      "peakTriangles": 19066,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 41.17510000000009,
+          "flow": 41.17510000000009,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": true,
+            "previous": true,
+            "price": 120,
+            "caught": 5,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "已盖章 · 星湖卖鱼加成 10%",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": true,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 1/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 2/5　零件 1/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 13,
+            "orchid_octo": 4,
+            "dew_guppy": 4,
+            "mint_moon": 4,
+            "crooked_king": 16
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 5,
+          "dew_guppy": 2,
+          "orchid_octo": 3,
+          "mint_moon": 1,
+          "crooked_king": 2
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": "in_basket",
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 1.339005646825156,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [],
+          "activeChum": {
+            "id": "calm_mint_drops",
+            "castsLeft": 3
+          },
+          "unlockedPasses": [
+            "pass_p1",
+            "pass_p2"
+          ],
+          "ordersCompleted": 1,
+          "orderProgress": 0,
+          "stardust": 1,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": true,
+          "previous": true,
+          "price": 120,
+          "caught": 5,
+          "target": 4,
+          "hasKing": true,
+          "orders": 1,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "已盖章 · 星湖卖鱼加成 10%",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [],
+        "order": {
+          "speciesId": "mint_moon",
+          "client": "月面烘焙社",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 0,
+          "count": 0,
+          "dust": 0,
+          "orderUnits": 0,
+          "tankCount": 0
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.39,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.41,
+          "crooked_king": 1.96
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.27955420380701235,
+            0.7233071789412602,
+            0.7559408292588747
+          ],
+          "sight": [
+            -0.40999998578565067,
+            0,
+            -0.2560000180101143
+          ],
+          "end": [
+            -0.38590177819379057,
+            -0.09,
+            -0.2206351968311201
+          ],
+          "raw": [
+            -0.38590177819379057,
+            -0.09,
+            -0.2206351968311201
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            -0.38590177819379057,
+            -0.09,
+            -0.2206351968311201
+          ],
+          "bumped": false,
+          "duration": 0.5671105651142793,
+          "pose": 3.314250793651938e-9
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 35,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 9.010800000000001,
+        "struggling": false,
+        "period": 4.256,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          -0.32,
+          0.8386828183274704,
+          1.6182137532110357
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": false,
+        "tip": [
+          0.29151892893301307,
+          0.6606555168270989,
+          0.8047053041438087
+        ],
+        "bobber": [
+          -0.09099199390259083,
+          -0.008693679175273389,
+          -0.05951637654478187
+        ],
+        "crankHub": [
+          0.2182251847349797,
+          0.9918192444706454,
+          1.442943200664114
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 234,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef",
+          "cosmic_ramen_bowl"
+        ],
+        "keyParts": [
+          1
+        ],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bot": [
+          -0.327525,
+          0.98295,
+          1.1349637532110355
+        ],
+        "reader": [
+          0.337425,
+          0.9735056363523498,
+          1.1349637532110355
+        ],
+        "speech": "稳线球撒好了！接下来 3 竿生效。",
+        "readerScreen": [
+          0.32891870262010625,
+          0.990146242487846,
+          1.165699244881404
+        ],
+        "screen": [
+          -0.30990850082576293,
+          1.0157916671393465,
+          1.196992610284997
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_chum_giant_puff_treat": {
+      "fps": 60,
+      "drawCalls": 13,
+      "triangles": 18432,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 17,
+      "peakTriangles": 19202,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 38.59189999999996,
+          "flow": 38.59189999999996,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": true,
+            "previous": true,
+            "price": 120,
+            "caught": 5,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "已盖章 · 星湖卖鱼加成 10%",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": true,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 1/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 2/5　零件 1/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 13,
+            "orchid_octo": 4,
+            "dew_guppy": 4,
+            "mint_moon": 4,
+            "crooked_king": 16
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 7,
+          "dew_guppy": 2,
+          "orchid_octo": 3,
+          "mint_moon": 2,
+          "crooked_king": 2
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": "in_basket",
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 1.6126128222759304,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [],
+          "activeChum": {
+            "id": "giant_puff_treat",
+            "castsLeft": 3
+          },
+          "unlockedPasses": [
+            "pass_p1",
+            "pass_p2"
+          ],
+          "ordersCompleted": 1,
+          "orderProgress": 1,
+          "stardust": 1,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": true,
+          "previous": true,
+          "price": 120,
+          "caught": 5,
+          "target": 4,
+          "hasKing": true,
+          "orders": 1,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "已盖章 · 星湖卖鱼加成 10%",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [],
+        "order": {
+          "speciesId": "mint_moon",
+          "client": "月面烘焙社",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 0,
+          "count": 0,
+          "dust": 0,
+          "orderUnits": 0,
+          "tankCount": 0
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.39,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.41,
+          "crooked_king": 1.96
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.2795510389027361,
+            0.7233226655410729,
+            0.7559300583053984
+          ],
+          "sight": [
+            -0.40999998578565067,
+            0,
+            -0.2560000180101143
+          ],
+          "end": [
+            -0.38603544247600036,
+            -0.09,
+            -0.22083156597110842
+          ],
+          "raw": [
+            -0.38603544247600036,
+            -0.09,
+            -0.22083156597110842
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            -0.38603544247600036,
+            -0.09,
+            -0.22083156597110842
+          ],
+          "bumped": false,
+          "duration": 0.5671321544328908,
+          "pose": 1.1353611657268618e-8
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 27,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 7.0764000000000005,
+        "struggling": false,
+        "period": 4.3469999999999995,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          -0.32,
+          0.8386828183274704,
+          1.6182137532110357
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": false,
+        "tip": [
+          0.29151892753472136,
+          0.6606555224443976,
+          0.8047053017854224
+        ],
+        "bobber": [
+          -0.10425426264385682,
+          0.01270330467563438,
+          -0.09780746134526369
+        ],
+        "crankHub": [
+          0.21822518446269684,
+          0.9918192451638276,
+          1.4429432009900216
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 269,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef",
+          "cosmic_ramen_bowl"
+        ],
+        "keyParts": [
+          1
+        ],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bot": [
+          -0.327525,
+          0.98295,
+          1.1349637532110355
+        ],
+        "reader": [
+          0.337425,
+          0.9735039558731373,
+          1.1349637532110355
+        ],
+        "speech": "大鱼粮撒好了！接下来 3 竿生效。",
+        "readerScreen": [
+          0.32891870262010625,
+          0.9872305190425469,
+          1.165699244881404
+        ],
+        "screen": [
+          -0.3099095111154421,
+          1.0015399784533905,
+          1.1969928716047578
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_chum_rainbow_shiny_flakes": {
+      "fps": 60,
+      "drawCalls": 13,
+      "triangles": 18430,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 17,
+      "peakTriangles": 19364,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 42.04160000000015,
+          "flow": 42.04160000000015,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": true,
+            "previous": true,
+            "price": 120,
+            "caught": 5,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "已盖章 · 星湖卖鱼加成 10%",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": true,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 1/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 1/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 1,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 2/5　零件 1/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 13,
+            "orchid_octo": 4,
+            "dew_guppy": 6,
+            "mint_moon": 4,
+            "crooked_king": 24
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 8,
+          "dew_guppy": 3,
+          "orchid_octo": 3,
+          "mint_moon": 2,
+          "crooked_king": 3
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": "in_basket",
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 2.190045414561668,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [],
+          "activeChum": {
+            "id": "rainbow_shiny_flakes",
+            "castsLeft": 3
+          },
+          "unlockedPasses": [
+            "pass_p1",
+            "pass_p2"
+          ],
+          "ordersCompleted": 1,
+          "orderProgress": 1,
+          "stardust": 1,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": true,
+          "previous": true,
+          "price": 120,
+          "caught": 5,
+          "target": 4,
+          "hasKing": true,
+          "orders": 1,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "已盖章 · 星湖卖鱼加成 10%",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [],
+        "order": {
+          "speciesId": "mint_moon",
+          "client": "月面烘焙社",
+          "quantity": 2,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 0,
+          "count": 0,
+          "dust": 0,
+          "orderUnits": 0,
+          "tankCount": 0
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.39,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.41,
+          "crooked_king": 1.96
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0.2795542636699624,
+            0.7233067933777695,
+            0.7559412145335213
+          ],
+          "sight": [
+            -0.40999998578565067,
+            0,
+            -0.2560000180101143
+          ],
+          "end": [
+            -0.3859017830306908,
+            -0.09,
+            -0.22063519353518346
+          ],
+          "raw": [
+            -0.3859017830306908,
+            -0.09,
+            -0.22063519353518346
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            -0.3859017830306908,
+            -0.09,
+            -0.22063519353518346
+          ],
+          "bumped": false,
+          "duration": 0.56711056511428,
+          "pose": 1.7643049711042834e-8
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 28,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 7.0296,
+        "struggling": false,
+        "period": 4.368,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          -0.32,
+          0.8386828183274704,
+          1.6182137532110357
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": false,
+        "tip": [
+          0.2915189264407949,
+          0.6606555268389823,
+          0.8047052999403845
+        ],
+        "bobber": [
+          -0.17245163373789338,
+          0.029791457140105115,
+          -0.059103967526497714
+        ],
+        "crankHub": [
+          0.21822518424968163,
+          0.9918192457061252,
+          1.4429432012449892
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 327,
+        "rod": 1,
+        "tuner": 1,
+        "bait": "gummy_worm",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef",
+          "cosmic_ramen_bowl"
+        ],
+        "keyParts": [
+          1
+        ],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0.9846,
+          1.1432137532110356
+        ],
+        "bot": [
+          -0.327525,
+          0.98295,
+          1.1349637532110355
+        ],
+        "reader": [
+          0.337425,
+          0.9722807963121527,
+          1.1349637532110355
+        ],
+        "speech": "闪光屑撒好了！接下来 3 竿生效。",
+        "readerScreen": [
+          0.32891870262010625,
+          0.9982523515029912,
+          1.165699244881404
+        ],
+        "screen": [
+          -0.30999909760037553,
+          1.0273222673293387,
+          1.1970162191607039
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_upgraded": {
+      "fps": 51,
+      "drawCalls": 11,
+      "triangles": 18336,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 11,
+      "peakTriangles": 18336,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 0.8432000000000003,
+          "flow": 0.8432000000000003,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": true,
+            "previous": true,
+            "price": 120,
+            "caught": 5,
+            "target": 4,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "已盖章 · 星湖卖鱼加成 10%",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": true,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 2/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 2/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 2/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 2/5　零件 1/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 13,
+            "orchid_octo": 4,
+            "dew_guppy": 6,
+            "mint_moon": 52,
+            "crooked_king": 88,
+            "expired_ticket": 6
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 8,
+          "dew_guppy": 3,
+          "orchid_octo": 3,
+          "mint_moon": 6,
+          "crooked_king": 5,
+          "expired_ticket": 1
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": null,
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 0,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1",
+            "pass_p2"
+          ],
+          "ordersCompleted": 2,
+          "orderProgress": 0,
+          "stardust": 2,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": true,
+          "previous": true,
+          "price": 120,
+          "caught": 5,
+          "target": 4,
+          "hasKing": true,
+          "orders": 2,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "已盖章 · 星湖卖鱼加成 10%",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [],
+        "order": {
+          "speciesId": "orchid_octo",
+          "client": "八爪快递站",
+          "quantity": 1,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 0,
+          "count": 0,
+          "dust": 0,
+          "orderUnits": 0,
+          "tankCount": 0
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.39,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.37,
+          "crooked_king": 1.64,
+          "expired_ticket": 0.01
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0,
+            0,
+            0
+          ],
+          "sight": [
+            0,
+            0,
+            0
+          ],
+          "end": [
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            0,
+            0,
+            0
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            0,
+            0,
+            0
+          ],
+          "bumped": false,
+          "duration": 0.58,
+          "pose": 0
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 0,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 6.8468304,
+        "struggling": false,
+        "period": 4.368,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": false,
+        "tip": [
+          0.2915189295094631,
+          0.6606555145113506,
+          0.8047053051160606
+        ],
+        "bobber": [
+          0,
+          0,
+          0
+        ],
+        "crankHub": [
+          0.2182251848472291,
+          0.9918192441848789,
+          1.4429432005297576
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 3,
+        "rod": 4,
+        "tuner": 4,
+        "bait": "catnip_marble",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef",
+          "cosmic_ramen_bowl"
+        ],
+        "keyParts": [
+          1
+        ],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": false,
+        "storage": "ok",
+        "tank": [
+          0,
+          0,
+          0
+        ],
+        "bot": [
+          0,
+          0,
+          0
+        ],
+        "reader": [
+          0,
+          0,
+          0
+        ],
+        "speech": "",
+        "readerScreen": [
+          0.3986893365092197,
+          0.2703037085579309,
+          0.027255141418628524
+        ],
+        "screen": [
+          -0.37615394497623855,
+          0.275068805632125,
+          0.06532228441217147
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_all_lures": {
+      "fps": 60,
+      "drawCalls": 11,
+      "triangles": 18336,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 11,
+      "peakTriangles": 18336,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 2.3098999999999967,
+          "flow": 2.3098999999999967,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": true,
+            "previous": true,
+            "price": 120,
+            "caught": 5,
+            "target": 4,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "已盖章 · 星湖卖鱼加成 10%",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": true,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 2/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 2/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 2/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 2/5　零件 1/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 13,
+            "orchid_octo": 4,
+            "dew_guppy": 6,
+            "mint_moon": 52,
+            "crooked_king": 88,
+            "expired_ticket": 6
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 8,
+          "dew_guppy": 3,
+          "orchid_octo": 3,
+          "mint_moon": 6,
+          "crooked_king": 5,
+          "expired_ticket": 1
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": null,
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 0,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1",
+            "pass_p2"
+          ],
+          "ordersCompleted": 2,
+          "orderProgress": 0,
+          "stardust": 2,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": true,
+          "previous": true,
+          "price": 120,
+          "caught": 5,
+          "target": 4,
+          "hasKing": true,
+          "orders": 2,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "已盖章 · 星湖卖鱼加成 10%",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [],
+        "order": {
+          "speciesId": "orchid_octo",
+          "client": "八爪快递站",
+          "quantity": 1,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 0,
+          "count": 0,
+          "dust": 0,
+          "orderUnits": 0,
+          "tankCount": 0
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.39,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.37,
+          "crooked_king": 1.64,
+          "expired_ticket": 0.01
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0,
+            0,
+            0
+          ],
+          "sight": [
+            0,
+            0,
+            0
+          ],
+          "end": [
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            0,
+            0,
+            0
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            0,
+            0,
+            0
+          ],
+          "bumped": false,
+          "duration": 0.58,
+          "pose": 0
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 0,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 6.8468304,
+        "struggling": false,
+        "period": 4.368,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": false,
+        "tip": [
+          0.2915189295094631,
+          0.6606555145113506,
+          0.8047053051160606
+        ],
+        "bobber": [
+          0,
+          0,
+          0
+        ],
+        "crankHub": [
+          0.2182251848472291,
+          0.9918192441848789,
+          1.4429432005297576
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 3,
+        "rod": 4,
+        "tuner": 4,
+        "bait": "catnip_marble",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef",
+          "cosmic_ramen_bowl"
+        ],
+        "keyParts": [
+          1
+        ],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0,
+          0
+        ],
+        "bot": [
+          0,
+          0,
+          0
+        ],
+        "reader": [
+          0,
+          0,
+          0
+        ],
+        "speech": "换上了猫薄荷玻璃珠！",
+        "readerScreen": [
+          0.3986893365092197,
+          0.2703037085579309,
+          0.027255141418628524
+        ],
+        "screen": [
+          -0.37615394497623855,
+          0.275068805632125,
+          0.06532228441217147
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    },
+    "sim_upgrades_full": {
+      "fps": 60,
+      "drawCalls": 11,
+      "triangles": 18336,
+      "activeStencilPonds": 1,
+      "withinBudget": true,
+      "peakCalls": 11,
+      "peakTriangles": 18336,
+      "mode": "desktop_sim",
+      "pond": {
+        "id": "pond",
+        "worldId": "shroomlight_reef",
+        "radius": 1.07,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "openProgress": 1,
+        "morphProgress": 1
+      },
+      "desk": false,
+      "drawing": false,
+      "guide": false,
+      "game": {
+        "gimmick": {
+          "worldId": "shroomlight_reef",
+          "elapsed": 2.9764999999999957,
+          "flow": 2.9764999999999957,
+          "cue": "none",
+          "ramenHotBubbleActive": false,
+          "ramenChopstickThreat": 0,
+          "sunScreamState": "calm",
+          "floatingBubbleCount": 0,
+          "timeReversed": false,
+          "bossPhase": 0,
+          "deflectTime": 0,
+          "bumps": 0,
+          "incoming": 0,
+          "impact": 0,
+          "orbs": [
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            },
+            {
+              "center": [
+                0,
+                0,
+                0
+              ],
+              "radius": 0,
+              "visible": false,
+              "held": false
+            }
+          ],
+          "aimedOrb": -1,
+          "toaster": [
+            0,
+            0,
+            0
+          ],
+          "sock": [
+            0,
+            0,
+            0
+          ],
+          "orbIndex": -1,
+          "stolen": false,
+          "escaped": false,
+          "hotCatch": false,
+          "sunCatch": false,
+          "fossil": false,
+          "growing": 0
+        },
+        "station": 1,
+        "scenery": "shroomlight_reef",
+        "travelling": false,
+        "sleepingBone": false,
+        "passes": [
+          {
+            "id": "pass_p1",
+            "world": "shroomlight_reef",
+            "issued": true,
+            "previous": true,
+            "price": 0,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "起点已开放",
+            "available": true
+          },
+          {
+            "id": "pass_p2",
+            "world": "cosmic_ramen_bowl",
+            "issued": true,
+            "previous": true,
+            "price": 120,
+            "caught": 5,
+            "target": 4,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "已盖章 · 星湖卖鱼加成 10%",
+            "available": true
+          },
+          {
+            "id": "pass_p3",
+            "world": "nervous_sun_cheese_bay",
+            "issued": false,
+            "previous": true,
+            "price": 260,
+            "caught": 0,
+            "target": 3,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 2,
+            "canBuy": false,
+            "hint": "前站鱼种 0/3　悬赏 2/2",
+            "available": true
+          },
+          {
+            "id": "pass_p4",
+            "world": "zerog_bubble_crater",
+            "issued": false,
+            "previous": false,
+            "price": 420,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 3,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 2/3",
+            "available": true
+          },
+          {
+            "id": "pass_p5",
+            "world": "rewind_tape_lagoon",
+            "issued": false,
+            "previous": false,
+            "price": 620,
+            "caught": 0,
+            "target": 4,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 4,
+            "canBuy": false,
+            "hint": "前站鱼种 0/4　悬赏 2/4",
+            "available": true
+          },
+          {
+            "id": "pass_p6",
+            "world": "cloud_ducky_bath_sea",
+            "issued": false,
+            "previous": false,
+            "price": 900,
+            "caught": 0,
+            "target": 0,
+            "hasKing": true,
+            "orders": 2,
+            "orderTarget": 0,
+            "canBuy": false,
+            "hint": "印章 2/5　零件 1/5",
+            "available": false
+          }
+        ],
+        "voyage": {
+          "rounds": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "partial": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stamps": {
+            "comet_loach": 13,
+            "orchid_octo": 4,
+            "dew_guppy": 6,
+            "mint_moon": 52,
+            "crooked_king": 88,
+            "expired_ticket": 6
+          },
+          "bone": null
+        },
+        "pendingFish": null,
+        "dex": {
+          "comet_loach": 8,
+          "dew_guppy": 3,
+          "orchid_octo": 3,
+          "mint_moon": 6,
+          "crooked_king": 5,
+          "expired_ticket": 1
+        },
+        "phase": "idle",
+        "body": "hidden",
+        "attached": false,
+        "tension": 0,
+        "tensionLevel": 0,
+        "visual": "relaxed",
+        "flex": [
+          0,
+          0
+        ],
+        "presentation": null,
+        "nearFish": false,
+        "atTank": false,
+        "kingReady": false,
+        "kingStrike": false,
+        "wait": 0,
+        "shiny": false,
+        "shop": {
+          "schema": 1,
+          "basket": [],
+          "locked": [],
+          "activeChum": null,
+          "unlockedPasses": [
+            "pass_p1",
+            "pass_p2"
+          ],
+          "ordersCompleted": 2,
+          "orderProgress": 0,
+          "stardust": 2,
+          "clueMisses": 0
+        },
+        "pass": {
+          "id": "pass_p2",
+          "world": "cosmic_ramen_bowl",
+          "issued": true,
+          "previous": true,
+          "price": 120,
+          "caught": 5,
+          "target": 4,
+          "hasKing": true,
+          "orders": 2,
+          "orderTarget": 0,
+          "canBuy": false,
+          "hint": "已盖章 · 星湖卖鱼加成 10%",
+          "available": true
+        },
+        "basket": 0,
+        "tankFish": [],
+        "order": {
+          "speciesId": "orchid_octo",
+          "client": "八爪快递站",
+          "quantity": 1,
+          "multiplier": 1.8,
+          "dust": 1
+        },
+        "quote": {
+          "coins": 0,
+          "count": 0,
+          "dust": 0,
+          "orderUnits": 0,
+          "tankCount": 0
+        },
+        "chum": null,
+        "market": null,
+        "pointingHand": null,
+        "hover": -1,
+        "rightGlove": false,
+        "handMix": 0,
+        "smallestKg": {
+          "comet_loach": 0.39,
+          "dew_guppy": 0.39,
+          "orchid_octo": 0.6,
+          "mint_moon": 0.37,
+          "crooked_king": 1.64,
+          "expired_ticket": 0.01
+        },
+        "progress": 0,
+        "charge": 0,
+        "castPower": 0,
+        "drawBack": 0,
+        "shot": {
+          "start": [
+            0,
+            0,
+            0
+          ],
+          "sight": [
+            0,
+            0,
+            0
+          ],
+          "end": [
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            0,
+            0,
+            0
+          ],
+          "rim": false,
+          "orb": -1,
+          "rimAt": 1,
+          "edge": [
+            0,
+            0,
+            0
+          ],
+          "bumped": false,
+          "duration": 0.58,
+          "pose": 0
+        },
+        "missed": false,
+        "crank": false,
+        "reelState": "away",
+        "reelLocked": false,
+        "reelScale": 1,
+        "ratchets": 0,
+        "reelFlash": 0,
+        "payingOut": false,
+        "requiredTurns": 6.8468304,
+        "struggling": false,
+        "period": 4.368,
+        "braced": false,
+        "reelSpeed": 0,
+        "stencilClipped": false,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "bodyTime": 0,
+        "deskCount": 0,
+        "autoDesk": false,
+        "tip": [
+          0.2915189295094631,
+          0.6606555145113506,
+          0.8047053051160606
+        ],
+        "bobber": [
+          0,
+          0,
+          0
+        ],
+        "crankHub": [
+          0.2182251848472291,
+          0.9918192441848789,
+          1.4429432005297576
+        ],
+        "pending": null,
+        "species": null,
+        "coins": 3,
+        "rod": 4,
+        "tuner": 4,
+        "bait": "catnip_marble",
+        "worldId": "shroomlight_reef",
+        "unlockedPonds": [
+          "shroomlight_reef",
+          "cosmic_ramen_bowl"
+        ],
+        "keyParts": [
+          1
+        ],
+        "foodBuffs": {
+          "frenzy": 0,
+          "legend": 0,
+          "oddity": 0
+        },
+        "xrMarketOpen": false,
+        "auto": true,
+        "audio": true,
+        "storage": "ok",
+        "tank": [
+          0,
+          0,
+          0
+        ],
+        "bot": [
+          0,
+          0,
+          0
+        ],
+        "reader": [
+          0,
+          0,
+          0
+        ],
+        "speech": "换上了猫薄荷玻璃珠！",
+        "readerScreen": [
+          0.3986893365092197,
+          0.2703037085579309,
+          0.027255141418628524
+        ],
+        "screen": [
+          -0.37615394497623855,
+          0.275068805632125,
+          0.06532228441217147
+        ]
+      },
+      "camera": {
+        "view": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6894984329517471,
+          0.7242871743701426,
+          0,
+          0,
+          -0.7242871743701426,
+          0.6894984329517471,
+          0,
+          0,
+          0.26497181848220547,
+          -2.4456880290442267,
+          1
+        ],
+        "projection": [
+          1.4134275618374557,
+          0,
+          0,
+          0,
+          0,
+          2.3557126030624262,
+          0,
+          0,
+          0,
+          0,
+          -1.0014677430115417,
+          -1,
+          0,
+          0,
+          -0.04403229034625391,
+          0
+        ]
+      },
+      "stencil": true,
+      "webgl2": true
+    }
+  }
+}

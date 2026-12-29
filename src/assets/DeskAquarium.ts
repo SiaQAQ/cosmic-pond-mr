@@ -1,4 +1,5 @@
-import { Object3D, Vector3 } from 'three'
+import { CREAM, GOLD, MINT, Parts, PINE, ROSE } from './Parts'
+import { CircleGeometry, Matrix4, Object3D, Vector3 } from 'three'
 import type { CaughtFishInstance } from '../types/contracts'
 import { SPECIES } from '../gameplay/Angling'
 import { DeskPreview } from './DeskPreview'
@@ -6,8 +7,28 @@ import { ToyBatch } from './ToyBatch'
 import { BoopBot } from './BoopBot'
 import { fishGeometry } from './ProceduralToyFishBuilder'
 
+/** Face points towards +Z. Artwork shares the BoopBot atlas. */
+export function collectionTerminal(){
+  const b=new Parts(true)
+  b.stick(MINT,0,0,-.055,0,0,-.012,.086,.129,28)
+  b.stick(CREAM,0,0,-.012,0,0,.032,.13,.119,32,false)
+  b.stick(PINE,0,0,.032,0,0,.04,.119,.105,32,false)
+  b.part(new CircleGeometry(1,32),0xffffff,0,0,.0401,.105,.105,1,0,0,0,19)
+  b.stick(PINE,.006,.097,-.02,.051,.157,-.03,.007,.004,6,false)
+  b.ball(GOLD,.051,.158,-.03,.018,.018,.018,7,4)
+  for(const s of [-1,1]){
+    b.ball(s<0?MINT:ROSE,.123*s,-.025,-.002,.021,.036,.027,6,4,0,0,0,.29*s)
+    b.ball(PINE,.051*s,-.111,-.003,.023,.02,.025,6,3)
+  }
+  return b.geometry()
+}
+
 export class DeskAquarium extends DeskPreview {
   readonly bot=new BoopBot()
+  readonly reader=new Object3D()
+  readonly terminal=collectionTerminal()
+  private readonly cabinets:ToyBatch
+  private readonly botPose=new Matrix4()
   readonly school=new ToyBatch([],true,false,8)
   readonly fishPositions=Array.from({length:8},()=>new Vector3())
   readonly knobs=Array.from({length:3},(_,i)=>new Vector3(Math.sin((i-1)*.321)*.265,.065,Math.cos((i-1)*.321)*.265))
@@ -23,7 +44,20 @@ export class DeskAquarium extends DeskPreview {
     this.name='Desk aquarium'
     this.bot.position.set(-.397,.246,-.01)
     this.bot.rotation.y=.27
-    this.add(this.bot,this.school)
+    this.reader.position.set(.409,.248,-.01)
+    this.reader.rotation.set(-.26,-.27,0,'YXZ')
+    // Keep the two pose nodes for hit testing, and draw both terminals and
+    // the opaque aquarium as a single mesh. Glass and swimming fish stay separate.
+    const robot=this.bot.body
+    this.bot.remove(robot)
+    this.remove(this.base)
+    this.cabinets=new ToyBatch([this.base.geometry,robot.geometry,this.terminal],false,false)
+    this.cabinets.material.defines.BOT_SCREEN=1
+    this.cabinets.material.uniforms.uFace=robot.material.uniforms.uFace!
+    this.cabinets.material.uniforms.uFaceAtlas=robot.material.uniforms.uFaceAtlas!
+    this.add(this.bot,this.reader,this.cabinets,this.school)
+    this.cabinets.pose(0,this.botPose)
+    this.updateCabinets()
   }
 
   fill(records:readonly CaughtFishInstance[], fedIds?:Readonly<Record<string,number>>) {
@@ -38,10 +72,20 @@ export class DeskAquarium extends DeskPreview {
     this.school.pack(models)
     this.count=records.length
   }
-  faceViewer(camera:Vector3,botAtRight:boolean) {
+  faceViewer(camera:Vector3) {
     this.rotation.y=Math.atan2(camera.x-this.position.x,camera.z-this.position.z)
-    this.bot.position.x=botAtRight?.397:-.397
-    this.bot.rotation.y=botAtRight?-.27:.27
+  }
+  readerScreen(out:Vector3){
+    return this.reader.localToWorld(out.set(0,0,.04))
+  }
+  private updateCabinets(){
+    this.bot.updateMatrix()
+    this.bot.body.updateMatrix()
+    this.cabinets.pose(1,this.botPose.multiplyMatrices(this.bot.matrix,this.bot.body.matrix))
+    this.reader.position.y=.248+.016*Math.sin(this.time*2.35+.85)
+    this.reader.rotation.z=.052*Math.sin(this.time*1.93)
+    this.reader.updateMatrix()
+    this.cabinets.pose(2,this.reader.matrix)
   }
   worldPoint(local:Vector3,out:Vector3){
     return out.copy(local).multiplyScalar(this.scale.x).applyQuaternion(this.quaternion).add(this.position)
@@ -51,6 +95,7 @@ export class DeskAquarium extends DeskPreview {
     if(!this.visible) return
     this.time+=dt
     this.bot.update(dt)
+    this.updateCabinets()
     // Counter-rotating loops in two water layers. Pair separation keeps
     // neighbouring specimens from travelling inside one another.
     for(let i=0;i<this.count;i++){

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星塘开洞 · M3.5 实拍图库</title>
+<link rel="icon" href="../../../pond.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--green:#146a66;--paper:#fffdf4;--ink:#1d4650;--yellow:#ffdc7b;--stroke:#c8e5de;--gray:#547074}
+body{margin:0;color:var(--ink);font:16px/1.53 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(112deg,#eefaf4,#fff7df)}
+a,button,select{cursor:pointer;font:inherit;color:inherit;font-weight:700;border:0;text-decoration:none}
+button,select,header a{padding:9px 16px;border-radius:16px;background:#e2f3ea}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #aa511b;outline-offset:3px}
+button:hover,a:hover{color:#0a605c;background:#cbece1}
+button[aria-pressed=true]{color:white;background:var(--green)}
+main{max-width:1530px;margin:auto;padding:20px clamp(15px,3vw,54px) 25px}
+header,.brand,nav,.controls,footer,.row,#eyes,.facts{display:flex;align-items:center;gap:12px}
+header,.controls,footer,.row{justify-content:space-between}
+header,.controls,nav,footer,.facts,.row{flex-wrap:wrap}
+.brand img{width:53px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2.4vw,31px);letter-spacing:.025em}
+header p,footer,.hint{color:var(--gray);font-size:14px}
+header a{background:var(--paper)}
+nav{gap:7px;margin:20px 0 16px}
+nav button{font-size:15px;min-height:44px}
+.grid{display:grid;grid-template-columns:245px minmax(0,1fr);gap:14px}
+#list,figure{border-radius:24px;background:var(--paper);border:1px solid var(--stroke);box-shadow:0 3px #8acbc736}
+#list{height:clamp(555px,76vh,1000px);overflow:auto;padding:9px;scrollbar-color:#b0d7d0 transparent}
+#list button{display:block;width:100%;margin-bottom:3px;background:transparent;text-align:left;border-radius:15px;padding:9px 11px;font-size:15px}
+#list button:hover{background:#e2f6ee}
+#list button[aria-current=true]{background:var(--yellow);color:#163941}
+#list span{display:block;font-size:12px;color:#46686b;font-weight:600;letter-spacing:.06em}
+figure{margin:0;align-self:start;padding:15px;min-width:0}
+.controls{margin-bottom:12px}
+h2{font-size:clamp(18px,2vw,24px)}
+#eyes{gap:4px;padding:3px;border-radius:16px;background:#e2f3ea}
+#eyes[hidden],#jump[hidden]{display:none}
+#eyes button{font-size:14px;padding:7px 13px;border-radius:13px}
+#stage{--H:clamp(360px,60vh,900px);display:grid;place-items:center;min-height:var(--H);border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#fff7dd,#c4efe8)}
+#crop{display:block;width:min(100%,calc(var(--H) * var(--aspect)));aspect-ratio:var(--aspect);overflow:hidden}
+#pic{display:block;width:100%;height:auto}
+#crop.left,#crop.right{width:min(100%,92vh,1000px)}
+#crop.left #pic,#crop.right #pic{width:200%}
+#crop.right #pic{transform:translateX(-50%)}
+#crop:hover{background:transparent}
+.row{margin-top:13px}
+.facts{gap:5px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.facts span{background:#f1f3e7;padding:4px 11px;border-radius:12px}
+#moment{font-weight:650;font-size:14px;color:var(--green);font-variant-numeric:tabular-nums}
+#moment:empty{display:none}
+#filename{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;display:block;padding:7px 0 0;color:var(--gray)}
+#raw{color:var(--green);font-size:14px;white-space:nowrap}
+#arrows{display:flex;align-items:center;gap:10px;font-weight:650;font-size:14px}
+#arrows button{padding:9px 16px;font-size:19px}
+#jump{display:none}
+footer{padding-top:16px}
+footer a{color:var(--green)}
+@media(max-width:850px){
+ main{padding-top:16px}
+ .grid{display:block}
+ #list{display:none}
+ #jump{display:block;width:100%;margin:12px 0;background:var(--paper);border:1px solid var(--stroke)}
+ #stage{--H:clamp(276px,48vh,640px);min-height:0}
+ nav{margin:14px 0 0;gap:5px}
+ button,header a,nav button{padding:8px 11px;font-size:14px}
+ .brand img{width:46px}
+ #arrows{width:100%;justify-content:space-between}
+ figure{padding:11px}
+ .row{gap:8px;margin-top:8px}
+ .facts span{font-size:12px;padding:5px 8px}
+ #eyes button{padding:7px 12px}
+ .controls{gap:8px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><img src="../../../pond.svg" alt=""><div><h1>星塘开洞 · 实拍图库</h1><p id="subtitle"></p></div></div>
+  <a href="../../M3_5_试玩手册.html">试玩手册 ↗</a>
+</header>
+<nav id="groups" aria-label="按内容筛选"></nav>
+<select id="jump" aria-label="跳到画面"></select>
+<div class="grid">
+  <aside id="list" aria-label="当前分组的全部画面"></aside>
+  <figure>
+    <div class="controls"><div><p id="mode" class="hint"></p><h2 id="title" aria-live="polite"></h2><p id="moment"></p></div>
+      <div id="eyes" hidden role="group" aria-label="双眼视图切换">
+        <button data-eye="both" aria-pressed="true">双眼</button>
+        <button data-eye="left" aria-pressed="false">左眼放大</button>
+        <button data-eye="right" aria-pressed="false">右眼放大</button>
+      </div>
+    </div>
+    <div id="stage"><a id="crop" target="_blank"><img id="pic" alt=""></a></div>
+    <div class="row"><div id="facts" class="facts"></div><a id="raw" target="_blank">打开原图 ↗</a></div>
+    <div class="row"><span id="filename"></span>
+      <div id="arrows"><button id="back" aria-label="上一张">←</button><span id="count"></span><button id="next" aria-label="下一张">→</button></div>
+    </div>
+  </figure>
+</div>
+<footer><span>可用 ← → 翻图。合成双眼使用浏览器模拟的手柄和头部姿态，浅色底衬托透明区域。读数为整帧采样。</span><a href="manifest.json">查看文件校验表 ↗</a></footer>
+</main>
+<script src="gallery.js"></script>
+<script>
+const q=id=>document.getElementById(id)
+const titles={
+  floor_pond:'开塘全景',underwater:'水下鱼群',side:'侧看洞口',drawing:'重画地板圈',desk_preview:'桌面定位',
+  sling_preview:'弹弓蓄力',sling_rim_aim:'强力落点预览',cast:'甩竿前挥',sling_bounce:'池沿回弹',splash:'浮标入水',bite:'咬钩时机',hook:'扬竿成功',
+  reel_near:'靠近轮轴',reel_locked:'锁定轮轴',reel_ratchet:'分段反馈',line_taut:'黄线预警',line_danger:'红线预警',reel_unwind:'反摇放线',reeling:'搏鱼收线',
+  fish_catch:'鱼甩至眼前',fish_close:'近看渔获',aquarium:'入缸',workshop:'啵啵商店',lock:'收藏锁',shop_food:'选购鱼食',shop_lures:'选购诱饵',shop_pass:'星际通行证',settle:'结算',
+  mobile:'手机主界面',mobile_workshop:'手机商店',mobile_food:'手机鱼食',mobile_pass:'手机通行证',mobile_gear:'手机改装',mobile_inspect:'手机赏鱼',mobile_tank:'手机收集台',
+  king_clue:'呆王鱼线索',p1_reef:'P1 蘑菇星湖',m3_morph:'原地切塘',p2_ramen:'P2 拉面浓汤池',p2_target:'P2 热泡金圈',p2_chopsticks:'P2 巨筷来袭',p2_stolen:'P2 渔获被夹走',
+  p3_cheese:'P3 芝士湾',p3_warn:'P3 太阳吸气',p3_scream:'P3 尖叫',m3_passport:'航线与印章',p4_rising:'P4 水球升起',p4_moon:'P4 月球坑',p4_target:'P4 空中瞄准',p4_pop:'P4 抛物线破泡',p4_obstacle:'P4 障碍物逼近',p4_boop:'P4 弹开烤面包机',
+  p5_tape:'P5 复古磁带',p5_reverse_reel:'P5 倒放收线',p5_fossil:'P5 悬挂鱼骨',p5_regrow:'P5 逆生长',p5_live:'P5 复活',p5_rewind:'P5 时光倒流',m3_mobile_moon:'手机月球坑',m3_mobile_pass:'手机航线',
+  oddity_tank:'缸中奇物',squeak:'捏响小黄鸡',angler:'迷你钓鱼人',angler_dive:'钓鱼人跳回洞里',mini_crown:'小金冠',giant_crown:'大金冠',
+  reader:'双终端收集台',market:'卖鱼与悬赏',food:'四种鱼食',lures:'六种诱饵',pass:'通行证',gear:'装备改装',dex:'双冠鱼鉴',entry:'鱼种详情',silhouettes:'剪影线索',oddities:'星际奇物',
+  assets:'玩具陈列',king:'歪皇冠呆王鱼',toaster:'烤面包机',p2:'拉面池鱼种',p3:'芝士湾鱼种',p4:'月球坑鱼种',p5:'倒带池鱼种',
+  pond:'地板开塘',desk:'空间收集台',fight:'收线搏鱼',pop:'提竿展示',unhook:'左手摘鱼',held:'握在手中',release:'缸口松开',tank:'游入鱼缸',confirm:'批量确认',
+  sling:'后拉蓄力',whip:'按住扳机前甩',near:'握住转盘',locked:'握稳停摇',ratchet:'首圈四次反馈',unwind:'主动放线',
+  right_bot:'右手指电脑',right_reader:'右手指圆屏',right_poke:'右手轻触',rod_return:'回到鱼塘',
+  ramen:'拉面池',sun:'芝士湾',moon:'月球坑',aim:'命中水球',boop:'击退障碍',rewind:'倒带时刻',
+  snap:'超速断线',tank_full:'八条满缸',residents:'重载缸鱼',ninth_fish:'第九条鱼',basket_and_tank:'鱼篓与鱼缸',confirm_sale:'出售确认',order_receipt:'完成悬赏',pass_eligible:'达到票价门槛',pass_stamp:'盖章完成',
+  chum_bubble_chum:'快咬粉',chum_calm_mint_drops:'稳线球',chum_giant_puff_treat:'大鱼粮',chum_rainbow_shiny_flakes:'闪光屑',upgraded:'升级后',all_lures:'买齐诱饵',upgrades_full:'双轨改装满级',
+  five_parts:'集齐五枚零件'
+}
+for(let n=1;n<=5;n++){
+  titles['p'+n+'_part']='P'+n+' 零件到手'
+  titles['pass_p'+n]='签发 P'+n+' 通行证'
+}
+const groups=[
+  ['抛竿与控线',/^(sim_(sling|cast|splash|bite|hook|reel|line)|synthetic_feel_)/],
+  ['双手交互',/^synthetic_(cards|projection)_/],
+  ['商店与鱼鉴',/^(desktop_|mobile_|synthetic_cards_)/],
+  ['五塘机关',/^(sim_(p[1-5]|m3_)|synthetic_tour_)/],
+  ['合成双眼',/^synthetic_/],
+  ['VR 客厅',/^synthetic_(vr|fallback)_/],
+  ['新档试玩',/^(voyage_|sim_(snap|tank_full|residents|ninth|basket|confirm|order|pass_|chum|upgraded|all_lures|upgrades))/],
+  ['玩具陈列',/^showcase_/],
+  ['全部',/.+/]
+]
+const shots=Object.entries(window.pondShots).map(([name,[w,h,dc,tri,fps,pond,note]])=>{
+  const stereo=name.startsWith('synthetic_'),vr=/^synthetic_(vr|fallback)_/.test(name)
+  const kind=stereo?(vr?'合成 VR':'合成 MR'):name.startsWith('voyage_')?'五塘实钓':w<h?'手机':'桌面'
+  const id=name.replace(/^(synthetic_\w+?_|[a-z]+_)/,'')
+  const title=titles[id]||name
+  const label=kind+(pond?' · P'+pond:'')
+  return {name,w,h,dc,tri,fps,stereo,title,label,note}
+})
+q('subtitle').textContent=shots.length+' 张原图 · 桌面、手机和合成双眼'
+let filtered=[],pos=0,eye='both'
+function eyeMode(which){
+  eye=which
+  const shot=filtered[pos]
+  const single=shot.stereo&&eye!=='both'
+  q('crop').className=single?eye:''
+  q('crop').style.setProperty('--aspect',shot.w/shot.h/(single?2:1))
+  for(const b of q('eyes').children)b.setAttribute('aria-pressed',b.dataset.eye===eye)
+}
+function show(index){
+  pos=(index+filtered.length)%filtered.length
+  const s=filtered[pos]
+  q('title').textContent=s.title
+  q('moment').textContent=s.note||''
+  q('mode').textContent=s.label+'　'+s.w+' × '+s.h
+  q('eyes').hidden=!s.stereo
+  eyeMode(eye)
+  q('pic').alt=s.label+' '+s.title
+  q('raw').href=q('crop').href=q('pic').src=s.name+'.png'
+  q('facts').innerHTML='<span>'+s.dc+' DC</span><span>'+s.tri.toLocaleString('en-US')+' TRI</span><span>'+s.fps+' FPS</span>'
+  q('filename').textContent=s.name+'.png'
+  q('count').textContent=(pos+1)+' / '+filtered.length
+  q('jump').selectedIndex=pos
+  const box=q('list')
+  for(const b of box.children)b.setAttribute('aria-current',b===box.children[pos])
+  const b=box.children[pos]
+  const top=b.getBoundingClientRect().top-box.getBoundingClientRect().top
+  if(top<0||top+b.offsetHeight>box.clientHeight)box.scrollTop+=top-box.clientHeight/2
+  history.replaceState(null,'','#'+s.name)
+}
+function group(index,selected){
+  filtered=shots.filter(s=>groups[index][1].test(s.name))
+  for(const b of q('groups').children)b.setAttribute('aria-pressed',b===q('groups').children[index])
+  const list=q('list'),jump=q('jump')
+  list.replaceChildren()
+  jump.replaceChildren()
+  filtered.forEach((s,i)=>{
+    const b=document.createElement('button')
+    b.innerHTML='<span>'+s.label+'</span>'+s.title
+    b.onclick=()=>show(i)
+    list.append(b)
+    jump.add(new Option(s.title+' · '+s.label))
+  })
+  show(Math.max(0,filtered.findIndex(s=>s.name===selected)))
+}
+groups.forEach(([label],idx)=>{
+  const b=document.createElement('button')
+  b.textContent=label
+  b.onclick=()=>group(idx)
+  q('groups').append(b)
+})
+for(const b of q('eyes').children)b.onclick=()=>eyeMode(b.dataset.eye)
+q('jump').onchange=e=>show(e.target.selectedIndex)
+q('next').onclick=()=>show(pos+1)
+q('back').onclick=()=>show(pos-1)
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT'||e.metaKey||e.altKey||e.ctrlKey)return
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault()
+    show(pos+(e.key==='ArrowRight'?1:-1))
+  }
+})
+const requested=location.hash.slice(1)
+const first=shots.some(s=>s.name===requested)?requested:'sim_sling_preview'
+group(groups.findIndex(([,pattern])=>pattern.test(first)),first)
+</script>
+</body>
+</html>

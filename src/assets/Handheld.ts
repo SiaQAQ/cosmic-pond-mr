@@ -14,8 +14,8 @@ export function toyMesh(parts:Parts) {
 
 /** Metres, origin at grip. A sealed two-tone cuff ends the silhouette. */
 export function glove(side:1|-1) {
-  const b=new Parts(true), l=side===-1
-  const x=l?.063:.032, z=l?-.034:0
+  const b=new Parts(true)
+  const x=.063,z=-.034
   b.ball(MINT,side*x,-.018,z,.044,.061,.041,10,6,0,0,0,side*.37)
   b.ball(MINT,side*(x-.024),-.018,z-.015,.049,.054,.03,8,5)
   b.stick(MINT,side*(x+.011),-.049,z+.001,side*(x+.04),-.084,z+.006,.036,.034,12)
@@ -23,17 +23,17 @@ export function glove(side:1|-1) {
   b.stick(CREAM,side*(x+.029),-.071,z+.002,side*(x+.05),-.1,z+.005,.046,.048,16)
   b.stick(0xf4dcb8,side*(x+.05),-.1,z+.005,side*(x+.053),-.105,z+.006,.048,.042,12)
   // Connect the fingertips behind the tuner, also visible with an open grip.
-  if(l) b.ball(MINT,.003,-.020,-.038,.059,.046,.026,8,5)
+  b.ball(MINT,-side*.003,-.020,-.038,.059,.046,.026,8,5)
   // Fingertips curl around the far side of the tuner or rod.
   for(let i=0;i<4;i++){
     const t=i===3?.86:1
-    const px=l?.049: -.013
-    b.ball(MINT,px,.012-.021*i,l?-.011:.01,.023*t,.0118*t,.018,8,5,0,.1,side*.52,.14*side)
+    const px=-side*.049
+    b.ball(MINT,px,.012-.021*i,-.011,.023*t,.0118*t,.018,8,5,0,.1,side*.52,.14*side)
   }
   b.ball(MINT,side*(x-.014),.018,z+.035,.02,.034,.018,9,5,0,.4,0,-side*.83)
-  b.ball(CREAM,side*(x-.022),.032,z+(l?.059:.044),.016,.023,.016,8,5,0,.28,0,-side*.91)
+  b.ball(CREAM,side*(x-.022),.032,z+.059,.016,.023,.016,8,5,0,.28,0,-side*.91)
   const mesh=toyMesh(b)
-  mesh.name=l?'Mint glove L':'Mint glove R'
+  mesh.name=side===-1?'Mint glove L':'Mint glove R'
   return mesh
 }
 
@@ -82,10 +82,11 @@ export function ToyFishingRod(stowed=true) {
     b.stick(teal,X,Y,Z,X+(x-X)*.13,Y+(y-Y)*.13,Z+(z-Z)*.13,R+.003,R+.004,6)
     if(i>1) b.ring(PINE,X-.011,Y-.006,Z,.012,.0027,.24,0,0,7,3)
   }
-  b.stick(PINE,-.081,.1,.015,.006,.1,.015,.024,.024,8)
-  for (const x of [-.079,-.027,-.008]) b.stick(CREAM,x-.004,.1,.015,x+.005,.1,.015,.036,.036,9)
-  b.stick(MINT,-.072,.1,.015,-.03,.1,.015,.026,.026,12,false,Paint.reel)
-  b.stick(GOLD,-.094,.1,.015,-.08,.1,.015,.012,.012,6)
+  // Centre the spool and handle on the same transform for magnetic grip.
+  crank.stick(PINE,.015,0,0,.102,0,0,.024,.024,8)
+  for (const x of [.017,.069,.088]) crank.stick(CREAM,x-.004,0,0,x+.005,0,0,.036,.036,9)
+  crank.stick(MINT,.024,0,0,.066,0,0,.026,.026,12,false,Paint.reel)
+  crank.stick(GOLD,.002,0,0,.016,0,0,.012,.012,6)
   crank.stick(0xa17668,0,0,0,0,-.038,.021,.006,.007,6,false)
   crank.stick(GOLD,-.035,-.038,.021,.006,-.038,.021,.011,.011,8)
   if(stowed) stowedBobber(b)
@@ -107,6 +108,15 @@ export class HeldTools {
   readonly handle=new Vector3()
   readonly rodPose=new Matrix4()
   private readonly still=new Matrix4()
+  private readonly grasp=new Matrix4()
+  private returnSpeed=0
+  private proximity=0
+  reelLocked=false
+  reelFlash=0
+  handMode=false
+  handMix=0
+  get spoolScale(){return 1+.28*this.proximity}
+
   private readonly localReel=new Matrix4()
   private readonly grip=new Matrix4()
   private readonly pivot=new Object3D()
@@ -153,13 +163,23 @@ export class HeldTools {
   }
   resolveRod(){
     this.right.updateMatrix()
-    this.pivot.rotation.set(this.lift,0,0)
+    this.pivot.rotation.set(this.lift-.51*this.handMix,0,0)
+    this.pivot.scale.setScalar(Math.max(.002,1-this.handMix))
     this.pivot.updateMatrix()
     this.rodPose.multiplyMatrices(this.right.matrix,this.pivot.matrix)
     this.tip.set(-.223+this.flex.x,.614-this.flex.y,-.477).applyMatrix4(this.rodPose)
     this.hub.set(-.096,.10,.015).applyMatrix4(this.rodPose)
   }
-  update(t:number) {
+  update(t:number,dt=1/72) {
+    this.proximity+=((this.cranking?1:0)-this.proximity)*(1-Math.exp(-dt*20))
+    this.reelFlash=Math.max(0,this.reelFlash-dt*5.7)
+    // Integrate in bounded substeps for a soft overshoot on return.
+    for(let rest=Math.min(.09,dt);rest>0;){
+      const h=Math.min(.008,rest)
+      this.returnSpeed+=((Number(this.handMode)-this.handMix)*560-this.returnSpeed*(this.handMode?43:32))*h
+      this.handMix+=this.returnSpeed*h
+      rest-=h
+    }
     const planet=this.tuner.planet
     this.leftBatch.material.uniforms.uStation!.value=this.station
     planet.rotation.y=t*.66+this.morphProgress*Math.PI*2
@@ -168,16 +188,23 @@ export class HeldTools {
     planet.updateMatrix()
     this.left.updateMatrix()
     this.resolveRod()
+    this.rod.reel.scale.set(1,this.spoolScale,this.spoolScale)
     this.rod.reel.rotation.x=this.wind
     this.rod.reel.updateMatrix()
     this.localReel.multiplyMatrices(this.pivot.matrix,this.rod.reel.matrix)
     this.handle.set(-.024,-.038,.021).applyMatrix4(this.localReel).applyMatrix4(this.right.matrix)
-    this.rightBatch.pose(0,this.still)
-    this.rightBatch.pose(1,this.pivot.matrix,0,0,this.rodTier)
-    this.rightBatch.pose(2,this.localReel,0,0,this.rodTier)
-    if(this.busy) this.rightBatch.hide(3)
+    const grip=1-Math.max(0,Math.min(1,this.handMix))
+    this.rightBatch.pose(0,this.grasp.makeTranslation(-.031*grip,0,.034*grip))
+    if(this.handMix>.986){
+      this.rightBatch.hide(1)
+      this.rightBatch.hide(2)
+    }else{
+      this.rightBatch.pose(1,this.pivot.matrix,0,0,this.rodTier)
+      this.rightBatch.pose(2,this.localReel,0,0,this.rodTier)
+    }
+    if(this.busy||this.handMix>.986) this.rightBatch.hide(3)
     else this.rightBatch.pose(3,this.pivot.matrix)
-    if(this.cranking){
+    if(this.reelLocked){
       // Magnetic coupling only offsets the visible glove. Actual controller
       // coordinates remain unchanged for the physical crank measurement.
       this.grip.copy(this.left.matrix).invert().multiply(this.right.matrix)

@@ -31,7 +31,7 @@ export function localHint(g:FishingSession){
       q.cue==='inhale'?(cast?'太阳要叫了，准备停摇':'装膨化芝士球，趁脸红投进金圈'):
       cast?'趁安静快收线':'太阳脸红时准备松手，尖叫时停摇'
     case MOON:return cast?q.cue==='incoming'?(g.xr?'左扳机瞄准烤面包机，弹开它！':'点烤面包机或按 Q，弹开它！'):'':
-      g.xr?'右扳机瞄准水球，左扳机弹开烤面包机':'点空中水球破泡钓鱼　·　点烤面包机弹开'
+      g.xr?'抬竿蓄力，金圈亮起时松手破泡':'按住瞄准水球　·　出现金圈就松手'
     case TAPE:return q.timeReversed?'松线或反向摇轮，鱼会自己靠近':
       cast?'正放中，正常收线':'挂复古 5 号电池，投进磁带旁的金圈'
     default:return ''

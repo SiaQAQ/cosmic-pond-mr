@@ -2,6 +2,7 @@ import {
   BAIT_IDS, PERF_BUDGETS, POND_WORLD_IDS, createInitialCosmicPondSave, type BaitId,
   type CaughtFishInstance, type CosmicPondSaveV1,
 } from '../types/contracts'
+import type { DexLog } from '../types/contracts-m35'
 import { QUIRKS, TAPE, newVoyage, type Voyage } from '../gameplay/Voyage'
 import { SPECIES } from '../gameplay/Angling'
 import { currentOrder, newShop } from '../gameplay/BoopMart'
@@ -18,6 +19,7 @@ export const EMPTY_BUFFS:FoodBuffs={frenzy:0,legend:0,oddity:0}
  * (including duplicates), special food buffs, and fed growth levels without
  * changing the frozen public contract. */
 export interface SaveData extends CosmicPondSaveV1 {
+  readonly dex:DexLog
   readonly voyage:Voyage
   readonly shop:ShopSaveExtension
   readonly m2:{
@@ -30,7 +32,7 @@ export interface SaveData extends CosmicPondSaveV1 {
 }
 export const SAVE_KEY='cosmic-pond-mr.v1'
 export const freshSave=():SaveData=>({
-  ...createInitialCosmicPondSave(),voyage:newVoyage(),shop:newShop(createInitialCosmicPondSave()),m2:{tank:[],pending:null,baits:['gummy_worm'],foodBuffs:EMPTY_BUFFS,fedIds:{}},
+  ...createInitialCosmicPondSave(),dex:{schema:1,smallestKg:{},historical:[]},voyage:newVoyage(),shop:newShop(createInitialCosmicPondSave()),m2:{tank:[],pending:null,baits:['gummy_worm'],foodBuffs:EMPTY_BUFFS,fedIds:{}},
 })
 function record(v:unknown):v is Record<string,unknown> {
   return typeof v==='object' && v!==null && !Array.isArray(v)
@@ -67,6 +69,35 @@ function validShop(v:SaveData,ids:Set<string>):ShopSaveExtension|null {
   return s
 }
 
+/** Pre-M3.5 saves did not track minimum weights. Preserve every original
+ * instance and count. Label incomplete histories instead of fabricating
+ * measurements for fish already sold. The suspended P5 bone is not a catch. */
+function dexLog(v:SaveData,voyage:Voyage):DexLog|null {
+  if(v.dex!==undefined){
+    const d=v.dex
+    if(!record(d)||d.schema!==1||!record(d.smallestKg)||!Array.isArray(d.historical)
+      ||!d.historical.every(id=>SPECIES.has(id))
+      ||!Object.entries(d.smallestKg).every(([id,n])=>SPECIES.has(id)
+        &&typeof n==='number' && Number.isFinite(n) && n>0 && n<1000))return null
+    return d
+  }
+  const smallestKg:Record<string,number>={}
+  const ids=new Map<string,Set<string>>(),fed=new Set<string>()
+  const records=[...v.m2.tank,...v.shop.basket,...Object.values(v.bestCatchBySpecies)]
+  if(v.m2.pending && !voyage.bone)records.push(v.m2.pending)
+  for(const f of records){
+    const id=f.speciesId
+    if(f.instanceId===voyage.bone || !v.dexCatchCounts[id])continue
+    smallestKg[id]=Math.min(smallestKg[id]??Infinity,f.weightKg)
+    if(!ids.has(id))ids.set(id,new Set())
+    ids.get(id)!.add(f.instanceId)
+    if(v.m2.fedIds?.[f.instanceId])fed.add(id)
+  }
+  const historical=Object.keys(v.dexCatchCounts).filter(id=>
+    fed.has(id) || (ids.get(id)?.size??0)<v.dexCatchCounts[id]!)
+  return {schema:1,smallestKg,historical}
+}
+
 function complete(v:SaveData):SaveData|null{
   const {m2,shop}=v,selected=POND_WORLD_IDS.indexOf(v.selectedPond)
   // M2.5 charged for the second ticket, but did not ship that level. Treat
@@ -95,7 +126,9 @@ function complete(v:SaveData):SaveData|null{
   }
   if(total!==shop.ordersCompleted || (v.voyage!==undefined && voyage.partial[selected]!==shop.orderProgress)
     || !Object.entries(voyage.stamps).every(([k,n])=>SPECIES.has(k) && integer(n,0,127)))return null
-  return {...v,unlockedPonds,voyage,shop:{...shop,orderProgress:voyage.partial[selected]!}}
+  const dex=dexLog(v,voyage)
+  if(!dex)return null
+  return {...v,dex,unlockedPonds,voyage,shop:{...shop,orderProgress:voyage.partial[selected]!}}
 }
 
 export function parseSave(text:string):SaveData|null {

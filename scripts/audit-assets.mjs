@@ -1,5 +1,6 @@
 import { createServer } from 'vite'
-import { readdir, stat, readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { readdir, stat, readFile, mkdir, writeFile } from 'node:fs/promises'
 import { join, extname } from 'node:path'
 import assert from 'node:assert/strict'
 
@@ -24,8 +25,10 @@ function stats(...models) {
   })
   return {triangles,calls}
 }
+const measurements={}
 function check(label,count,limit) {
   assert(Number.isFinite(count) && count>0 && count<=limit,label+' exceeds budget: '+count+'/'+limit)
+  measurements[label]={count,limit}
   console.log('PASS',label,count+'/'+limit)
 }
 async function sizeOf(dir){
@@ -42,6 +45,8 @@ async function sizeOf(dir){
 }
 try {
   const {PERF_BUDGETS:B,FISH_CATALOG_SUMMARY,POND_WORLD_IDS}=await load('types/contracts')
+  const {M35_LIMITS}=await load('types/contracts-m35')
+  const {BoopBot}=await load('assets/BoopBot')
   const {HeldTools,glove,ToyFishingRod}=await load('assets/Handheld')
   const {ProceduralToyFishBuilder}=await load('assets/ProceduralToyFishBuilder')
   const {Drawing}=await load('spatial/Drawing')
@@ -58,10 +63,29 @@ try {
   game.body.use(FISH_CATALOG_SUMMARY.reduce((a,b)=>ProceduralToyFishBuilder(a).index.count>ProceduralToyFishBuilder(b).index.count?a:b))
   const play=[pond,desk,guide,left,right,game.world,ui]
   const room=new LivingRoom()
+  assert.equal(stats(room).calls,2,'one floor and one furnished room with ceiling')
+  assert.equal(stats(game.market.mesh).calls,1,'market and dex must share one quad')
+  const sheet=game.market.mesh.material.uniforms.uSheet.value.image
+  check('Shared BoopMart and dex canvas (px)',Math.max(sheet.width,sheet.height),512)
+  // The UI pages sample four local colour + alpha atlases in HTML and
+  // draw the same portraits onto uSheet. Check their actual WebP headers.
+  const sourceSheets=(await readdir('src/interface')).filter(file=>/^fish-\d+\.webp$/.test(file)).sort()
+  assert.equal(sourceSheets.length,Math.ceil(FISH_CATALOG_SUMMARY.length/9))
+  for(const name of sourceSheets){
+    const data=await readFile(join('src/interface',name))
+    assert.equal(data.toString('ascii',8,16),'WEBPVP8X')
+    assert(data[20]&16,name+' needs transparency')
+    const width=data.readUIntLE(24,3)+1,height=data.readUIntLE(27,3)+1
+    assert.equal(width,height)
+    assert.equal(width%3,0)
+    check(name+' (px)',width,512)
+  }
   for (const [label,model,max] of [
     ['Left glove',glove(-1),850],['Right glove',glove(1),850],
-    ['Planet tuner',tuner.root,800],['Rod',ToyFishingRod().root,950],['Reef incl. fish',pond,16000],['Desk assembly',new DeskPreview(),1800],['BoopBot',desk.bot,700],
+    ['Planet tuner',tuner.root,800],['Rod',ToyFishingRod().root,950],['Reef incl. fish',pond,16000],['Desk assembly',new DeskPreview(),1800],['BoopBot',new BoopBot(),700],
   ]) check(label,stats(model).triangles,max)
+  check('Desk + reader',stats(new DeskPreview()).triangles+desk.terminal.index.count/3,1800)
+  assert.equal(stats(desk).calls,3,'shared base and terminals, fish, glass')
   // Include both the packed stowed part (hidden when fishing) and the
   // moving float plus all 11 ribbon segments in the 950-triangle limit.
   check('Packed rod + both floats + working line',stats(ToyFishingRod().root,game.rig).triangles,950)
@@ -86,7 +110,7 @@ try {
     check(stage+' pond incl. actors and full school',stats(pond,game.actors).triangles,16000)
     for(const [name,models] of [['MR',play],['VR fallback',[...play,room]]]){
       const {triangles,calls}=stats(...models)
-      check(stage+' '+name+' stereo calls',calls*2,B.MR_MAX_DRAW_CALLS)
+      check(stage+' '+name+' stereo calls',calls*2,name==='MR'?M35_LIMITS.mr:M35_LIMITS.vr)
       check(stage+' '+name+' stereo triangles',triangles*2,B.MR_MAX_TRIANGLES)
     }
   }
@@ -96,4 +120,8 @@ try {
   check('All dist bytes',await sizeOf('dist'),B.MAX_TOTAL_ASSET_BYTES)
   const pkg=JSON.parse(await readFile('package.json','utf8'))
   assert.deepEqual(Object.keys(pkg.dependencies),['three'])
+  const offlineSHA256=createHash('sha256').update(await readFile('dist/星塘开洞.html')).digest('hex')
+  await mkdir('docs/captures/m35',{recursive:true})
+  const report={offlineSHA256,limits:M35_LIMITS,measurements}
+  await writeFile('docs/captures/m35/assets.json',JSON.stringify(report,null,2)+'\n')
 } finally { await vite.close() }

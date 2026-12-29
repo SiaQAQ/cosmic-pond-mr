@@ -111,6 +111,7 @@ export class ComicBubblePopFX {
           float k=tileInfo.x,a=tileInfo.w;
           vUV=(vec2(mod(k,2.),3.-floor(k*.5))+uv)*vec2(.5,.25);
           vAlpha=tileInfo.z;
+          if(k==14.){vUV.x=a;a=0.;}
           vPoint=position.xy*2.;
           vPaint=vec4(paint,k);
           vec4 mv=modelViewMatrix*vec4(instanceMatrix[3].xyz,1.);
@@ -174,7 +175,25 @@ export class ComicBubblePopFX {
             col*=c.rgb;
           }else{
             float r=length(vPoint);
-            if(k<10.){
+            if(k==14.){
+              // A left-hand circular power meter anchored beside the spool.
+              float u=(atan(vPoint.y,-vPoint.x)+1.24)/2.48;
+              float d=abs(r-.78);
+              float ang=2.48*vUV.x-1.24;
+              float bead=length(vPoint-vec2(-cos(ang),sin(ang))*.78);
+              float fill=1.-smoothstep(.030,.064,d);
+              float core=1.-smoothstep(.072,.11,bead);
+              float band=step(0.,u)*step(u,1.);
+              float tick=step(.93,cos(25.13274*u));
+              col=mix(vec3(.03,.095,.15),mix(vec3(.65,.8,.82),col,step(u,vUV.x)),fill*band);
+              col=mix(col,vec3(1.),max(tick*fill*band*.8,core));
+              alpha*=max(band*(1.-smoothstep(.069,.103,d))*.92,1.-smoothstep(.11,.135,bead));
+            }else if(k==15.){
+              float d=length(vec2(max(0.,abs(vPoint.x)-.40),vPoint.y));
+              col=mix(col,vec3(.07,.22,.33),smoothstep(.23,.41,d)*.51);
+              col=mix(col,vec3(1.),.43*(1.-smoothstep(.07,.19,d)));
+              alpha*=1.-smoothstep(.35,.47,d);
+            }else if(k<10.){
               float d=abs(r-.84);
               float ring=1.-smoothstep(.021,.052,d);
               if(k==9.) ring*=smoothstep(-.4,.15,cos(atan(vPoint.y,vPoint.x)*17.));

@@ -275,7 +275,7 @@ describe('M3 staging, travel and recovery',()=>{
     g.cast()
     for(let i=0;i<420&&g.engine.getPhase()!=='bite_window';i++)run(1)
     expect(g.hook()).toBe(true)
-    run(210)
+    run(285)
     expect(g.body.phase).toBe('snatched')
     expect(g.body.mesh.material.stencilWrite).toBe(false)
     expect(g.grab()).toBe(false)
@@ -293,6 +293,10 @@ describe('M3 staging, travel and recovery',()=>{
     const dir=b.center.clone().sub(eye).normalize()
     expect(dir.y).toBeGreaterThan(0)
     g.charge()
+    for(let i=0;i<97&&g.aimedOrb<0;i++){
+      g.aimCast(eye,dir)
+      run(1)
+    }
     g.cast(eye,dir)
     expect(b.held).toBe(true)
     const fixed=b.center.clone()
@@ -318,8 +322,16 @@ describe('M3 staging, travel and recovery',()=>{
     run(332)
     const b=g.rules.orbs[index]!,camera=g.camera.position
     camera.set(1.02,1.32,-1.23)
+    g.tools.right.position.copy(camera).add(new Vector3(-.2,-.37,.22))
+    g.tools.right.quaternion.setFromUnitVectors(new Vector3(0,0,-1),b.center.clone().sub(camera).normalize())
+    g.tools.right.rotateX(-.65)
     g.charge()
-    expect(g.cast(camera,b.center.clone().sub(camera).normalize())).toBe(true)
+    for(let i=0;i<111&&g.aimedOrb!==index;i++){
+      g.aimCast(camera,b.center.clone().sub(camera).normalize())
+      run(1)
+    }
+    expect(g.aimedOrb).toBe(index)
+    expect(g.cast()).toBe(true)
     run(53)
     expect(g.engine.orbIndex).toBe(index)
     expect(g.body.mesh.geometry.name).toBe(index?'toast_squid':'orbit_goldfish')
@@ -338,6 +350,12 @@ describe('M3 staging, travel and recovery',()=>{
     expect(b.visible).toBe(true)
     expect(b.center.y).toBeLessThan(.25)
     g.charge()
+    for(let i=0;i<97&&g.aimedOrb<0;i++){
+      g.aimCast(eye,b.center.clone().sub(eye).normalize())
+      run(1)
+    }
+    expect(g.aimedOrb).toBe(0)
+    expect(b.center.y).toBeLessThan(.45)
     expect(g.cast(eye,b.center.clone().sub(eye).normalize())).toBe(true)
     run(60)
     expect(g.engine.orbIndex).toBe(0)

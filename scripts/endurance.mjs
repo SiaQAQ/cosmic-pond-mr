@@ -27,7 +27,11 @@ export async function endurance({visit,page,read,shoot,c,width,height}){
     if((await read()).desk) await page.click('#stow')
     const clue=(await game()).kingReady
     if(clue) summary.clue=true
-    await page.mouse.click(...screen(clue?[.57*1.07,0,-.19*1.07]:[-.41,0,-.256]))
+    await page.mouse.move(...screen(clue?[.57*1.07,0,-.19*1.07]:[-.41,0,-.256]))
+    await page.mouse.down()
+    await phase('charging_cast')
+    await page.waitForFunction(()=>window.pondReport().game.charge>=.47)
+    await page.mouse.up()
     await phase('bite_window')
     if(clue) assert((await game()).kingStrike,'cast into the gold ring did not attract the king')
     await page.keyboard.press('Space')
@@ -93,16 +97,42 @@ export async function endurance({visit,page,read,shoot,c,width,height}){
     assert((await game()).auto)
   }
   const crank=async(fast)=>{
-    const point=i=>[width/2+118*Math.cos(i),height/2+118*Math.sin(i)]
+    const start=await game(),[x,y]=screen(start.crankHub)
+    const point=i=>[x+83*Math.cos(i),y+83*Math.sin(i)]
     await page.mouse.move(...point(0))
     await page.mouse.down()
-    for(let i=1;i<=640;i++){
-      await page.mouse.move(...point(i*(fast?.76:.111)))
+    // Use real pointer travel time. A rounded animation timestamp can
+    // alternate between zero and a double-sized step on a 60 Hz display.
+    let last=performance.now(),angle=0,resting=false,restTime=0,rests=0
+    for(let i=0;i<1800;i++){
       const s=await game()
-      if(s.phase!=='reeling_fight') break
-      if(!fast) await page.waitForTimeout(13)
+      if(s.phase!=='reeling_fight')break
+      const now=performance.now()
+      if(s.gimmick.elapsed-start.gimmick.elapsed>21)throw Error('manual winding stalled at '+s.progress)
+      // A person stops to slacken the line and resumes in the safe
+      // colour. A single cut-off made the mouse stutter on/off at 60 Hz.
+      if(!fast && s.tension>=.71 && !resting){resting=true;rests++}
+      else if(s.tension<=.43)resting=false
+      if(resting)restTime+=(now-last)*.001
+      else{
+        angle+=Math.min(.95,(now-last)*.001*(fast?18:2*Math.PI))
+        await page.mouse.move(...point(angle))
+      }
+      last=now
+      await page.waitForTimeout(11)
     }
     await page.mouse.up()
+    const result=await game()
+    assert.equal(result.phase,fast?'line_snapped':'popped_into_room')
+    assert(result.ratchets>0)
+    if(!fast){
+      summary.manualRests=rests
+      summary.manualRestSeconds=restTime
+      summary.manualTarget=start.requiredTurns
+      summary.manualTurns=angle/(Math.PI*2)
+      summary.manualSeconds=result.gimmick.elapsed-start.gimmick.elapsed
+      summary.manualRatchets=result.ratchets
+    }
   }
   await visit('sim=1')
   assert.equal((await game()).coins,0)
@@ -133,6 +163,8 @@ export async function endurance({visit,page,read,shoot,c,width,height}){
   await crank(false)
   const first=await landed()
   summary.manual=true
+  summary.manualSpecies=first.species
+  console.log('Manual reel',first.species,summary.manualTurns,'turns',summary.manualSeconds,'s',summary.manualRatchets,'clicks')
   // Drag the actual suspended fish. Crossing the drag threshold brings
   // the aquarium into reach, so the drop only needs one pointer gesture.
   const start=screen((await game()).position)
@@ -163,9 +195,9 @@ export async function endurance({visit,page,read,shoot,c,width,height}){
   }
   await shot('sim_tank_full',850)
   await page.click('#shop')
-  assert.equal(await page.locator('#residents [data-fish]').count(),4)
+  assert.equal(await page.locator('#residents [data-fish]').count(),6)
   await page.click('[data-turn="1"]')
-  assert.equal(await page.locator('#residents [data-fish]').count(),4)
+  assert.equal(await page.locator('#residents [data-fish]').count(),2)
   await page.click('[data-turn="-1"]')
   await page.click('[data-lock][data-row="0"]')
   assert.equal((await game()).quote.count,7)

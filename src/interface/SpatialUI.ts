@@ -1,5 +1,5 @@
 import { Group, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three'
-import { BOT, TANK, FIRST_FISH, type FishingSession } from '../gameplay/FishingSession'
+import { BOT, TANK, DEX, FIRST_FISH, type FishingSession } from '../gameplay/FishingSession'
 import { BAITS, ROD_UPGRADES, SPECIES, STAGE_BY_ID, TUNER_UPGRADES } from '../gameplay/Angling'
 import { titleOf } from '../gameplay/Voyage'
 import { localHint,stationCue } from './WorldHints'
@@ -107,18 +107,23 @@ export class SpatialUI extends Group {
     const g=this.game,f=g.engine,w=g.workshop,s=w.state,over=g.hover,h=g.catchRecord
     const q=g.rules
     if(f.getPhase()==='reeling_fight'){
-      if(q.cue==='scream')this.message('尖叫！松手')
+      if(g.reelState==='release') this.message('放线中')
+      else if(q.cue==='scream')this.message('尖叫！松手')
       else if(g.visual==='danger') this.message('快断了！松一松')
+      else if(g.reelState==='near') this.message('握住转盘')
       else if(g.xr&&q.cue==='incoming')this.message('左扳机弹开！')
       else if(g.xr&&q.cue==='contest')this.message('筷子来了，快摇！')
       else if(g.xr&&q.cue==='reverse')this.message('◀◀ 松线或反摇')
       else if(g.xr&&q.cue==='inhale')this.message('准备停摇')
       else if(g.visual==='taut') this.message('线绷紧了')
+      else if(g.tools.reelLocked)this.message(g.reelState==='locked'?'已握住 · 转一圈':f.struggling?'鱼在发力':'趁现在收线')
+      else if(g.xr&&!g.motorHeld&&!g.auto)this.message('左手靠近摇轮','或按右手 A 键收线')
       return
     }
     if(!g.xr) return
+    if(g.tools.cranking&&f.getPhase()==='idle')return this.message(g.tools.reelLocked?'已握住':'握住转盘')
     switch(f.getPhase()){
-      case 'charging_cast':return g.aimedOrb>=0?this.message('瞄准水球啦！','松开右扳机破泡'):this.message('松开右扳机抛竿','星星标出落点，轻轻一甩就好')
+      case 'charging_cast':return g.aimedOrb>=0?this.message('瞄准水球啦！','松开右扳机破泡'):f.flight.rim?this.message('将碰到池沿','稍等力度回落'):this.message('后拉加力 · 松手抛竿','看准星星，也可以向前甩')
       case 'bobber_flying':
       case 'waiting_bite':return this.message('等浮标下沉','咬钩时右手轻抬　·　B 收钩')
       case 'bite_window':return this.message('咬钩啦！','轻抬右手，或按右扳机扬竿')
@@ -155,7 +160,8 @@ export class SpatialUI extends Group {
       const item=w.tank[over-FIRST_FISH]
       if(item) return this.message(SPECIES.get(item.speciesId)!.nameZh,'按左侧握键从缸里抓起　·　点小电脑卖鱼')
     }
-    if(over===BOT) return this.message('啵啵电脑商店　★ '+s.starCoins,'左扳机点开商店　·　也可轻戳屏幕')
+    if(over===DEX)return this.message('宇宙鱼鉴','任一扳机打开 · 也可以轻戳')
+    if(over===BOT) return this.message('啵啵电脑商店　★ '+s.starCoins,'任一扳机打开 · 也可以轻戳')
     if(over===TANK) return this.message('水族台 '+w.tank.length+' / 8　★ '+s.starCoins,'点小电脑卖鱼　·　彩钮改装换饵')
     if(g.draw.pond.travelling)return this.message('正在换星')
     if(f.kingReady) return this.message('呆王鱼出现了！','抛到紫蘑菇旁的金圈，呆王必咬')
@@ -204,11 +210,16 @@ export class SpatialUI extends Group {
     const sign=this.sign,fight=f.getPhase()==='reeling_fight'
     const q=g.rules.cue
     const warn=q==='scream'||g.xr&&(q==='inhale'||q==='reverse'||q==='contest'||q==='incoming')
-    sign.visible=!g.xrMarketOpen && (fight?g.hot||warn:g.xr && !g.body.transferring && g.body.phase!=='leaping')
+    const nearReel=g.tools.cranking && !g.hot && !warn
+    sign.visible=!g.xrMarketOpen && (fight?g.hot||warn||g.tools.cranking||g.reelState==='release'||g.xr&&!g.motorHeld&&!g.auto:g.xr && !g.body.transferring && g.body.phase!=='leaping')
     if(sign.visible){
       this.normalAxis.set(0,1,0).applyQuaternion(c.quaternion)
       sign.quaternion.copy(c.quaternion)
-      if(fight){
+      if(nearReel && (fight||f.getPhase()==='idle')){
+        const width=Math.max(.15,Math.min(.38,g.tools.hub.distanceTo(c.position)*.34))
+        sign.position.copy(g.tools.hub).addScaledVector(this.normalAxis,.115* g.tools.spoolScale)
+        sign.scale.set(width,width*.281,1)
+      }else if(fight){
         const i=21
         sign.position.fromArray(f.nodes,i)
         const depth=sign.position.distanceTo(c.position)

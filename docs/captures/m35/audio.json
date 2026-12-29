@@ -1,0 +1,51 @@
+{
+  "browser": "159.0.8154.113",
+  "offlineSHA256": "9abc9b8a60ebc96e7d65ad8c1426476605f92b1baec1a5f7ccfd3990b85521df",
+  "source": "offline HTML",
+  "method": "AnalyserNode sample peaks at final gain",
+  "eligibleFixture": [
+    "stamp",
+    "sprinkle"
+  ],
+  "worldFixtures": [
+    3,
+    4,
+    5
+  ],
+  "handFixture": "rubber_carp",
+  "buses": 1,
+  "sampleRate": 44100,
+  "overall": 0.11080937087535858,
+  "matchedReversal": 23109,
+  "quietBeforeUnwind": 0,
+  "peaks": {
+    "open": 0.06081609055399895,
+    "slingshot_charge": 0.015057969838380814,
+    "cast": 0.04277774691581726,
+    "splash": 0.11066567897796631,
+    "bite": 0.05787502974271774,
+    "hook": 0.06659115850925446,
+    "ratchet": 0.05053085461258888,
+    "unwind": 0.03171398118138313,
+    "strain": 0.05870802327990532,
+    "motor": 0.0499739833176136,
+    "pop": 0.09167985618114471,
+    "unhook": 0.10179223120212555,
+    "tank": 0.1081138551235199,
+    "market": 0.04426698014140129,
+    "take": 0.07031857967376709,
+    "basket": 0.044845957309007645,
+    "sale": 0.06524516642093658,
+    "mutedCastAndSplash": 0,
+    "unmute": 0.053179383277893066,
+    "soft_rim": 0.036140479147434235,
+    "stamp": 0.09662596881389618,
+    "sprinkle": 0.06387729197740555,
+    "inhale": 0.06180231273174286,
+    "scream": 0.0664718747138977,
+    "boop_wave": 0.07271184027194977,
+    "forward_gibberish": 0.04437487572431564,
+    "reverse": 0.09554487466812134,
+    "squeeze_chicken": 0.05695610120892525
+  }
+}

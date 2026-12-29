@@ -2,24 +2,21 @@ import type { BaitId, CaughtFishInstance, FishingPhase, FishSpeciesDef, IFishing
   PondGimmickSnapshot, PondWorldId, UpgradeTier, Vec3Tuple } from '../types/contracts'
 import { BAITS, HOME, HOME_FISH, chooseSpecies, lineShake, pondFish } from './Angling'
 import { MOON, RAMEN, SUN, TAPE, classifyQuirk, sizeClass, scaleFor } from './Voyage'
-import { HOT_RADIUS, HOT_X, HOT_Z, SUN_RADIUS, SUN_X, SUN_Z, TAPE_RADIUS, TAPE_X, TAPE_Z } from './PondGimmicks'
+import { type AirPocket, ESCAPE_AT, HOT_RADIUS, HOT_X, HOT_Z, SUN_RADIUS, SUN_X, SUN_Z, TAPE_RADIUS, TAPE_X, TAPE_Z } from './PondGimmicks'
 import type { ChumId } from '../types/contracts-shop'
 
+import type { Point } from '../types/contracts-m35'
+import { Slingshot, drawPower } from './Slingshot'
+export { WATER_DEPTH } from './Slingshot'
+export type { Point } from '../types/contracts-m35'
 const TAU=Math.PI*2
-export const WATER_DEPTH=.09
 export const FLICK_SPEED=.5
-export const REEL_ATTACH_DISTANCE=.25
+export const REEL_ATTACH_DISTANCE=.28
 export const NODES=12
 export const LIFT_SPEED=.35
 export const KING_X=.57, KING_Z=-.19, KING_ZONE=.235
 export const SONAR_X=-.39, SONAR_Z=-.245
-export type Point=[number,number,number]
 export function clamp(n:number,min=0,max=1) {return Math.max(min,Math.min(max,n))}
-/** Shared radius limit for the visible landing spot and the actual cast. */
-export function castScale(radius:number,tier:UpgradeTier,x:number,z:number){
-  const reach=radius*(tier>=2?.846:.78),range=Math.hypot(x,z)
-  return !Number.isFinite(range)?0:range>reach?reach/range:1
-}
 export function crankTurn(previous:number,now:number) {
   return Math.atan2(Math.sin(now-previous),Math.cos(now-previous))
 }
@@ -32,13 +29,27 @@ export class FishingLoopEngine implements IFishingLoopEngine {
   readonly target:Point=[0,0,0]
   readonly pond:Point=[0,0,0]
   readonly tip:Point=[0,0,0]
-  private readonly origin:Point=[0,0,0]
+  readonly flight=new Slingshot()
+  drawBack=0
+  bumpedRim=false
+  get flightFraction(){return clamp(this.phaseTime/this.flight.duration)}
   private readonly random:()=>number
   private phase:FishingPhase='idle'
   private tension=0
   private chargeTime=0
   private delta=0
-  private reverseDelta=0
+  private clutch=false
+  private brake=0
+  signedTurns=0
+  struggling=false
+  payingOut=false
+  get period(){return this.pullSeconds+clamp(2.94-.61*this.fish.fightStrength,2.06,2.94)}
+  get pullSeconds(){return clamp(1.54+.26*this.fish.fightStrength,1.55,1.97)}
+  get requiredTurns(){
+    const f=this.fish,strong=f.fightStrength
+    const base=f.rarity==='legendary'?9.08+.74*strong:f.rarity==='rare'?8.55+.72*strong:6.78+.78*strong
+    return base*(this.rodTier===4?.974:1)*(this.chum==='calm_mint_drops'?.976:1)
+  }
   orbIndex=-1
   hotCatch=false
   sunCatch=false
@@ -51,7 +62,6 @@ export class FishingLoopEngine implements IFishingLoopEngine {
   private elapsed=0
   private lineBow=0
   private lineSpeed=0
-  private flightDuration=.56
   private biteAt=0
   get waitForBite(){return this.biteAt}
   chum?:ChumId
@@ -90,7 +100,7 @@ export class FishingLoopEngine implements IFishingLoopEngine {
     this.cancel()
     this.moveTo('popped_into_room')
   }
-  get charge(){return clamp(this.chargeTime/.86)}
+  get charge(){return this.phase==='charging_cast'?drawPower(this.chargeTime,this.drawBack):this.castPower}
   get biteRemaining(){return this.phase==='bite_window'?clamp(1-this.phaseTime/this.biteDuration):0}
   get attached(){return this.phase==='bobber_flying'||this.phase==='waiting_bite'||this.phase==='bite_window'||this.phase==='reeling_fight'}
   private moveTo(next:FishingPhase) {
@@ -106,37 +116,36 @@ export class FishingLoopEngine implements IFishingLoopEngine {
   }
   chargeCast() {
     if(this.phase!=='idle') return false
-    this.chargeTime=0
-    this.missed=false
+    this.chargeTime=this.drawBack=0
+    this.missed=this.bumpedRim=false
     this.moveTo('charging_cast')
     return true
   }
   cancel(){
     this.candidate=null
     this.kingStrike=this.shiny=this.stolen=this.hotCatch=this.bone=this.sunCatch=this.lastReverse=false
-    this.reverseDelta=0
+    this.resetReel()
     this.orbIndex=-1
     this.chum=undefined
     this.motor=this.missed=this.braced=false
-    this.chargeTime=this.tension=this.progress=this.delta=this.reelSpeed=this.castPower=0
+    this.bumpedRim=false
+    this.drawBack=this.chargeTime=this.tension=this.progress=this.delta=this.reelSpeed=this.castPower=0
     this.moveTo('idle')
   }
-  /** The line always lands inside the pond, including when aiming at the
-   * horizon or when the hand barely moves. Motion controls the arc. */
-  castLine(rodTipPos:Vec3Tuple,targetWaterPos:Vec3Tuple,worldId:PondWorldId,flickSpeed=0,
-    rules?:PondGimmickSnapshot,orb=-1) {
+  /** targetWaterPos is a neutral sight, not a prescribed endpoint. The
+   * same solve is used at release as when displaying the previous frame. */
+  castLine(rodTipPos:Vec3Tuple,targetWaterPos:Vec3Tuple,worldId:PondWorldId,
+    power=this.phase==='charging_cast'?this.charge:.5,rules?:PondGimmickSnapshot,pockets?:AirPocket[]){
     if(this.phase!=='charging_cast' && this.phase!=='idle') return
     this.worldId=worldId
-    this.castPower=clamp(.24+this.charge*.5+.35*clamp(flickSpeed/FLICK_SPEED))
-    const dx=targetWaterPos[0]-this.pond[0], dz=targetWaterPos[2]-this.pond[2]
-    const s=castScale(this.radius,this.rodTier,dx,dz)
-    this.target[0]=this.pond[0]+(s?dx*s:0)
-    this.orbIndex=worldId===MOON && (orb===0 || orb===1)?orb:-1
-    this.target[1]=this.orbIndex>=0?targetWaterPos[1]:this.pond[1]-WATER_DEPTH
-    this.target[2]=this.pond[2]+(s?dz*s:0)
+    this.castPower=Number.isFinite(power)?clamp(power):.5
+    this.bumpedRim=false
+    this.flight.solve(rodTipPos,targetWaterPos,this.pond,this.radius,this.castPower,worldId===MOON?pockets:undefined)
+    this.orbIndex=this.flight.orb
+    for(let i=0;i<3;i++) this.target[i]=this.flight.end[i]!
     this.precise=Math.hypot((this.target[0]-this.pond[0])/this.radius-SONAR_X,
       (this.target[2]-this.pond[2])/this.radius-SONAR_Z)<(this.tunerTier===4?.36:.225)
-    for(let i=0;i<3;i++) this.origin[i]=this.tip[i]=this.bobber[i]=rodTipPos[i]!
+    for(let i=0;i<3;i++) this.tip[i]=this.bobber[i]=rodTipPos[i]!
     const nearKing=Math.hypot((this.target[0]-this.pond[0])/this.radius-KING_X,
       (this.target[2]-this.pond[2])/this.radius-KING_Z)<=KING_ZONE
     this.kingStrike=worldId===HOME && this.kingReady && (nearKing || this.bait==='mini_duck_lure' || this.clueMisses>=3)
@@ -162,7 +171,6 @@ export class FishingLoopEngine implements IFishingLoopEngine {
       instanceId:this.prefix+'-'+(++this.serial).toString(36),speciesId:this.fish.id,weightKg:mass,
       crown:sizeClass(ratio),quirk,caughtInPond:worldId,
     }
-    this.flightDuration=.46+this.castPower*.23
     const waitScale=BAITS[this.bait].wait*(this.frenzyActive || this.chum==='bubble_chum'?.5:1)
     this.biteAt=(this.orbIndex>=0?.39:this.hotCatch?.68:this.firstCast?1.22:1.52+this.random()*1.97)*waitScale
     this.biteDuration=(this.firstCast?3.65:2.55)+(this.bait==='noodle_knot'?1.2:0)+(this.frenzyActive?1.0:0)
@@ -172,8 +180,14 @@ export class FishingLoopEngine implements IFishingLoopEngine {
     this.solveLine(0)
   }
 
+  private resetReel(){
+    this.signedTurns=this.brake=this.reelSpeed=this.delta=0
+    this.clutch=this.payingOut=this.struggling=this.motor=false
+  }
+
   trySetHook(upwardPullSpeed:number) {
     if(this.phase!=='bite_window' || !(upwardPullSpeed>=FLICK_SPEED)) return false
+    this.resetReel()
     this.tension=.19
     this.progress=.03
     this.moveTo('reeling_fight')
@@ -182,23 +196,23 @@ export class FishingLoopEngine implements IFishingLoopEngine {
 
   applyReelInput(crankDeltaRad:number,comfortAutoMotor:boolean,dt:number) {
     if(this.phase!=='reeling_fight'||dt<=0) return
-    if(Number.isFinite(crankDeltaRad)){
-      this.delta+=Math.abs(crankDeltaRad)
-      if(crankDeltaRad<0) this.reverseDelta-=crankDeltaRad
-    }
+    if(Number.isFinite(crankDeltaRad)) this.delta+=crankDeltaRad
     this.motor=comfortAutoMotor
   }
 
   bumpLine(){
     if(this.phase!=='reeling_fight') return
-    this.tension=clamp(this.tension+.29)
-    this.progress=Math.max(0,this.progress-.098)
+    // A hit can start the warning, never skip the yellow response window.
+    if(this.tension<.48)this.tension=Math.min(.48,this.tension+.29)
+    this.brake=1.1
+    this.progress=Math.max(0,this.progress-.068)
   }
   private fight(dt:number,rules:PondGimmickSnapshot) {
-    if(this.worldId===RAMEN && rules.ramenChopstickThreat>=1 && this.progress<.34){
+    if(this.worldId===RAMEN && rules.ramenChopstickThreat>=1 && this.progress<ESCAPE_AT){
       this.stolen=true
       this.candidate=null
-      this.tension=this.reelSpeed=0
+      this.resetReel()
+      this.tension=0
       this.moveTo('line_snapped')
       return null
     }
@@ -207,33 +221,49 @@ export class FishingLoopEngine implements IFishingLoopEngine {
     this.lastReverse=reverse
     const calm=this.chum==='calm_mint_drops'?.65:1
     const strength=this.fish.fightStrength
-    const boost=this.rodTier===4?1.5:this.rodTier===3?1.35:1
-    const motorRate=this.motor && (scream || this.tension<.76)?.82*boost:0
-    const manual=clamp(this.delta/(TAU*dt),0,3.8)
-    const pulling=Math.max(motorRate,manual)
-    const backwards=clamp(this.reverseDelta/(TAU*dt),0,2.1)
-    const drive=reverse?(backwards>.04?Math.min(1.55,1+backwards*.45):pulling>.05?0:.96):pulling
-    this.rotation=(this.rotation+(reverse?-drive:drive)*dt*TAU)%TAU
+    this.struggling=this.phaseTime%this.period<this.pullSeconds
+    // A mechanic's clutch on A prevents oscillation at the warning edge.
+    // Hand winding always takes priority. No filter tail after releasing.
+    if(this.tension<.39 || !this.motor)this.clutch=false
+    else if(this.tension>=.74)this.clutch=true
+    const speed=this.rodTier===4?1.12:this.rodTier===3?1.09:1.04
+    const motor=this.motor && (reverse||scream||!this.clutch)?speed:0
+    const manual=clamp(this.delta/(TAU*dt),-4,4)
+    const forward=manual<-.013?0:Math.max(manual>.013?manual:0,motor)
+    const backward=manual<-.013?-manual:0
+    this.payingOut=backward>0 && !reverse
+    const drive=reverse?(backward>0?Math.min(1.52,1+backward*.47):forward>0?0:1.01):forward
+    this.signedTurns=dt*(reverse?-drive:this.payingOut?-backward:drive)
+    this.rotation=(this.rotation+this.signedTurns*TAU)%TAU
     this.reelSpeed=drive
-    const pull=clamp((Math.sin(this.phaseTime*3.47)+.32)*.85)
-    const load=.096+strength*(.12+.35*pull)
-    // The comfort motor eases off at .76. Overdriving by hand can still
-    // snap the line. Letting go rapidly restores headroom.
-    const strain=Math.max(0,drive-1.11)*.65+(drive>.05?load:0)
-    const relief=drive<.05?.74:.135
-    const damp=(this.braced?.62:1)*(this.rodTier===4?.57:this.rodTier>=2?.79:1)
-    const growth=reverse?(drive>0?-.63:.28):strain*damp-relief
-    const rate=growth>0?growth*calm*(scream?3:1):growth
-    this.tension=this.tension>=1?1:clamp(this.tension+dt*rate)
-    this.delta=this.reverseDelta=0
+    const over=clamp((forward-1.10)/.60)
+    const strain=(this.struggling?.115+.038*strength:.017+.020*strength)*Math.min(1,drive*1.25)
+    const drag=this.brake>0?.08:0
+    this.brake=Math.max(0,this.brake-dt)
+    const gear=this.rodTier===4?.68:this.rodTier>=2?.82:1
+    const guard=calm*gear*(this.braced?.42:1)
+    // Pull, rest and surge affect the load, but even a scream cannot burn
+    // through the .30-wide amber window in under 1.8 seconds.
+    const threat=reverse?.19:(strain+.20*over+drag)*(scream?3:1)
+    const amber=this.tension>=.48 && this.tension<.78
+    const pressure=amber?clamp(threat,.129,.158):threat
+    const unwind=.69
+    const relaxing=reverse?drive>0:drive===0
+    const rate=relaxing?-unwind*(this.payingOut?1.8:1):pressure*guard
+    const next=clamp(this.tension+dt*rate)
+    this.tension=this.tension<.48 && next>.48?.48:next
+    this.delta=0
     this.motor=false
     if(this.tension>=1){
       this.candidate=null
+      this.resetReel()
       this.moveTo('line_snapped')
       return null
     }
-    const gain=clamp(drive,0,1.55)*(this.rodTier===4?1.17:1)/(2.32+strength*calm*2.15)
-    this.progress=clamp(this.progress+dt*(gain-(drive<.04?reverse?.054:.014*strength*calm:0)))
+    // A slipping clutch at excessive speed prevents a burst of wheel
+    // events from skipping a fight. Normal hand turns have 1:1 travel.
+    const gain=(reverse?drive:Math.min(1.25,drive)*(1-.52*over))*.97/this.requiredTurns
+    this.progress=clamp(this.progress+dt*(gain-(drive===0 && reverse?.054:0)))
     const distance=1-.66*this.progress
     this.bobber[0]=this.pond[0]+(this.target[0]-this.pond[0])*distance+Math.sin(this.phaseTime*5)*.043*calm
     this.bobber[1]=this.target[1]+.028+.02*Math.sin(this.phaseTime*8)*calm+.072*this.progress
@@ -267,7 +297,7 @@ export class FishingLoopEngine implements IFishingLoopEngine {
     const dx=b[0]-t[0],dy=b[1]-t[1],dz=b[2]-t[2]
     // Relaxed line hangs with a visible U-sag; high tension pulls razor straight and vibrates.
     const taut=this.phase==='reeling_fight'?this.tension:0
-    const bend=(this.phase==='reeling_fight'?.135*Math.pow(Math.max(0,1-taut/.59),1.35):.115)*Math.min(1.6,Math.hypot(dx,dz)+.18)
+    const bend=(this.phase==='reeling_fight'?.16*Math.pow(Math.max(0,1-taut/.53),1.26):.115)*Math.min(1.6,Math.hypot(dx,dz)+.18)
     const h=Math.min(.04,dt)
     this.lineSpeed+=(bend-this.lineBow)*97*h
     this.lineSpeed*=Math.exp(-12*h)
@@ -292,9 +322,9 @@ export class FishingLoopEngine implements IFishingLoopEngine {
     switch(this.phase){
       case 'charging_cast': this.chargeTime+=dt; break
       case 'bobber_flying': {
-        const u=clamp(this.phaseTime/this.flightDuration)
-        for(let i=0;i<3;i++) this.bobber[i]=this.origin[i]!+(this.target[i]!-this.origin[i]!)*u
-        this.bobber[1]+=(.14+.49*this.castPower)*4*u*(1-u)
+        const u=this.flightFraction
+        this.flight.sample(this.bobber,u)
+        this.bumpedRim=this.flight.rim && u>=this.flight.rimAt
         if(u>=1) this.moveTo('waiting_bite')
         break
       }

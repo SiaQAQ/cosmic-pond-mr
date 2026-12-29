@@ -21,7 +21,9 @@ function rig(world:PondWorldId,fps=90,roll=.1){
   }
   const cast=(x=0,z=0,bait:BaitId='gummy_worm',orb=-1)=>{
     f.bait=bait
-    f.castLine([.14,1.28,.6],[x,orb<0?0:rules.orbs[orb]!.center.y,z],world,0,rules,orb)
+    const sight=orb<0?[x,0,z] as const:rules.orbs[orb]!.center.toArray()
+    f.castLine([.14,1.28,.6],sight,world,.5,rules,rules.orbs)
+    if(orb>=0)expect(f.orbIndex).toBe(orb)
   }
   const hook=()=>{
     for(let i=0;f.getPhase()!=='bite_window' && i<6*fps;i++)frame()
@@ -93,7 +95,7 @@ describe('interacting with the pond timer',()=>{
     const {cast,hook,run,f,rules,frame}=rig(RAMEN,fps)
     cast(HOT_X,HOT_Z,'noodle_knot')
     hook()
-    run(2.94)
+    run(3.96)
     expect(f.stolen).toBe(true)
     expect(f.getPhase()).toBe('line_snapped')
     run(1.2)
@@ -103,7 +105,7 @@ describe('interacting with the pond timer',()=>{
     run(2.58,true)
     expect(rules.escaped).toBe(true)
     let count=0
-    for(let i=0;i<7*fps;i++) if(frame(true))count++
+    for(let i=0;i<11*fps;i++) if(frame(true))count++
     expect(count).toBe(1)
     expect(f.stolen).toBe(false)
   })
@@ -142,6 +144,8 @@ describe('interacting with the pond timer',()=>{
     hook()
     rules.elapsed=15
     run(.32,false,.26)
+    expect(f.getPhase()).toBe('reeling_fight')
+    for(let i=0;i<450&&f.attached;i++)run(1/90,false,.26)
     expect(f.getPhase()).toBe('line_snapped')
   })
   it('P4 raises real room targets, pops, and refills the pocket after its cooldown',()=>{
@@ -188,7 +192,7 @@ describe('interacting with the pond timer',()=>{
     expect(rules.incoming).toBeGreaterThan(0)
     expect(rules.nudge()).toBe(true)
     let impact=false
-    for(let i=0;i<fps*11 && f.getPhase()==='reeling_fight';i++){
+    for(let i=0;i<fps*15 && f.getPhase()==='reeling_fight';i++){
       frame(i>fps*3)
       if(rules.impactTime>0)impact=true
     }
@@ -231,7 +235,7 @@ describe('interacting with the pond timer',()=>{
     }
     expect(fight(true,0)).toBeLessThan(0)
     expect(fight(false,1)).toBeLessThan(0)
-    expect(fight(false,0)).toBeGreaterThan(.14)
+    expect(fight(false,0)).toBeCloseTo(.7*1.01*.97/rig(TAPE,fps).f.requiredTurns,2)
     expect(fight(false,-1)).toBeGreaterThan(fight(false,0)+.03)
   })
 })

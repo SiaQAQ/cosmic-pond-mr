@@ -1,0 +1,227 @@
+/* Card art is shared with the single headset panel. */
+.showcase #dex {display:none}
+#dex {padding:0 12px 0 7px;gap:4px}
+#dex svg {width:29px;height:29px}
+#dex:disabled {opacity:.6}
+#workshop {width:min(716px,95vw);background:linear-gradient(180deg,#fffdf0,#fff9e9)}
+#workshop button:focus-visible {outline-offset:1px}
+#workshop .shop-tabs button {font-size:15px;height:42px}
+#workshop .shop-tabs button::before {margin-right:5px;font-size:17px}
+#workshop .shop-tabs button[data-tab=market]::before {content:'★'}
+#workshop .shop-tabs button[data-tab=food]::before {content:'●'}
+#workshop .shop-tabs button[data-tab=pass]::before {content:'✦'}
+#workshop .shop-tabs button[data-tab=gear]::before {content:'⚙'}
+#workshop .shop-tabs [aria-selected=true]::before {color:#ffd671}
+#workshop button:disabled:not([aria-pressed=true]) {color:var(--muted)}
+#residents,#baits,#passes,.kit-grid,#dex-grid,#foods {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+#foods {grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile,.display {--top:#f0fff7;--base:#beeade;position:relative;min-width:0;border:2px solid #fffef9;
+  border-radius:23px;background:radial-gradient(ellipse at 50% 16%,var(--top),transparent 82%),var(--base);
+  box-shadow:inset 0 -3px 0 #1044560a,0 3px 0 #28585c29,0 4px 11px #4e57270c}
+.tile::before {content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle,#ffffffa6 0 1.5px,transparent 1.8px) 2px 6px/18px 18px;opacity:.63}
+.tile.rare,.display.rare,.tile.rainbow_shiny_flakes,.tile.p4,#tracks .tile:nth-child(2),#baits .tile:nth-child(4) {--top:#f9f4ff;--base:#dbd1f6}
+.tile.legendary,.display.legendary,.tile.giant_puff_treat,.tile.p3,.tile.p6,#tracks .tile:first-child,#baits .tile:nth-child(even):not(:nth-child(4)) {--top:#fffbdf;--base:#ffe3a2}
+.tile.cosmic_oddity,.display.cosmic_oddity,.tile.p2,#baits .tile:first-child {--top:#fff2eb;--base:#ffd6d0}
+.tile.bubble_chum,#baits .tile:nth-child(5) {--base:#bde8f6;--top:#edfdff}
+.portrait {position:relative;display:block;flex-shrink:0;aspect-ratio:1;width:102px;
+  background-size:300% 300%;background-repeat:no-repeat;
+  background-position:calc(var(--col)*50%) calc(var(--row)*50%);filter:drop-shadow(0 5px 0 #26526123)}
+.tile .toy-icon {filter:drop-shadow(0 3px 0 #22575319)}
+#workshop button.choose,#workshop #dex-grid button {display:flex;flex-direction:column;justify-content:center;
+  position:relative;border-radius:inherit;align-items:center;width:100%;height:100%;gap:7px;padding:13px 6px 12px;
+  background:none;color:var(--ink);font-weight:780}
+#workshop .tile:has(button:enabled:hover),#workshop .tile:has(button:focus-visible) {border-color:#45bca6}
+#workshop .tile .choose:enabled:hover,#workshop #dex-grid button:enabled:hover {box-shadow:none}
+.choose strong {font-size:17px;line-height:1.28}
+.choose>.toy-icon {width:82px;height:82px}
+.cost,.tag,.size-medal,.facets,.crowns,#passIntro,#capacity,.progress,.inventory,.prefs,.exchange,#foodPicker,#checkOut,#verify,.quip {
+  display:flex;align-items:center;justify-content:center;gap:6px}
+.cost,.tag,.size-medal,.clue {font-size:14px;font-weight:800;border-radius:24px}
+.tag {height:28px;padding:0 10px;background:#fffef0ba;gap:4px;color:#2f585e}
+.tag .toy-icon,#passIntro svg,#capacity svg,.stats svg {width:23px;height:23px;filter:none}
+.cost {background:#20766f;color:white;min-width:82%;height:37px;box-shadow:0 2px 0 #0f574e;font-size:16px}
+:disabled .cost {color:#526667;background:#fffdf1df;box-shadow:none}
+[aria-pressed=true] .cost,.here .cost {background:#167267;color:white}
+.tile.here,#baits .tile:has([aria-pressed=true]) {border-color:#21ab94}
+
+/* Catch inventory. The location button transfers the individual fish. */
+#order {display:flex;align-items:center;gap:14px;padding:3px 23px 3px 10px;color:#80441c;border-radius:22px;
+  background:radial-gradient(circle,#fff6c1 1.4px,transparent 1.7px) 0 0/14px 14px,linear-gradient(112deg,#ffe09a,#fff2c0);border:2px solid #ffdc82}
+.order-fish {width:72px;height:72px;display:grid;place-items:center;filter:drop-shadow(0 4px 1px #b66e2d25)}
+.order-fish .portrait {width:72px;transform:rotate(-8deg)}
+#order strong {font-size:20px;letter-spacing:1px}
+#order b {font-weight:900;font-size:24px;letter-spacing:1px;color:#af4a27}
+.progress {margin-left:auto;font-size:17px;font-weight:850;gap:12px}
+.progress progress {appearance:none;height:13px;width:94px;border:0;border-radius:14px;overflow:hidden}
+.progress progress::-webkit-progress-bar {background:#fffcdd;box-shadow:inset 0 2px 0 #8e632537}
+.progress progress::-webkit-progress-value {background:#29ad98;border-radius:14px}
+#pendingBox,#foodStatus {color:var(--rose);margin-top:8px;text-align:center}
+.inventory {margin:9px 0;justify-content:space-between}
+#capacity {gap:5px;font-size:15px;padding-left:4px}
+#capacity .toy-icon:nth-child(2){margin-left:8px}
+#workshop #visitTank,#workshop [data-back] {background:var(--mint);color:var(--main);height:36px}
+.fish-row {display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 7px 11px}
+.fish-row.favorite {border-color:#e8bc5c}
+.fish-row .portrait {width:102px;pointer-events:none}
+#workshop .take,#workshop .lock {position:absolute;top:6px;z-index:1;padding:0;border-radius:50%;
+  width:40px;height:40px;background:#fffdf1e6;color:#50787d}
+#workshop .take {left:6px}
+#workshop .lock {right:6px;font-size:23px;line-height:1}
+#workshop .take .toy-icon {width:26px;height:26px;filter:none}
+#workshop .lock[aria-pressed=true] {color:#975013;background:#ffcf56}
+.size-medal {position:absolute;left:8px;top:54px;background:#fff5c3;font-size:11px;color:#92551b;
+  flex-direction:column;padding:4px;gap:0;z-index:1}
+.size-medal .toy-icon {width:21px;height:21px;filter:none}
+#workshop .sellOne {background:#fffaf0;color:#6b4018;font-size:17px;min-width:79%;height:36px;
+  box-shadow:0 2px 0 #9e6d3542}
+#workshop .sellOne:disabled {background:#f8eaca;color:#8a591e}
+#workshop #pages {text-align:center;margin-top:12px}
+#workshop #pages button {height:31px;background:var(--mint);margin-inline:12px}
+#checkOut,#verify {justify-content:space-between;gap:7px;flex-wrap:wrap;margin-top:14px}
+#workshop #sellAll,#workshop #confirmSale {background:var(--main);color:var(--paper);height:44px;padding:0 20px;font-size:16px;box-shadow:0 3px 0 #145459}
+#workshop #sellAll:disabled {background:#e8eddf;color:#638078;box-shadow:none}
+#workshop #backSale {background:#ffe5cb}
+.empty-note {grid-column:1/-1;min-height:178px;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  gap:5px;border:2px dashed #bbdace;border-radius:20px;color:var(--main)}
+.empty-note svg {width:78px;height:78px;transform:rotate(-8deg)}
+.empty-note strong {font-size:18px}
+#foodPicker {margin:0 auto 15px}
+#workshop #foodPicker button {min-width:32%;background:#eef1e5;color:var(--main)}
+#workshop #foodPicker button[aria-pressed=true] {background:#ffdc7f;color:#73471f}
+#foodStatus:not(:empty) {margin:0 0 12px}
+.exchange {grid-column:1/-1}
+#workshop .exchange button {background:#eae0ff;color:#57428a;padding:0 20px}
+.exchange svg {width:30px;height:30px}
+#passIntro {margin:0 0 11px;color:var(--main)}
+.ticket .code,.stamp {position:absolute;top:9px;left:11px;font-size:14px;font-weight:900;color:var(--main)}
+.stamp {left:auto;right:9px;display:grid;place-content:center;width:26px;height:26px;border-radius:50%;
+  border:2px solid currentColor;font-size:17px;font-weight:900;color:#178c75;transform:rotate(11deg);pointer-events:none}
+.stamp.issued {animation:stamp .47s ease-out}
+@keyframes stamp {from {transform:scale(2.5) rotate(-23deg);opacity:0}65%{transform:scale(.88) rotate(15deg)}}
+#tracks,#tankFood {display:contents}
+.prefs {justify-content:space-between;padding:15px 3px 6px}
+.prefs label {display:flex;align-items:center;gap:8px;cursor:pointer}
+.prefs input {accent-color:#147d70;width:21px;height:21px}
+#workshop #erase {font-size:12px;color:#a85042;padding:0 9px}
+#storage {text-align:center;color:var(--muted);font-size:12px}
+#storage.warning {color:#be3d3d}
+
+/* The collection terminal shares the shell, never the sale controls. */
+.book-open :is(.shop-tabs,.wallet,.dust) {display:none}
+#workshop.book-open {background:linear-gradient(145deg,#fffdef 14%,#e0f5e9 74%,#b1e6e1)}
+#dex-count {background:#d7f0df;color:#1b6e6c;padding:8px 14px;border-radius:22px;font-size:16px}
+#dex-nav {display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+#workshop #dex-nav button {padding:5px;height:auto;gap:4px;background:#ffffffa8;min-width:0;border:2px solid #fffef4;border-radius:18px}
+#workshop #dex-nav button[aria-pressed=true] {background:#216f73;color:var(--paper);border-color:#47bdac;box-shadow:0 3px 0 #12535b}
+#dex-nav svg {width:39px;height:39px}
+#workshop #dex-grid button {padding:13px 6px 12px;gap:0}
+#dex-grid .portrait {width:125px;max-width:76%}
+#dex-grid .mystery {--top:#f5fbf6;--base:#d5e5e3;border:2px dashed #fffdeb;box-shadow:inset 0 -3px 0 #bae0d763}
+.portrait.silhouette {filter:brightness(.08) sepia(1) hue-rotate(135deg);opacity:.38}
+.clue {position:absolute;bottom:9px;right:9px;width:40px;height:40px;display:grid;place-items:center;
+  border:2px solid #fff9e6;background:#fff2c7;transform:rotate(7deg);box-shadow:0 3px 0 #88845931}
+.clue .toy-icon {width:31px;height:31px}
+.crowns {position:absolute;left:8px;top:7px;gap:1px;z-index:1}
+.crowns i {background:#fffaf0;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;filter:grayscale(1);opacity:.56}
+.crowns i.won {filter:none;opacity:1;background:#fff4bb}
+.crowns svg {width:26px;height:26px}
+.crowns .little {width:23px;height:23px}
+.crowns .little svg {width:19px;height:19px}
+#dex-grid strong {display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+#dex-grid em {border-radius:14px;padding:2px 6px;font-style:normal;color:var(--main);background:#ffffebc9}
+.facets {gap:2px;min-height:26px;margin:2px 0}
+.facets i {display:grid;place-items:center;border-radius:50%;background:#fffcf4}
+.facets svg {width:21px;height:21px;filter:none}
+.specimen-view {margin:9px auto 16px;display:grid;grid-template-columns:40% 1fr;gap:14px;align-items:center}
+.display {display:grid;place-items:center;border-radius:50%;aspect-ratio:1}
+.display .portrait {width:91%}
+.stats {display:flex;flex-direction:column;align-items:center;gap:7px}
+.stats strong {font-size:clamp(17px,3vw,23px);text-align:center}
+.stats>div {display:flex;align-items:center;gap:7px}
+.stats b {font-size:14px;display:flex;align-items:center;background:#fffef0;border-radius:20px;gap:3px;padding:6px 10px}
+.stats .facets:empty {display:none}
+.stats .facets svg {width:30px;height:30px}
+.quip {background:#fff9dd;border:2px solid white;padding:6px 15px;border-radius:23px;font-size:16px}
+.quip svg {flex-shrink:0;width:45px;height:45px;margin-right:6px}
+
+@media(max-width:900px){
+  #dex span,#shop span {display:none}
+  #dex {padding:0 5px}
+}
+@media(max-width:680px),(max-height:730px){
+  #workshop {max-height:94dvh}
+  #workshop .shop-tabs button {font-size:13px;height:38px}
+  .tile {border-radius:18px}
+  #residents,#baits,#passes,.kit-grid,#dex-grid,#foods {gap:9px}
+  #workshop button.choose {padding:8px 5px;gap:5px}
+  .choose strong {font-size:15px}
+  .choose>.toy-icon {width:63px;height:63px}
+  .tag,.cost {font-size:13px;letter-spacing:0}
+  .cost {min-width:78%;height:34px}
+  .tag {height:23px;padding:0 5px}
+  .tag .toy-icon {width:19px;height:19px}
+  .order-fish,.order-fish .portrait {width:57px;height:57px}
+  #order {padding:3px 13px 3px 5px;gap:9px}
+  .fish-row .portrait {width:84px}
+  .fish-row {padding:10px 4px 7px;gap:5px}
+  #dex-grid .portrait {width:99px}
+  #workshop #dex-nav button {flex-direction:column;font-size:12px;gap:1px;border-radius:14px}
+  #dex-nav {gap:5px;margin-bottom:12px}
+  #dex-nav svg {width:34px;height:34px}
+  #dex-grid strong {font-size:13px;gap:4px}
+}
+@media(max-width:540px){
+  #dex svg {height:24px;width:24px}
+  #workshop .shop-tabs button {font-size:13px}
+  #workshop .shop-tabs button::before {font-size:13px;margin-right:2px}
+  #foods,#residents,#dex-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile {border-radius:17px}
+  .tag {font-size:12px;gap:2px}
+  .choose strong {font-size:14px}
+  .ticket .code,.stamp {font-size:11px;top:4px;left:6px}
+  .ticket .choose>.toy-icon {width:54px;height:54px;margin-top:8px}
+  .stamp {left:auto;right:4px;border-width:1px;width:17px;height:17px}
+  .ticket .tag .toy-icon {width:16px;height:16px}
+  #order strong {font-size:17px}
+  #order b {font-size:19px}
+  .progress {font-size:14px;gap:6px}
+  .progress progress {width:48px;height:10px}
+  #workshop .take,#workshop .lock {width:36px;height:36px;top:4px}
+  #workshop .take {left:4px}
+  #workshop .lock {right:4px}
+  .fish-row {padding:9px 3px 7px}
+  .fish-row .portrait {width:75px}
+  .size-medal {left:5px;top:43px;padding:2px;font-size:10px}
+  .size-medal .toy-icon {width:18px;height:18px}
+  #workshop .sellOne {height:32px;font-size:15px;min-width:90%}
+  #workshop #checkOut {justify-content:center}
+  #workshop #sellAll {width:100%;height:40px}
+  #verify {justify-content:center}
+  #verify span {flex-basis:100%}
+  #workshop #dex-grid button {padding:13px 4px 7px}
+  #dex-grid .portrait {width:88px}
+  .crowns {left:5px;top:5px}
+  .crowns i {width:25px;height:25px}
+  .crowns i svg {width:22px;height:22px}
+  .crowns .little {width:18px;height:18px}
+  .crowns .little svg {width:16px;height:16px}
+  .clue {height:34px;width:34px;right:6px;bottom:6px}
+  .clue svg {max-width:27px}
+  .facets {min-height:20px}
+  .facets svg {width:18px;height:18px}
+  .specimen-view {display:flex;flex-direction:column;gap:10px}
+  .display {width:min(175px,44vw)}
+  .stats b {font-size:13px;padding:5px 8px}
+  .quip {font-size:14px;text-align:left;padding:6px 8px}
+  #dex-count {font-size:14px;padding:6px 10px}
+}
+@media(max-width:386px){
+  #route:not(.showcase #route) {display:none}
+  #workshop .shop-tabs button::before {display:none}
+  #dex-nav {gap:3px}
+  #dex-nav svg {width:29px;height:29px}
+  .ticket .tag {white-space:nowrap;font-size:11px;padding:0 3px}
+  .ticket .tag .toy-icon {width:13px;height:13px}
+  #workshop #visitTank {height:32px}
+}

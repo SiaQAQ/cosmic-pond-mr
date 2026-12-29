@@ -3,10 +3,10 @@ import { STAR_PASS_IDS, type ChumId, type HotOrderDef, type ShopSaveExtension, t
 import { HOME, pondFish } from './Angling'
 
 export const CHUM:Record<ChumId,{name:string,price:number,short:string,benefit:string,icon:string}>={
-  bubble_chum:{name:'冒泡香香粉',price:25,short:'咬钩时间减半',benefit:'鱼群靠拢浮标，等待咬钩时间减半。',icon:'bubble'},
-  calm_mint_drops:{name:'镇静薄荷球',price:35,short:'张力增长减 35%',benefit:'鱼挣扎变轻，张力增长减缓 35%。',icon:'mint'},
-  giant_puff_treat:{name:'巨无霸膨化粮',price:50,short:'稀有权重加 60%',benefit:'稀有和传说权重增加 60%，更容易钓到大个头。',icon:'puff'},
-  rainbow_shiny_flakes:{name:'彩虹闪光碎屑',price:70,short:'闪光鱼卖 1.6 倍',benefit:'吸引星际奇物和闪光鱼。闪光渔获售价 ×1.6。',icon:'flakes'},
+  bubble_chum:{name:'快咬粉',price:25,short:'咬钩时间减半',benefit:'鱼群靠拢浮标，等待咬钩时间减半。',icon:'bubble'},
+  calm_mint_drops:{name:'稳线球',price:35,short:'张力增长减 35%',benefit:'鱼挣扎变轻，张力增长减缓 35%。',icon:'mint'},
+  giant_puff_treat:{name:'大鱼粮',price:50,short:'稀有权重加 60%',benefit:'稀有和传说权重增加 60%，更容易钓到大个头。',icon:'puff'},
+  rainbow_shiny_flakes:{name:'闪光屑',price:70,short:'闪光鱼卖 1.6 倍',benefit:'吸引星际奇物和闪光鱼。闪光渔获售价 ×1.6。',icon:'flakes'},
 }
 export const ORDERS:readonly HotOrderDef[]=[
   {speciesId:'dew_guppy',client:'拉面星大厨',quantity:2,multiplier:1.8,dust:1},

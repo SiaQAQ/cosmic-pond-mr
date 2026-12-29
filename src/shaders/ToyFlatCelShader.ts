@@ -365,8 +365,10 @@ void main(){
   #endif
   #ifdef BOT_SCREEN
     if(abs(kind-14.)<.1) {
-      vec2 uv=vec2(mod(uFace,4.),1.-floor(uFace/4.));
-      col=texture2D(uFaceAtlas,(uv+.5+vDetail.xy*.985)*vec2(.25,.5)).rgb;
+      vec2 uv=vec2(mod(uFace,4.),3.-floor(uFace/4.));
+      col=texture2D(uFaceAtlas,(uv+.5+vDetail.xy*.985)*.25).rgb;
+    }else if(abs(kind-19.)<.1){
+      col=texture2D(uFaceAtlas,(vec2(1.)+vDetail.xy*.99)*vec2(.1875,.25)).rgb;
     }
   #endif
   float alpha=1.;

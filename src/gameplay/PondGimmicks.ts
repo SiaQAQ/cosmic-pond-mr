@@ -4,6 +4,9 @@ import { HOME } from './Angling'
 import { MOON, RAMEN, SUN, TAPE } from './Voyage'
 import type { FishingLoopEngine } from './FishingLoopEngine'
 
+// The chopsticks test the first 1–2 turns. The longer M3.5 fight
+// should not require a sprint or an upgrade to beat the opening move.
+export const ESCAPE_AT=.18
 export const HOT_X=-.43,HOT_Z=-.245,HOT_RADIUS=.24
 export const SUN_X=-.43,SUN_Z=-.34,SUN_RADIUS=.245
 export const TAPE_X=-.405,TAPE_Z=-.19,TAPE_RADIUS=.245
@@ -172,11 +175,11 @@ export class PondGimmicks implements PondGimmickSnapshot {
         if(hot && !this.ramenHotBubbleActive) this.sound='hot'
         this.ramenHotBubbleActive=hot
         if(f.getPhase()==='reeling_fight'){
-          if(!this.escaped && f.progress>=.34){
+          if(!this.escaped && f.progress>=ESCAPE_AT){
             this.escaped=true
             this.sound='escaped'
           }
-          this.ramenChopstickThreat=this.escaped?Math.max(0,this.ramenChopstickThreat-dt*1.95):clip((f.phaseTime-.25)/2.55)
+          this.ramenChopstickThreat=this.escaped?Math.max(0,this.ramenChopstickThreat-dt*1.95):clip((f.phaseTime-.5)/3.35)
           this.cue=this.escaped?'escaped':'contest'
         }else if(!f.stolen || f.getPhase()!=='line_snapped'){
           this.escaped=false

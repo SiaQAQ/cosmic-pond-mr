@@ -119,7 +119,21 @@ export class ToyComedyAudioSynth implements IToyComedyAudioHaptics {
     this.pulseHaptic('right',.7,75)
   }
   playReelClick(speedNormalized:number){
-    this.chirp(910+speedNormalized*460,337,.043,.053,0,true,.002)
+    this.chirp(940+speedNormalized*470,355,.056,.091,0,true,.002)
+    this.chirp(557,276,.044,.035,.01,false,.003)
+  }
+  playUnwind(){
+    this.chirp(514,262,.093,.055,0,false,.009)
+    this.spray(.055,.107)
+  }
+  playCharge(power:number){
+    const p=249+418*power
+    this.chirp(p,p*1.065,.16,.026,0,false,.039)
+  }
+  playRim(){
+    this.chirp(686,414,.16,.064)
+    this.chirp(503,710,.18,.042,.077)
+    this.pulseHaptic('right',.16,33)
   }
   playFishPopOut(rarity:FishRarity){
     this.spray(.36,.34)

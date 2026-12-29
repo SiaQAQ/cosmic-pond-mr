@@ -24,3 +24,17 @@ docs/captures/m3/*.png
 !docs/captures/m3/voyage_five_parts.png
 !docs/captures/m3/showcase_oddities.png
 !docs/captures/m3/synthetic_tour_aim.png
+docs/captures/m35/*.mp4
+docs/captures/m35/*.png
+!docs/captures/m35/sim_sling_preview.png
+!docs/captures/m35/sim_fish_catch.png
+!docs/captures/m35/sim_reel_locked.png
+!docs/captures/m35/sim_reel_unwind.png
+!docs/captures/m35/desktop_reader.png
+!docs/captures/m35/desktop_market.png
+!docs/captures/m35/desktop_food.png
+!docs/captures/m35/desktop_dex.png
+!docs/captures/m35/desktop_entry.png
+!docs/captures/m35/voyage_five_parts.png
+!docs/captures/m35/synthetic_cards_right_reader.png
+!docs/captures/m35/synthetic_feel_sling.png

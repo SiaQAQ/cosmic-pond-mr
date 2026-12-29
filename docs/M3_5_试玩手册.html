@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星塘开洞 · M3.5 试玩手册</title>
+<link rel="icon" href="../pond.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ocean:#16454f;--faint:#507077;--leaf:#08746d;--ice:#dff4e9;--cream:#fffdf4;--gold:#ffda72;--line:#cfe4dc;--shadow:0 10px 24px #31534d0e,0 3px #68aaa533}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;color:var(--ocean);background:radial-gradient(ellipse at 87% 2%,#fff0c8 2%,transparent 42%),radial-gradient(ellipse at 0% 40%,#dcf7ed,transparent 58%),#f7f8ec;font:16px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+a,button,input,textarea,select{color:inherit;font:inherit}
+button,a{font-weight:700;cursor:pointer}
+a{text-decoration:none}
+button{border:0;background:transparent;padding:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ca5a41;outline-offset:3px}
+a:hover,.tabs button:hover,.chapters button:hover{color:#006d65;background:var(--ice)}
+:where(h1,h2,h3,p,figure,fieldset){margin:0}
+h1,h2,h3{line-height:1.26;letter-spacing:.02em}
+h1{font-size:clamp(23px,2.4vw,32px)}
+h2{font-size:clamp(23px,2.2vw,30px)}
+h3{font-size:19px}
+small,.small{font-size:13px;font-weight:600;color:var(--faint)}
+main,header,footer{width:min(1210px,93%);margin:auto}
+header,.brand,nav,.row,.tabs,.line,footer,.header-links,.note{display:flex;align-items:center}
+header,.row,footer,.line{justify-content:space-between;gap:14px}
+header{padding:25px 0 23px}
+.brand{gap:12px}
+.brand img{width:64px}
+.brand small{display:block;color:var(--leaf);letter-spacing:.17em}
+.header-links,nav,.tabs{gap:8px;flex-wrap:wrap}
+.header-links a,footer a,.tabs button,.save{padding:9px 16px;border-radius:17px}
+.play,.save{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:white;background:var(--leaf);box-shadow:0 3px #10554f}
+.play:hover,.save:hover{background:#08655e;color:white}
+.play::before{content:"";width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.panel{padding:22px;border-radius:32px;box-shadow:var(--shadow);border:1px solid var(--line);background:var(--cream)}
+.tv{display:grid;grid-template-columns: minmax(0,2.1fr) minmax(280px,1fr);align-items:center;gap:24px;padding:13px 22px 13px 13px}
+video{display:block;width:100%;aspect-ratio:5/3;border-radius:23px;background:#0e363f;box-shadow:0 0 0 1px #13454f16}
+.episode{display:grid;gap:12px;padding:9px 0;align-content:center}
+.episode h2{margin-top:5px}
+.label{display:block;font-size:13px;color:var(--leaf);font-weight:780;letter-spacing:.085em}
+.chapters{display:grid;gap:5px}
+.chapters button{display:flex;gap:14px;align-items:center;width:100%;border-radius:16px;text-align:left;padding:7px 10px;color:var(--ocean)}
+.chapters time,.key{font-size:14px;padding:3px 9px;border-radius:10px;display:inline-block;background:var(--ice);font-weight:800;font-variant-numeric:tabular-nums}
+.chapters button[aria-current=true]{background:#fff0c4}
+.chapters button[aria-current=true] time{background:var(--gold)}
+.episode p{line-height:1.6}
+.note{gap:12px;padding:17px 18px;font-size:14px;color:#345a5a}
+.note b{flex:none;padding:3px 10px;background:#cbeee1;border-radius:12px}
+.section{margin:38px 0}
+.section>.row{margin-bottom:20px;align-items:flex-end}
+.row>div>.label{margin-bottom:6px}
+.tabs button{background:#e5f1e9;color:#285d5f;font-size:15px;min-height:44px}
+.tabs button[aria-pressed=true]{color:white;background:var(--leaf);box-shadow:inset 0 -3px #0e49494a}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.steps article{padding:11px}
+.steps h3{display:flex;gap:10px;align-items:center;margin:15px 7px 9px}
+.steps p{font-size:15px;line-height:1.75;color:#345961;margin:0 9px 8px}
+.steps img{display:block;width:100%;height:auto;border-radius:22px}
+.steps .frame,.view{display:block;border-radius:22px;background:#d6f1ec;overflow:hidden}
+.frame:hover img{filter:saturate(1.13)}
+.steps article:nth-child(2) .key{background:#ffe5a0}
+.steps article:nth-child(3) .key{background:#ffdcd4}
+.key{padding:3px 10px}
+.line{flex-wrap:wrap;margin-top:16px;color:var(--faint);font-size:14px}
+.line a{color:var(--leaf);text-decoration:underline;text-underline-offset:4px}
+.gallery{display:grid;grid-template-columns:215px minmax(0,1fr);gap:20px;padding:16px}
+.gallery nav{display:grid;grid-template-columns:1fr;gap:5px;align-self:start;padding:4px}
+.gallery nav button{border-radius:14px;min-height:42px;width:100%;padding:5px 13px;text-align:left}
+.gallery nav button[aria-pressed=true]{background:var(--gold);color:var(--ocean);box-shadow:inset 0 -3px #cf753b26}
+.gallery nav button:not([aria-pressed=true]){background:transparent}
+.gallery nav button:hover{background:var(--ice)}
+.gallery nav .label{margin:10px 12px 0}
+.gallery nav .label:first-child{margin-top:0}
+.view{display:grid;place-items:center;min-height:200px;background:radial-gradient(ellipse at 50% 20%,#fff8dd,#d5f5ec 78%);border:1px solid var(--line)}
+.view img{width:100%;display:block;object-fit:contain;max-height:680px}
+.view[aria-label*=手机] img{width:min(100%,310px);border-radius:24px;margin:9px 0}
+figcaption{padding:15px 7px 6px}
+figcaption p{max-width:49em;color:var(--faint);font-size:15px;margin-top:6px}
+figcaption a{color:var(--leaf);font-size:14px;flex:none}
+details>summary{cursor:pointer;font-weight:800;font-size:21px}
+details>p{margin-top:9px;color:var(--faint)}
+form{margin-top:22px}
+.group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.group label,form>label{display:grid;gap:6px;font-weight:700;font-size:15px}
+input,textarea,select{padding:11px 12px;border:1.5px solid #a6cac2;border-radius:13px;background:#f8fffb;font-weight:500;min-width:0;width:100%}
+textarea{resize:vertical;min-height:100px}
+.save{font-weight:750}
+footer{padding:5px 0 40px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--leaf);background:var(--cream)}
+@media(max-width:1024px){
+  .tv{grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr);gap:17px}
+  .episode{gap:5px}.chapters{gap:1px}.chapters button{font-size:14px;padding:5px 7px}
+  .gallery{grid-template-columns:170px minmax(0,1fr)}
+  .steps,.group{gap:11px}
+  .gallery nav button{font-size:14px;padding:5px 8px}
+}
+@media(max-width:850px){
+  .tv,.gallery{display:block;padding:11px}
+  .episode{padding:16px 7px 7px;gap:12px}
+  .chapters{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .chapters button{min-height:44px}
+  .gallery nav{display:flex;flex-flow:row wrap;gap:6px;margin-bottom:10px}
+  .gallery nav button{width:auto;border:1px solid var(--line);padding:6px 12px}
+  .gallery nav .label{display:none}
+  .header-links a,.tabs button{padding:8px 11px}
+  .steps h3{font-size:17px;margin:12px 0 8px;gap:4px}
+  .steps p{margin:0 2px 6px;font-size:14px}
+  .group{grid-template-columns:1fr 1fr}
+  .section>.row{flex-wrap:wrap}
+}
+@media(max-width:690px){
+  header{padding:18px 0;gap:6px}
+  .brand{gap:7px}.brand img{width:45px}
+  .brand small{font-size:11px;letter-spacing:.08em}
+  .header-links a:first-child{display:none}
+  .play{font-size:14px}
+  .note{display:block;padding:17px 5px 0}
+  .note b{margin-right:5px}
+  .steps{grid-template-columns:1fr;gap:16px}
+  .steps h3{margin:13px 9px 7px;gap:9px}
+  .steps p{font-size:15px;margin:0 10px 6px}
+  .section{margin:30px 0}
+  .section>.row{margin-bottom:14px;gap:13px}
+  .tabs{gap:5px}
+  .tabs button{font-size:14px}
+  details.panel{padding:16px}
+  .gallery nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .gallery nav button{width:100%;font-size:13px;padding:5px 2px;text-align:center}
+  .group{grid-template-columns:1fr}
+  .chapters button{font-size:13px;gap:6px;padding:5px}
+  .chapters time{font-size:12px;padding:3px 5px}
+  .line{justify-content:flex-start;gap:9px}
+  footer,footer nav{justify-content:center}
+  footer a{padding:7px 10px}
+}
+@media(max-width:360px){.brand img{display:none}.chapters{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="../pond.svg" alt=""><div><h1>星塘开洞</h1><small>M3.5 · 试玩手册</small></div></div>
+  <div class="header-links"><a href="#test">记录真机体验</a><a class="play" href="../dist/星塘开洞.html">桌面试玩</a></div>
+</header>
+<main>
+  <section class="panel tv" aria-labelledby="headline">
+    <video id="film" controls playsinline preload="metadata" aria-label="从蓄力抛竿到打开宇宙鱼鉴的桌面实录，含游戏音效" poster="captures/m35/sim_sling_preview.png" src="captures/m35/preview.mp4">可直接<a href="captures/m35/preview.mp4">打开试玩实录</a>。</video>
+    <div class="episode">
+      <div><span class="label">桌面实录 · 游戏原声</span><h2 id="headline">钓起第一条鱼</h2></div>
+      <nav class="chapters" aria-label="跳到视频章节"></nav>
+      <p class="small" id="videoHint">点章节可跳到相应动作。先载入五条鱼的示例存档，实钓第六条入缸。</p>
+    </div>
+  </section>
+  <div class="note"><b>Quest 3S</b>电脑双击项目里的 start-dev.command 或 start-dev.cmd。头显接入同一局域网，打开终端打印的 HTTPS 根地址，点「进入 MR 开塘」。续玩请用原设备、原浏览器和原地址。</div>
+  <section class="section" aria-labelledby="feel">
+    <div class="row"><div><span class="label">01　抛竿与控线</span><h2 id="feel">看落点，听棘轮，留点松弛</h2></div>
+      <nav class="tabs" aria-label="操作设备" id="mode">
+        <button data-mode="quest" aria-pressed="true">Quest 3S</button><button data-mode="mouse" aria-pressed="false">键盘与鼠标</button>
+      </nav>
+    </div>
+    <div class="steps" aria-live="polite"></div>
+    <div class="line"><span id="catch"></span><a id="take" href="captures/m35/sim_fish_catch.png" target="_blank">看摘鱼位置 ↗</a></div>
+  </section>
+  <section class="section" aria-labelledby="desk">
+    <div class="row"><div><span class="label">02　啵啵商店与宇宙鱼鉴</span><h2 id="desk">左边卖鱼，右边查图鉴</h2></div>
+      <nav class="tabs" aria-label="截图来源" id="which">
+        <button data-device="desktop" aria-pressed="true">桌面</button>
+        <button data-device="mobile" aria-pressed="false">手机</button>
+        <button data-device="synthetic_cards" aria-pressed="false">合成双眼</button>
+      </nav>
+    </div>
+    <div class="gallery panel">
+      <nav class="tabs" id="scenes" aria-label="选择画面"></nav>
+      <figure aria-live="polite">
+        <a class="view" target="_blank"><img id="screen" alt=""></a>
+        <figcaption><div class="row"><h3 id="caption"></h3><a id="raw" target="_blank">查看原图 ↗</a></div><p id="desc"></p></figcaption>
+      </figure>
+    </div>
+    <div class="line"><span>双眼视图来自浏览器模拟的左右眼和手柄姿态，透明区域在手册中用浅色衬底标示。左右手均可瞄准、扣扳机或轻戳。</span><a href="captures/m35/index.html#synthetic_cards_market">放大看单眼 ↗</a><a href="QUEST_3S_M3_5.md">完整佩戴清单 ↗</a></div>
+  </section>
+  <section class="section" id="test">
+    <details class="panel">
+      <summary>03　记下 Quest 3S 佩戴体验</summary>
+      <p>建议坐姿和站姿各试一遍。每次可单独导出记录。这里只保留当前页的输入，刷新前请先保存。</p>
+      <form id="records">
+        <div class="group">
+          <label>体验模式<select name="体验模式"><option>MR 透视</option><option>VR 客厅</option></select></label>
+          <label>姿势<select name="姿势"><option>坐姿</option><option>站姿</option></select></label>
+          <label>设备、浏览器与输入方式<input name="设备、浏览器与输入方式" placeholder="版本、手柄或手追踪"></label>
+          <label>首次进入与音效<input name="首次进入与音效" placeholder="点击后停顿、首竿与第二竿"></label>
+          <label>手摇反馈<input name="手摇反馈" placeholder="吸附、每圈棘轮、震动同步"></label>
+          <label>停摇与反摇<input name="放松鱼线" placeholder="反向识别、稳竿和倒放"></label>
+          <label>普通鱼<input name="普通鱼" placeholder="圈数 / 秒数 / 竿等级"></label>
+          <label>稀有或传说鱼<input name="稀有或传说鱼" placeholder="圈数 / 秒数 / 竿等级"></label>
+          <label>从黄线到红线<input name="黄到红" placeholder="用时和是否来得及放线"></label>
+          <label>近、中、远三投<input name="抛竿" placeholder="落点、误甩、P4 破泡次数"></label>
+          <label>双手点击与戳屏<input name="左右手" placeholder="误点次数、最难看清的图标"></label>
+          <label>退出后的会话读数<input name="会话读数" placeholder="刷新率、FPS、DC、TRI、长帧"></label>
+        </div>
+        <div class="group" id="checks"></div>
+        <label>最想改的动作、触发条件和结果<textarea name="观察" placeholder="哪一步迟疑了？当时看见、听见或摸到什么？"></textarea></label>
+        <div class="line"><button class="save" type="submit">导出记录为 Markdown</button><span id="exported" role="status">不写入游戏存档，不上传。</span></div>
+      </form>
+    </details>
+  </section>
+</main>
+<footer><span>星塘开洞　·　Cosmic Pond MR</span><nav><a href="captures/m35/index.html">实拍图库</a><a href="../README.md">操作与票价</a><a href="M3_5_ACCEPTANCE.md">验收单</a><a href="captures/m35/preview.mp4">带声实录</a></nav></footer>
+<script>
+const el=s=>document.querySelector(s)
+const all=s=>document.querySelectorAll(s)
+const folder='captures/m35/'
+const chapters=[[0,"蓄力与回弹"],[5.25,"靠近摇轮"],[11.02,"反向放线"],[19.7,"摘鱼入缸"],[25.22,"逛啵啵商店"],[37.02,"查双冠鱼鉴"]]
+const video=el('#film')
+function stamp(s){return [Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join('∶')}
+chapters.forEach(([s,title],i)=>{
+  const button=document.createElement('button')
+  button.innerHTML='<time>'+stamp(s)+'</time>'+title
+  button.setAttribute('aria-current',i===0)
+  button.onclick=()=>{
+    video.currentTime=s
+    video.play().catch(()=>{el('#videoHint').textContent='请点画面的播放键，或在页尾打开带声实录。'})
+  }
+  el('.chapters').append(button)
+})
+video.ontimeupdate=()=>all('.chapters button').forEach((b,i)=>{
+  b.setAttribute('aria-current',video.currentTime>=chapters[i][0]&&video.currentTime<(chapters[i+1]?.[0]??Infinity))
+})
+const steps={
+  quest:[
+    ['synthetic_feel_sling','拉弯钓竿','左扳机朝地面画圈。按住右扳机，可向后轻拉一掌加力。看竿旁力表，虚线末端对准目标就松开，或向前短挥一次。'],
+    ['synthetic_feel_near','握住转盘','看到 BOOP! 轻抬右手。左手移入摇轮周围 28 厘米，等它放大亮起，扣住左扳机转圈。每转四分之一圈，听一声响，感受一次轻震。'],
+    ['synthetic_feel_unwind','让线松下来','黄线吃紧时停摇、松扳机或松 A，等线回到浅青色再收。反转放线快 80%。右 Grip 稳竿，A 辅助收线。P5 倒放时反摇能拉近鱼。'],
+    '左手靠近悬鱼，按住左 Grip 摘下，移到缸口松开。其他位置松开会放进鱼篓。空手按 X 摆台。'
+  ],
+  mouse:[
+    ['sim_sling_preview','按住再松开','移动鼠标选方向，按住左键拖动或按住空格蓄力。等星星落在想钓的位置再松手。出力过猛会从塘沿弹回。'],
+    ['sim_reel_locked','握住转盘','看到 BOOP! 按空格。鼠标移近右下角的摇轮，出现「握住转盘」后按住左键顺时针画圈。每四分之一圈响一声。'],
+    ['sim_reel_unwind','反向放线','滚轮向下或按 A 收线。黄线吃紧时停摇，变回浅青再收。向上滚轮或逆时针画圈能加快放线。Shift 稳竿。P5 倒放时反摇能拉近鱼。'],
+    '点击悬鱼或按 G 摘鱼，T 入缸，B 进篓。空手按 T 摆台，K 进商店，J 开鱼鉴。'
+  ]
+}
+function select(button){
+  for(const other of button.parentElement.querySelectorAll('button'))other.setAttribute('aria-pressed',other===button)
+}
+function showSteps(button){
+  select(button)
+  const data=steps[button.dataset.mode]
+  el('.steps').innerHTML=data.slice(0,3).map(([file,title,desc],i)=>{
+    const src=folder+file+'.png'
+    return '<article class="panel"><a class="frame" href="'+src+'" target="_blank"><img src="'+src+'" alt="'+title+'，查看原图"></a><h3><span class="key">0'+(i+1)+'</span>'+title+'</h3><p>'+desc+'</p></article>'
+  }).join('')
+  el('#catch').textContent=data[3]
+  el('#take').href=folder+(button.dataset.mode==='quest'?'synthetic_projection_unhook':'sim_fish_catch')+'.png'
+}
+all('#mode button').forEach(b=>b.onclick=()=>showSteps(b))
+showSteps(el('#mode button'))
+const shots=[
+  ['reader','收集台','小电脑、鱼缸、圆屏','左边打开商店，中间放鱼，右边查看宇宙鱼鉴。按 X 摆台，桌面按 T。'],
+  ['right_bot','右手指电脑','钓竿收起，手套就位','指向左侧啵啵机，右手切成与左手同款手套。扣一下右扳机，打开卖鱼页。',true],
+  ['market','卖鱼','先锁住想留下的鱼','顶部是悬赏鱼、倍率和剩余进度。点星星收藏，点价格单卖。批量出售会先让你确认。'],
+  ['food','鱼食','一份鱼食用三竿','快咬粉让等待减半，稳线球降低断线风险，大鱼粮更容易钓到大鱼，闪光屑增加闪光机会。'],
+  ['lures','诱饵','买过的诱饵可反复换','从鱼食页切换「诱饵」。P2 用拉面团，P3 用芝士球，P5 用倒带电池。'],
+  ['pass','通行证','集齐目标再买票','先看鱼种、悬赏和星币还缺多少。盖章后往返免费。第六站只作预告。'],
+  ['gear','改装','手摇和辅助各试一竿','升级鱼竿或调频仪。初次试手感，建议先关自动收线，亲手试试停摇、反转和握稳。'],
+  ['right_reader','右手指圆屏','用右手打开宇宙鱼鉴','手指或射线移向右侧鱼徽圆屏。指尖轻触或扣一次扳机，即可翻开鱼鉴。',true],
+  ['dex','宇宙鱼鉴','五塘加奇物，共 31 个位置','亮起的大小金冠表示曾经钓到。图标记录词缀，底部显示最大重量和钓获次数。出售后记录仍然保留。'],
+  ['entry','双冠详情','点亮后再点开','可查啵啵机吐槽、极值和双冠。早期存档的重量记录可能不全，此时会显示「已知最小」或「—」。'],
+  ['silhouettes','剪影线索','还差一条怎么找','看右下角的小图标，试试对应的诱饵或星塘机关。未解锁的剪影不会误开详情。'],
+  ['oddities','奇物','奇物单独收录','烤面包机、条纹袜和迷你钓鱼人等奇物共用一页，不占各塘的解锁名额。'],
+  ['right_poke','右手戳屏','轻触一次，移开再点','左手刚翻过页也可以直接换右手戳。停在同一处不会重复购买或连续翻页。',true],
+  ['rod_return','收回手套','回到水面','关掉面板，把手移向开阔水面，右手钓竿回弹。重新扣扳机才会蓄力。',true]
+]
+let source='desktop',active='reader'
+function scene(b){
+  select(b)
+  active=b.dataset.name
+  const [name,label,title,desc]=shots.find(s=>s[0]===active)
+  const file=source+'_'+(source==='synthetic_cards'&&name==='reader'?'desk':name)
+  const alt=el('#which [aria-pressed=true]').textContent+' · '+label
+  el('.view').setAttribute('aria-label',alt+'，查看原图')
+  el('#raw').href=el('.view').href=el('#screen').src=folder+file+'.png'
+  el('#screen').alt=alt
+  el('#caption').textContent=title
+  el('#desc').textContent=desc
+}
+function device(b){
+  select(b)
+  source=b.dataset.device
+  const list=shots.filter(s=>source==='synthetic_cards'||!s[4])
+  if(!list.some(s=>s[0]===active))active=active==='right_bot'?'market':active==='right_poke'?'dex':'reader'
+  el('#scenes').replaceChildren()
+  for(const [name,label] of list){
+    const button=document.createElement('button')
+    button.textContent=label
+    button.dataset.name=name
+    button.onclick=()=>scene(button)
+    el('#scenes').append(button)
+  }
+  scene(el('[data-name="'+active+'"]'))
+}
+all('#which button').forEach(b=>b.onclick=()=>device(b))
+device(el('#which button'))
+const checkItems=['旧档与票据','蓄力、前挥和回弹','摇轮、震动和放松','双手商店与收集屏','五座星塘机关','帧率和舒适度']
+for(const item of checkItems){
+  const label=document.createElement('label')
+  label.textContent=item
+  const select=document.createElement('select')
+  select.name=item
+  for(const answer of ['未测','通过','需要调整'])select.add(new Option(answer))
+  label.append(select)
+  el('#checks').append(label)
+}
+el('.header-links a').onclick=()=>{el('details').open=true}
+el('#records').onsubmit=e=>{
+  e.preventDefault()
+  const data=new FormData(e.target)
+  const lines=['# 星塘开洞 M3.5 · Quest 3S 佩戴记录','',new Date().toLocaleString('zh-CN'),'']
+  for(const [name,value] of data)lines.push('- **'+name+'**　'+(value.trim()||'未填写'))
+  const url=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/markdown;charset=utf-8'}))
+  const link=document.createElement('a')
+  link.download='M3.5_Quest3S_'+data.get('姿势')+'_'+Date.now()+'.md'
+  link.href=url
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),2000)
+  el('#exported').textContent='已请求下载。请检查浏览器下载列表。'
+}
+</script>
+</body>
+</html>

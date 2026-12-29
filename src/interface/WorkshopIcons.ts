@@ -1,9 +1,15 @@
-import type { BaitId } from '../types/contracts'
+import { FISH_CATALOG_SUMMARY } from '../types/contracts'
+import type { IconName } from '../types/contracts-m35'
 import type { ChumId } from '../types/contracts-shop'
-import type { Track } from '../gameplay/WorkshopManager'
 
-export type IconName=BaitId|Track|ChumId|'star_pellets'|'bot'|'starbot'|'basket'|'tank'
-
+export const FOOD_TAGS:Record<ChumId,readonly [IconName,string]>={
+  bubble_chum:['clock','÷2'], calm_mint_drops:['shield','防断'],
+  giant_puff_treat:['crown','大金↑'], rainbow_shiny_flakes:['shiny_pastel','×1.6'],
+}
+export const BAIT_TITLES=['软糖虫','芝士球','拉面团','猫薄荷','倒带电池','小鸭饵']
+export const BAIT_TAGS=['通用','芝士鱼','咬钩 +1.2s','章鱼↑','等待 −45%','闪光↑']
+export const SHORT_WORLDS=['蘑菇星湖','拉面汤池','芝士湾','水泡月球','倒带池','澡堂海']
+export const GEAR_TAGS=[['稳线','加速','强力收线','满级'],['大鱼塘','声纳','稀有↑','满级']]
 // Tiny flat illustrations for the simulator. Shape, price and name are all
 // visible together, including on devices with no colour emoji installed.
 const art:Record<IconName,string>={
@@ -20,13 +26,29 @@ const art:Record<IconName,string>={
   calm_mint_drops:'<circle cx="24" cy="29" r="19" fill="#47b296"/><circle cx="23" cy="26" r="17" fill="#80dfb3"/><path d="M9 29q4-19 18-14t7 17q-9 10-16 0t6-9" stroke="#fff9dd" stroke-width="4"/><path d="M27 16Q20 4 25 2q8 1 7 11Q36 2 47 5q-1 13-20 11" fill="#257f73"/><circle cx="40" cy="38" r="9" fill="#4fc096"/><circle cx="37" cy="35" r="3" fill="#d2ffe3"/>',
   giant_puff_treat:'<g transform="rotate(-12 26 26)"><path d="M25 5 33 18l15 3-10 12 1 14-14-7-13 7 1-15L3 21l15-3z" fill="#f3a43a" stroke="#e59633" stroke-width="3"/><path d="M25 5 33 18l15 3-12 9 2 12-13-6-12 6 2-13L3 21l15-3z" fill="#ffda59"/><path d="m23 15 3-4m-13 12 6-1" stroke="#fff2b0" stroke-width="4"/><path d="M21 25v2m9-2v2" stroke="#824826" stroke-width="3"/><path d="M23 30q2 3 5 0" stroke="#824826"/><circle cx="9" cy="9" r="4" fill="#ffad44"/><circle cx="43" cy="10" r="5" fill="#ffc33c"/></g>',
   rainbow_shiny_flakes:'<path d="M4 20a22 22 0 0 1 44 0" stroke="#f8888c" stroke-width="5"/><path d="M9 20a17 17 0 0 1 34 0" stroke="#ffd160" stroke-width="5"/><path d="M14 20a12 12 0 0 1 24 0" stroke="#69cebc" stroke-width="5"/><path d="M7 21q4 27 19 27t19-27z" fill="#9171ca"/><path d="M5 24h42" stroke="#b09ce6" stroke-width="7"/><path d="m26 27 2 6 7 2-7 2-2 7-2-7-7-2 7-2z" fill="#fff2a1"/><circle cx="10" cy="16" r="5" fill="white"/><circle cx="43" cy="18" r="6" fill="#fffced"/>',
+  crown:'<path d="M8 37 4 14l13 8 9-15 9 15 13-8-4 23z" fill="#ffca48" stroke="#ba721c" stroke-width="3"/><path d="M11 43h30" stroke="#c58529" stroke-width="5"/><path d="m26 20 4 6-4 6-4-6z" fill="#ff826b"/>',
+  clock:'<path d="M21 5h10M26 6v8M40 11l4 4" stroke="#186766" stroke-width="5"/><circle cx="26" cy="30" r="18" fill="#fffcdd" stroke="#258d8c" stroke-width="4"/><path d="M26 18v12l9 3" stroke="#d35048" stroke-width="4"/>',
+  shield:'<path d="M26 3 6 11C5 32 12 41 26 49 40 41 47 32 46 11z" fill="#259d87"/><path d="m15 25 8 8 14-16" stroke="#f8ffe3" stroke-width="6"/>',
+  oddity:'<path d="M16 35 9 49h34l-8-15z" fill="#fadb76"/><ellipse cx="26" cy="29" rx="25" ry="10" fill="#7e6ac3"/><path d="M9 29Q11 4 26 4t17 25q-16 7-34 0" fill="#62d7c7"/><path d="M19 18v4m14-4v4" stroke="#284c55" stroke-width="5"/><path d="M16 12q2-4 7-4" stroke="white" stroke-width="3"/>',
+  book:'<circle cx="26" cy="26" r="24" fill="#72dcc4"/><circle cx="26" cy="26" r="20" fill="#1e5966"/><path d="M17 25 9 17v18l8-6c8 12 25 5 25-2S25 13 17 25" fill="#ffd66d"/><circle cx="35" cy="25" r="4" fill="white"/><circle cx="36" cy="25" r="2" fill="#184959"/><path d="M18 37q8 6 16 1" stroke="#abe7d2" stroke-width="2"/>',
+  star:'<path d="m26 2 7 15 17 2-12 12 3 17-15-8-15 8 3-17L2 19l17-2z" fill="#feb932" stroke="#d3852b" stroke-width="2"/>',
+  bounty:'<circle cx="26" cy="26" r="23" fill="#f68d73"/><circle cx="26" cy="26" r="15" fill="#fff3cd"/><circle cx="26" cy="26" r="8" fill="#ff885e"/>',
+  line:'<path d="M26 4v44M10 19l16-15 16 15" stroke="#138b80" stroke-width="7"/>',
+  ticket:'<path d="M3 9h46v10a8 8 0 0 0 0 15v9H3v-9a8 8 0 0 0 0-15z" fill="#ffa55e"/><path d="M31 12v28" stroke="#fff4e0" stroke-width="4" stroke-dasharray="3 5"/>',
+  tools:'<path d="M10 7a14 14 0 0 0 15 22l18 18q7 1 4-7L29 22A14 14 0 0 0 16 4l9 9-8 7z" fill="#568699"/>',
+  monday_blues:'<circle cx="26" cy="26" r="22" fill="#69b7ec"/><path d="m11 18 9 4m12 0 9-4M19 36q7-8 14 0" stroke="#214b68" stroke-width="4"/>',
+  socially_anxious:'<circle cx="26" cy="26" r="22" fill="#ffacaf"/><path d="m11 15 8 7-8 6m30-13-8 7 8 6M22 35h8" stroke="#823c57" stroke-width="4"/>',
+  just_woke_up:'<path d="M32 46Q3 49 4 22T24 3q-12 30 23 30z" fill="#8375d0"/><path d="M31 6h13L32 20h13" stroke="#4f449a" stroke-width="4"/>',
+  static_fuzzy:'<path d="M30 2 8 29h15l-4 21 25-30H29z" fill="#ffca29" stroke="#c28024" stroke-width="3"/>',
+  shiny_pastel:'<path d="M5 38a21 24 0 0 1 42 0" stroke="#f6818e" stroke-width="8"/><path d="M12 38a14 17 0 0 1 28 0" stroke="#ffbf3f" stroke-width="7"/><path d="M19 38a7 10 0 0 1 14 0" stroke="#3cbcae" stroke-width="7"/>',
   bot:bot(false),starbot:bot(true),
   basket:'<path d="M11 24Q14 5 26 5t15 19" stroke="#995428" stroke-width="4"/><path d="M6 22h40l-5 24H11z" fill="#eca64f"/><path d="M17 25l2 17m7-17v17m9-17-2 17M11 33h30" stroke="#ffd784" stroke-width="4"/><rect x="3" y="16" width="46" height="9" rx="4" fill="#bd7742"/>',
   tank:'<path d="M11 10Q-3 35 19 44h14q22-9 8-34z" fill="#9de4e4"/><path d="M8 24q9-4 18 0t18 0Q41 44 26 44T8 24" fill="#4fb7c3"/><path d="M9 10h34M14 44h24" stroke="#307e88" stroke-width="6"/><path d="m18 29 7-4q10-2 10 5t-10 5l-7-4-5 4v-9z" fill="#ffdc84"/><circle cx="30" cy="29" r="1.5" fill="#244450"/><circle cx="15" cy="17" r="3" fill="white"/>',
 }
-export function icon(name:IconName){
-  return '<svg class="toy-icon" aria-hidden="true" viewBox="0 0 52 52" style="stroke:none">'+art[name]+'</svg>'
+function svg(markup:string){
+  return '<svg class="toy-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="104" height="104" fill="none" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 52 52" style="stroke:none">'+markup+'</svg>'
 }
+export function icon(name:IconName){return svg(art[name])}
 
 function bot(star:boolean){
   return '<path d="m15 19-4-12m26 12 4-12" stroke="#326469" stroke-width="3"/>'+
@@ -45,15 +67,55 @@ const worlds=[
   '<rect x="2" y="8" width="48" height="36" rx="8" fill="#62b8a7"/><rect x="6" y="12" width="40" height="20" rx="5" fill="#fff1cb"/><circle cx="16" cy="22" r="6" fill="#274d58"/><circle cx="36" cy="22" r="6" fill="#274d58"/><path d="M16 37h20" stroke="#205a65" stroke-width="4"/>',
   art.mini_duck_lure,
 ]
-export function worldIcon(i:number){
-  return '<svg class="toy-icon" aria-hidden="true" viewBox="0 0 52 52" style="stroke:none">'+worlds[i]+'</svg>'
+export function worldIcon(i:number){return svg(worlds[i]??art.oddity)}
+
+const sheets=import.meta.glob<string>('./fish-*.webp',{query:'?inline',import:'default',eager:true})
+if(typeof document!=='undefined'){
+  // Keep the large embedded URLs local to four portrait rules. Inheriting
+  // them as root properties also attached them to every HUD element.
+  const style=document.createElement('style')
+  style.textContent=Object.entries(sheets).map(([name,url])=>{
+    const index=name.match(/fish-(\d+)/)![1]
+    return '.portrait.fish-'+index+'{background-image:url("'+url+'")}'
+  }).join('\n')
+  document.head.append(style)
 }
-export function speciesIcon(id:string,color:string){
-  const crown=id==='crooked_king'?'<path d="M19 11 16 1l8 5 6-6 2 7 9-3-5 10z" fill="#ffc83e"/>':''
-  const cap=id==='orchid_octo'?'<path d="M8 20a18 16 0 0 1 36 0z" fill="#c59bed"/><circle cx="22" cy="11" r="4" fill="white"/>':''
-  return '<svg class="toy-icon fish-icon" viewBox="0 0 52 52" aria-hidden="true" style="stroke:none">'+
-    '<path d="M13 25Q-1 9 2 27T13 31" fill="#ffac68"/><ellipse cx="29" cy="27" rx="20" ry="17" fill="'+color+'"/>'+
-    '<ellipse cx="31" cy="32" rx="14" ry="10" fill="#fff8e4" opacity=".7"/><circle cx="24" cy="24" r="4" fill="#244450"/>'+
-    '<circle cx="40" cy="24" r="4" fill="#244450"/><path d="M29 31q3 4 6 0" stroke="#244450"/>'+
-    '<path d="M19 30h2m21 0h2" stroke="#ff9499" stroke-width="3"/><circle cx="15" cy="18" r="3" fill="white"/>'+cap+crown+'</svg>'
+const tiles=new Map<string,number>(FISH_CATALOG_SUMMARY.map((f,i)=>[f.id,i]))
+const sheet=(n:number)=>sheets['./fish-'+Math.floor(n/9)+'.webp']!
+export function speciesIcon(id:string,shadow=false){
+  const n=tiles.get(id)!
+  return '<i class="portrait fish-'+Math.floor(n/9)+(shadow?' silhouette':'')+'" aria-hidden="true" '+
+    'style="--col:'+n%3+';--row:'+Math.floor(n%9/3)+'"></i>'
+}
+
+// Inline URLs work in the single-file build and never leave the device.
+// Sheets and SVGs decode once. Only the shared canvas is ever uploaded.
+const cache=new Map<string,HTMLImageElement>()
+function preload(){
+  if(typeof Image==='undefined')return
+  const items=Object.entries(art).map(([id,path])=>[id,svg(path)] as const)
+  worlds.forEach((v,i)=>items.push(['world-'+i,svg(v)]))
+  for(const [id,path] of items){
+    const im=new Image()
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(path)
+    cache.set(id,im)
+  }
+  for(const url of Object.values(sheets)){
+    const im=new Image()
+    im.src=url
+    cache.set(url,im)
+  }
+  return Promise.all([...cache.values()].map(im=>im.decode()))
+}
+export const iconsReady=preload()
+export function drawIcon(c:CanvasRenderingContext2D|null,key:IconName|number,x:number,y:number,size:number){
+  const im=cache.get(typeof key==='number'?key<0?'oddity':'world-'+key:key)
+  if(im?.naturalWidth)c?.drawImage(im,x,y,size,size)
+}
+export function drawPortrait(c:CanvasRenderingContext2D|null,id:string,x:number,y:number,size:number,shadow=false){
+  const n=tiles.get(id)!,im=cache.get(sheet(n))
+  if(!c||!im?.naturalWidth)return
+  if(shadow)c.filter='brightness(0) saturate(0) opacity(.44)'
+  c.drawImage(im,n%3*170,Math.floor(n%9/3)*170,170,170,x,y,size,size)
+  if(shadow)c.filter='none'
 }

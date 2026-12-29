@@ -31,6 +31,9 @@ export default defineConfig({
     modulePreload: false,
     // Cache Three independently on the headset. The offline preview re-links
     // these same two chunks into one script suitable for file://.
-    rollupOptions: { output: { manualChunks: { three: ['three'] } } },
+    rollupOptions: { output: { manualChunks(id) {
+      if(id.includes('/node_modules/three/')) return 'three'
+      if(id.includes('/interface/fish-') && id.includes('.webp'))return 'portraits'
+    } } },
   },
 })

@@ -78,6 +78,9 @@ export class LivingRoom extends Group {
     const floor=new Mesh(new PlaneGeometry(24,24).rotateX(-Math.PI/2),floorMaterial())
     floor.renderOrder=-2
     const b=new Parts()
+    // Close the upper edge when looking up at an eye-level panel in VR.
+    // Front faces point down, so a high desktop camera can still look in.
+    b.part(new PlaneGeometry(8,7),0xfff8ea,0,3.396,0,1,1,1,Math.PI/2)
     for(const i of [-1,1]){
       b.box(0xffeed9,0,1.7,i*3.48,8,3.42,.09)
       b.box(0xfaf2db,0,.09,i*3.412,8,.18,.053)
@@ -101,10 +104,10 @@ export class LivingRoom extends Group {
     b.stick(0xf7dab2,-1.56,0,-1.37,-1.56,.357,-1.37,.176,.24,20)
     b.stick(CREAM,-1.56,.29,-1.37,-1.56,.35,-1.37,.24,.25,20)
     b.stick(0x906353,-1.56,.35,-1.37,-1.56,.36,-1.37,.221,.221,18)
-    for(let i=0;i<14;i++){
+    for(let i=0;i<11;i++){
       const a=i*2.4,h=.21+.08*Math.sin(i*1.71)
       b.ball(i%2?0x72bd92:0x9fd592,-1.56+.172*Math.sin(a),.5+.09*Math.sin(i),-1.37+.166*Math.cos(a),
-        .093,h,.043,8,5,0,.79+.2*Math.cos(i),a,.12)
+        .102,h,.046,7,4,0,.79+.2*Math.cos(i),a,.12)
     }
     const furniture=toyMesh(b)
     furniture.renderOrder=0

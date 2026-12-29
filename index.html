@@ -25,6 +25,7 @@
     </header>
     <aside>
       <button id="shop" title="啵啵商店 (K) · 卖鱼、鱼食、通行证和改装" aria-haspopup="dialog"><i class="coin" aria-hidden="true">★</i><b id="coins">0</b><span>啵啵商店</span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 20h8M12 17v3M8 10h2m4 0h2"/></svg></button>
+      <button id="dex" title="宇宙鱼鉴 (J)" aria-label="宇宙鱼鉴" aria-keyshortcuts="J" aria-haspopup="dialog"></button>
       <button id="xr" hidden>进入 MR 开塘</button>
       <button id="audio" aria-label="开始试玩，开启开塘音效" title="开始试玩，开启开塘音效">
         <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="mute" d="M17 10l4 4m0-4-4 4"/><path class="sound" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
@@ -58,7 +59,7 @@
         <button id="summon" title="把水族台放在面前 (T)" hidden>移到面前</button>
         <button id="stow" title="暂时收起水族台" hidden>收起</button>
         <span class="divider" id="actDivide"></span>
-        <button id="floor" title="画地板鱼塘 (D)" aria-pressed="true">
+        <button id="floor" title="点亮后拖动画圈，俯视也可直接画塘" aria-pressed="false">
           <svg viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="9" ry="4.5"/><path d="M7.5 15c2.5 1.8 6.5 1.8 9 0M14 3l.8 2.2L17 6l-2.2.8L14 9l-.8-2.2L11 6l2.2-.8zM6 6v3m-1.5-1.5h3"/></svg>画鱼塘
         </button>
         <button id="desk" title="画桌面水族台 (D)" aria-pressed="false">
@@ -78,20 +79,21 @@
         <div class="brand-bot" id="mascot"></div>
         <h2 id="shopName">啵啵商店<small>BOOPMART</small></h2>
         <span class="wallet" aria-label="星币"><i class="coin">★</i><b id="purse">0</b></span>
-        <span class="dust" title="星尘可用来换冒泡香香粉">✦ <b id="dust">0</b><span>星尘</span></span>
+        <span class="dust" title="星尘可用来换快咬粉">✦ <b id="dust">0</b><span>星尘</span></span>
+        <strong id="dex-count" hidden></strong>
         <button id="close" title="返回星塘 (Esc)" aria-label="关闭啵啵商店"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
       </div>
       <div class="shop-tabs" role="tablist" aria-label="商店分区">
-        <button role="tab" data-tab="market" aria-controls="tab-market" aria-selected="true">卖鱼<span>与</span>悬赏 <em id="badgeMarket"></em></button>
-        <button role="tab" data-tab="food" aria-controls="tab-food" aria-selected="false">特殊鱼食</button>
-        <button role="tab" data-tab="pass" aria-controls="tab-pass" aria-selected="false">星际通行证 <em id="badgePass"></em></button>
-        <button role="tab" data-tab="gear" aria-controls="tab-gear" aria-selected="false">装备改装</button>
+        <button role="tab" data-tab="market" aria-controls="tab-market" aria-selected="true">卖鱼 <em id="badgeMarket"></em></button>
+        <button role="tab" data-tab="food" aria-controls="tab-food" aria-selected="false">鱼食</button>
+        <button role="tab" data-tab="pass" aria-controls="tab-pass" aria-selected="false">通行证 <em id="badgePass"></em></button>
+        <button role="tab" data-tab="gear" aria-controls="tab-gear" aria-selected="false">改装</button>
       </div>
       <div class="shop-body">
         <section id="tab-market" class="shop-pane" role="tabpanel">
           <div id="order"></div>
           <div id="pendingBox"></div>
-          <div class="inventory"><h3>我的渔获</h3><span id="capacity"></span><button id="visitTank">去水族台 ↗</button></div>
+          <div class="inventory"><span id="capacity"></span><button id="visitTank">水族台 ↗</button></div>
           <div id="residents"></div>
           <div id="pages"></div>
           <div id="checkOut">
@@ -104,8 +106,8 @@
         </section>
         <section id="tab-food" class="shop-pane" role="tabpanel" hidden>
           <div id="foodPicker">
-            <button id="special" aria-pressed="true">撒窝鱼食 <small>3 竿</small></button>
-            <button id="lures" aria-pressed="false">挂钩诱饵 <small>永久</small></button>
+            <button id="special" aria-pressed="true">鱼食 <small>3 竿</small></button>
+            <button id="lures" aria-pressed="false">诱饵 <small>永久</small></button>
           </div>
           <div id="foodStatus"></div>
           <div id="foods"></div>
@@ -116,13 +118,19 @@
           <div id="passes"></div>
         </section>
         <section id="tab-gear" class="shop-pane" role="tabpanel" hidden>
-          <div id="tracks"></div>
-          <div id="tankFood"></div>
+          <div class="kit-grid">
+            <div id="tracks"></div><div id="tankFood"></div>
+          </div>
           <div class="prefs">
             <label><input id="comfort" type="checkbox" role="switch">扬竿后自动收线</label>
             <button id="erase">重置存档</button>
           </div>
           <div id="storage"></div>
+        </section>
+        <section id="tab-dex" class="shop-pane" hidden>
+          <div id="dex-nav" role="group" aria-label="按星塘筛选"></div>
+          <div id="dex-grid"></div>
+          <div id="dex-detail" hidden></div>
         </section>
       </div>
       <div id="feedback" role="status"></div>
