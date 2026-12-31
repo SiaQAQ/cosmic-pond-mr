@@ -1,8 +1,8 @@
 # 《星塘开洞》M3.5 标准交付验收单
 
-**本地自动门禁通过，Quest 3S 佩戴验收待项目方确认。** 以已验收的 M3 `4dee4fa` 为底座，完成[施工单](07_m35_feel_slingshot_dex_order.md)中的六项改造。第六塘仍为预告，未发布到公网。
+**历史交付记录。M3.5 已完成 Quest 3S 试玩，反馈与后续调整见 [M3.6 施工单](08_m36_tactile_physics_focus_order.md)。** 以已验收的 M3 `4dee4fa` 为底座，完成[施工单](07_m35_feel_slingshot_dex_order.md)中的六项改造。第六塘仍为预告，未发布到公网。
 
-[打开桌面版](../dist/星塘开洞.html)　[交互试玩手册](M3_5_试玩手册.html)　[50 秒带声实录](captures/m35/preview.mp4)　[实拍图库与单眼放大](captures/m35/index.html)　[Quest 3S 实测清单](QUEST_3S_M3_5.md)　[M3 留档](milestones/M3/星塘开洞.html)
+[打开桌面版](milestones/M3.5/星塘开洞.html)　[交互试玩手册](M3_5_试玩手册.html)　[50 秒带声实录](captures/m35/preview.mp4)　[实拍图库与单眼放大](captures/m35/index.html)　[Quest 3S 实测清单](QUEST_3S_M3_5.md)　[M3 留档](milestones/M3/星塘开洞.html)
 
 **推荐验收路线**　原设备、原浏览器、原地址续档。先关掉自动收线，投近、中、远三竿。握住摇轮后停两秒，再正转、停转、反转。把鱼放进缸，用右手开商店、左手换页，再用右手开鱼鉴。重点记录哪些提示需要猜、哪次碰触会误点，以及黄线之后是否来得及放松。
 
@@ -14,7 +14,7 @@
 | --- | --- |
 | [冻结契约](../src/types/contracts.ts) | SHA-256 `eb3342bc94f0fd1d8caad24dc5ae1c0278a8c943b83d4fecbba119b9626d474f`，与 [M0 清单](M0_FREEZE_MANIFEST.md) 一致 |
 | 增量类型 | [contracts-m35.ts](../src/types/contracts-m35.ts) 和 [contracts-shop.ts](../src/types/contracts-shop.ts)，保留 V1 版本号及存储键 `cosmic-pond-mr.v1` |
-| 本次单文件 | [星塘开洞.html](../dist/星塘开洞.html)，SHA-256 `9abc9b8a60ebc96e7d65ad8c1426476605f92b1baec1a5f7ccfd3990b85521df` |
+| 本次单文件 | [星塘开洞.html](milestones/M3.5/星塘开洞.html)，SHA-256 `9abc9b8a60ebc96e7d65ad8c1426476605f92b1baec1a5f7ccfd3990b85521df` |
 | 存档边界 | 旧档先在内存中补齐鱼鉴。已有鱼、星币、鱼篓、旧票、锁、窝料、零件、进度及原有字段沿用。未复活鱼骨仍在原钩上，复活前不计入图鉴或奖励 |
 
 旧版没有保存每一条已售鱼的重量。升级时用现存缸鱼、篓鱼、悬鱼和最佳纪录还原能核实的最小值。遇到售出、喂养等导致历史不完整的情况，标注「已知最小」，缺值显示「—」。本版在每次钓获入账时保存重量，之后喂养或出售不会丢失纪录。

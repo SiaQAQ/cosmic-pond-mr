@@ -42,7 +42,7 @@ describe('moving catches and safe transfers',()=>{
     b.hook(f)
     expect(b.mesh.material.stencilFunc).toBe(EqualStencilFunc)
     expect(b.mesh.material.stencilWriteMask).toBe(0)
-    b.launch(f,new Vector3(0,1.5,.4))
+    b.launch(f,new Vector3(0,1.5,.4),new Vector3(.2,1.4,-.23))
     const cut=floor-.05
     let previous=b.position.y
     expect(previous).toBeLessThan(cut)
@@ -67,7 +67,7 @@ describe('moving catches and safe transfers',()=>{
 
   it('lets a loose fish settle outside the rim without a horizontal jump',()=>{
     const b=new CatchBody()
-    b.recover(HOME_FISH[0]!,new Vector3(),1,new Vector3(0,1.6,1.8))
+    b.recover(HOME_FISH[0]!,new Vector3(),1,new Vector3(0,1.6,1.8),new Vector3(.2,1.5,.9))
     b.grab()
     b.position.set(0,1,0)
     b.toss(new Vector3())

@@ -1,4 +1,5 @@
-import { iconEvidence } from './m35-evidence.mjs'
+import {desktopEvidence} from './desktop-evidence.mjs'
+import { iconEvidence,iconProfile } from './m35-evidence.mjs'
 import { frameEvidence } from './frame-evidence.mjs'
 import { oddityEvidence } from './oddity-evidence.mjs'
 import { playVoyage } from './play-voyage.mjs'
@@ -20,7 +21,7 @@ import { once } from 'node:events'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
 
-const path=resolve('docs/captures/m35')
+const path=resolve('docs/captures/m36')
 await mkdir(path,{recursive:true})
 const dist=resolve(process.env.POND_CAPTURE_DIST??'dist')
 assert(existsSync(resolve(dist,'index.html')), 'Run npm run build first')
@@ -82,6 +83,15 @@ try {
       console.error(msg.text())
     }
   })
+  // Hold only the displayed frame for PNG readback. The game receives
+  // unmodified DOM controls, and a slow disk cannot skip the whole bite.
+  if(!process.argv.includes('--frames'))await page.addInitScript(()=>{
+    const request=window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame=callback=>request(function onScreen(t){
+      if(window.captureFrameHeld)request(onScreen)
+      else callback(t)
+    })
+  })
   const read=()=>page.evaluate(()=>window.pondReport())
   async function visit(params) {
     await page.goto(base+params)
@@ -90,13 +100,14 @@ try {
   async function shoot(name,ponds=1,hold=false,delay=720) {
     if(!hold) await page.mouse.move(2,height-2)
     if(delay) await page.waitForTimeout(delay)
-    const snapshot=await read()
+    const snapshot=await page.evaluate(()=>{window.captureFrameHeld=true;return window.pondReport()})
     assert(snapshot.webgl2 && snapshot.stencil)
     assert(snapshot.withinBudget && snapshot.drawCalls>0 && snapshot.triangles>0, JSON.stringify(snapshot))
     assert.equal(snapshot.activeStencilPonds,ponds)
     results[name]=snapshot
     console.log(name,snapshot.fps+' FPS',snapshot.drawCalls+' DC',snapshot.triangles+' TRI',snapshot.game?.phase??'',snapshot.game?.body??'')
-    await page.screenshot({path:resolve(path,name+'.png')})
+    try{await page.screenshot({path:resolve(path,name+'.png')})}
+    finally{await page.evaluate(()=>{window.captureFrameHeld=false})}
     return snapshot
   }
   // Project world circles into screen pixels. Every point goes through DOM
@@ -131,6 +142,8 @@ try {
     const frames=await frameEvidence({page,visit,read})
     assert.deepEqual(errors,[])
     await writeFile(resolve(path,'frames.json'),JSON.stringify({browser:browser.version(),offlineSHA256,width,height,...frames},null,2)+'\n')
+  }else if(process.argv.includes('--desktop-space')){
+    await desktopEvidence({browser,base,path,results,save:iconProfile()})
   }else if(process.argv.includes('--cards')){
     await iconEvidence({page,visit,read,shoot,width,height})
     assert.deepEqual(errors,[])
@@ -178,6 +191,7 @@ try {
   await worldEvidence({page,visit,read,shoot,width,height,path,offlineSHA256})
   await oddityEvidence({page,visit,read,shoot})
   await iconEvidence({page,visit,read,shoot,width,height})
+  await desktopEvidence({browser,base,path,results,save:iconProfile()})
   await visit('showcase=1')
   await shoot('showcase_assets',0)
   await page.locator('.specimen').first().click()

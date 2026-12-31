@@ -1,6 +1,7 @@
 import { createServer } from 'vite'
 import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import { auditTactile } from './audit-tactile.mjs'
 
 // Deterministic engine samples in quiet water. The browser suites cover
 // actual inputs and each planet's interruptions separately.
@@ -81,12 +82,12 @@ try{
   assert(cycle[0]>=3.5&&cycle[1]<=5&&pull[0]>=1.5&&pull[1]<=2&&rest[0]>=2&&rest[1]<=3)
   assert.equal(tests.length,800)
   assert.equal(warnings.length,25)
-  const folder='docs/captures/m35'
+  const folder='docs/captures/m36'
   await mkdir(folder,{recursive:true})
   const report={
     method:'25 natives × 2 inputs × 2 frame rates × 4 rods × plain or calm food. Crank 1 turn/s, rest above .73 or use motor. No interruptions.',
     warningMethod:'Strongest native per pond at 2.4 turns/s, tier 1 without braces or food. Screaming P3 and forward time P5.',
-    pull,rest,cycle,yellow,summary,warnings,tests,
+    tactile:await auditTactile(load),pull,rest,cycle,yellow,summary,warnings,tests,
   }
   await writeFile(folder+'/feel.json',JSON.stringify(report,null,2)+'\n')
   console.log('PASS',tests.length,'fights,',warnings.length,'overloads. Pull, rest, cycle, yellow',pull,rest,cycle,yellow)

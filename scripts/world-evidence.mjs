@@ -38,8 +38,22 @@ export async function shootPocket(page,read,width,height,record){
   for(let n=0;n<280;n++){
     const s=await read(),g=s.game
     assert.equal(g.phase,'charging_cast')
+    if(g.charge>.91){
+      // A capped draw will not loop. Reset as a player would, with no cast consumed.
+      await page.keyboard.press('Escape')
+      await page.keyboard.up('Space')
+      await page.keyboard.down('Space')
+      continue
+    }
     if(g.gimmick.aimedOrb===0){
-      if(record){await record();record=null;continue}
+      if(record){
+        await record()
+        record=null
+        await page.keyboard.press('Escape')
+        await page.keyboard.up('Space')
+        await page.keyboard.down('Space')
+        continue
+      }
       await page.keyboard.up('Space')
       if((await read()).game.gimmick.orbIndex===0)return
       await page.keyboard.press('b')
@@ -102,8 +116,9 @@ export async function worldEvidence({page,visit,read,shoot,width,height,path,off
   await page.mouse.down()
   await wait(()=>window.pondReport().game.charge>=.42)
   await shoot('sim_p2_target',1,true,0)
-  await wait(()=>Math.abs(window.pondReport().game.charge-.50)<.035)
+  await page.keyboard.press('Escape')
   await page.mouse.up()
+  await shootMark(page,hot)
   assert((await game()).gimmick.hotCatch)
   await phase('bite_window')
   await key('Space')

@@ -68,7 +68,7 @@ if(gallery){
   route.ariaLabel='返回星湖'
   scene.add(gallery)
 } else if(sim && draw){
-  scene.add(sim.room,draw.pond,draw.guide,draw.desk,sim.tools.left,sim.tools.right,sim.game.world,spatial!)
+  scene.add(sim.room,draw.focus.curtain,draw.pond,draw.guide,draw.desk,sim.tools.left,sim.tools.right,sim.game.world,spatial!)
   sim.game.onChange=()=>{
     spatial!.refresh()
     if(!sim.game.xr) sim.ui.refresh()

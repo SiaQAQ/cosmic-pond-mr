@@ -13,7 +13,6 @@ const TAU=Math.PI*2
 export const FLICK_SPEED=.5
 export const REEL_ATTACH_DISTANCE=.28
 export const NODES=12
-export const LIFT_SPEED=.35
 export const KING_X=.57, KING_Z=-.19, KING_ZONE=.235
 export const SONAR_X=-.39, SONAR_Z=-.245
 export function clamp(n:number,min=0,max=1) {return Math.max(min,Math.min(max,n))}
@@ -36,6 +35,7 @@ export class FishingLoopEngine implements IFishingLoopEngine {
   private readonly random:()=>number
   private phase:FishingPhase='idle'
   private tension=0
+  private physical=false
   private chargeTime=0
   private delta=0
   private clutch=false
@@ -100,7 +100,7 @@ export class FishingLoopEngine implements IFishingLoopEngine {
     this.cancel()
     this.moveTo('popped_into_room')
   }
-  get charge(){return this.phase==='charging_cast'?drawPower(this.chargeTime,this.drawBack):this.castPower}
+  get charge(){return this.phase==='charging_cast'?drawPower(this.chargeTime,this.drawBack,this.physical):this.castPower}
   get biteRemaining(){return this.phase==='bite_window'?clamp(1-this.phaseTime/this.biteDuration):0}
   get attached(){return this.phase==='bobber_flying'||this.phase==='waiting_bite'||this.phase==='bite_window'||this.phase==='reeling_fight'}
   private moveTo(next:FishingPhase) {
@@ -114,8 +114,9 @@ export class FishingLoopEngine implements IFishingLoopEngine {
     this.radius=radius
     if(worldId) this.worldId=worldId
   }
-  chargeCast() {
+  chargeCast(physical=false) {
     if(this.phase!=='idle') return false
+    this.physical=physical
     this.chargeTime=this.drawBack=0
     this.missed=this.bumpedRim=false
     this.moveTo('charging_cast')
@@ -135,12 +136,12 @@ export class FishingLoopEngine implements IFishingLoopEngine {
   /** targetWaterPos is a neutral sight, not a prescribed endpoint. The
    * same solve is used at release as when displaying the previous frame. */
   castLine(rodTipPos:Vec3Tuple,targetWaterPos:Vec3Tuple,worldId:PondWorldId,
-    power=this.phase==='charging_cast'?this.charge:.5,rules?:PondGimmickSnapshot,pockets?:AirPocket[]){
+    power=this.phase==='charging_cast'?this.charge:.5,rules?:PondGimmickSnapshot,pockets?:AirPocket[],swing=false){
     if(this.phase!=='charging_cast' && this.phase!=='idle') return
     this.worldId=worldId
     this.castPower=Number.isFinite(power)?clamp(power):.5
     this.bumpedRim=false
-    this.flight.solve(rodTipPos,targetWaterPos,this.pond,this.radius,this.castPower,worldId===MOON?pockets:undefined)
+    this.flight.solve(rodTipPos,targetWaterPos,this.pond,this.radius,this.castPower,worldId===MOON?pockets:undefined,swing)
     this.orbIndex=this.flight.orb
     for(let i=0;i<3;i++) this.target[i]=this.flight.end[i]!
     this.precise=Math.hypot((this.target[0]-this.pond[0])/this.radius-SONAR_X,
@@ -188,6 +189,7 @@ export class FishingLoopEngine implements IFishingLoopEngine {
   trySetHook(upwardPullSpeed:number) {
     if(this.phase!=='bite_window' || !(upwardPullSpeed>=FLICK_SPEED)) return false
     this.resetReel()
+    this.struggling=true
     this.tension=.19
     this.progress=.03
     this.moveTo('reeling_fight')
@@ -265,10 +267,22 @@ export class FishingLoopEngine implements IFishingLoopEngine {
     const gain=(reverse?drive:Math.min(1.25,drive)*(1-.52*over))*.97/this.requiredTurns
     this.progress=clamp(this.progress+dt*(gain-(drive===0 && reverse?.054:0)))
     const distance=1-.66*this.progress
-    this.bobber[0]=this.pond[0]+(this.target[0]-this.pond[0])*distance+Math.sin(this.phaseTime*5)*.043*calm
-    this.bobber[1]=this.target[1]+.028+.02*Math.sin(this.phaseTime*8)*calm+.072*this.progress
-    if(this.orbIndex>=0) this.bobber[1]=this.target[1]+.063*Math.sin(this.phaseTime*4.5)+.1*this.progress
-    this.bobber[2]=this.pond[2]+(this.target[2]-this.pond[2])*distance+Math.cos(this.phaseTime*3.3)*.035*calm
+    // Ease out over a few frames at a phase boundary. Prevent a thrash at
+    // the outer rim from dragging the hook out of a small pond.
+    const beat=this.phaseTime%this.period
+    const force=this.struggling?clamp(Math.min(beat,this.pullSeconds-beat)*14):0
+    const t=this.phaseTime
+    let x=(this.target[0]-this.pond[0])*distance+(.014*Math.sin(t*3)+.121*force*Math.sin(t*10.4))*calm
+    let z=(this.target[2]-this.pond[2])*distance+(.011*Math.cos(t*2.7)+.073*force*Math.cos(t*8.6))*calm
+    if(this.orbIndex<0){
+      const k=Math.min(1,this.radius*.95/Math.max(.001,Math.hypot(x,z)))
+      x*=k
+      z*=k
+    }
+    this.bobber[0]=this.pond[0]+x
+    this.bobber[2]=this.pond[2]+z
+    this.bobber[1]=this.target[1]+.019+.007*Math.sin(t*5)+.028*force*Math.sin(t*19)*calm+.036*this.progress
+    if(this.orbIndex>=0)this.bobber[1]=this.target[1]+(.026+.065*force)*Math.sin(t*7.5)+.1*this.progress
     if(this.progress>=1){
       const fish=this.candidate
       this.candidate=null
@@ -286,7 +300,7 @@ export class FishingLoopEngine implements IFishingLoopEngine {
     const dx=endX-t[0],dy=endY-t[1],dz=endZ-t[2]
     for(let i=0;i<NODES;i++){
       const u=i/(NODES-1),curve=u*(1-u)*4
-      this.nodes[i*3]=t[0]+dx*u+Math.sin(this.elapsed*7.5+u*4.2)*.006*curve
+      this.nodes[i*3]=t[0]+dx*u+Math.sin(this.elapsed*7.5+u*4.2)*sag*.15*curve
       this.nodes[i*3+1]=t[1]+dy*u-sag*curve
       this.nodes[i*3+2]=t[2]+dz*u
     }

@@ -1,7 +1,9 @@
 import { Matrix4, Vector3, type XRTargetRaySpace } from 'three'
 import type { PointingHand } from '../types/contracts-m35'
 import { BOT, TANK, DEX, FIRST_FISH, type FishingSession } from '../gameplay/FishingSession'
-import { LIFT_SPEED, REEL_ATTACH_DISTANCE } from '../gameplay/FishingLoopEngine'
+import { CastMotion } from './CastMotion'
+import { ROD_PITCH } from '../assets/Handheld'
+import { REEL_ATTACH_DISTANCE } from '../gameplay/FishingLoopEngine'
 
 export type TriggerAction='none'|'draw'|'rod'|'interact'
 export interface XRHand {
@@ -32,11 +34,12 @@ class UIPointer {
   hit=false
   contact=false
   latched=false
+  sector=false
   near=false
   desk=-1
   constructor(side:PointingHand){this.side=side}
   reset(){
-    this.hit=this.near=this.contact=this.latched=this.moved=this.fresh=false
+    this.hit=this.sector=this.near=this.contact=this.latched=this.moved=this.fresh=false
     this.desk=-1
     this.lastDir.setScalar(0)
   }
@@ -54,7 +57,7 @@ class UIPointer {
     }
     const market=g.market,table=g.draw.desk
     const down=h.pressed || this.side==='left' && (h.desk||xKey(h))
-    this.hit=this.contact=this.near=false
+    this.hit=this.sector=this.contact=this.near=false
     this.desk=-1
     if(g.xrMarketOpen){
       this.near=market.finger(this.tip,false,.065)
@@ -65,17 +68,28 @@ class UIPointer {
       else if(!market.finger(this.tip,false,.105))this.latched=false
     }else if(table.visible && table.scale.x>.34 && !g.draw.drawing && !g.catchRecord &&
         g.engine.getPhase()==='idle' && !g.draw.pond.travelling && h.action!=='draw'){
-      const a=this.tip.distanceTo(table.bot.screen(this.point))/table.targetScale
-      const b=this.tip.distanceTo(table.readerScreen(this.point))/table.targetScale
-      const distance=Math.min(a,b)
-      this.near=distance<.115
-      this.desk=this.near?(a<=b?BOT:DEX):g.pickDesk(this.origin,this.dir)
-      if(this.side==='right' && this.desk!==BOT && this.desk!==DEX)this.desk=-1
+      const scale=table.targetScale
+      const a=this.tip.distanceTo(table.bot.screen(this.point))/scale
+      const b=this.tip.distanceTo(table.readerScreen(this.point))/scale
+      const tank=this.tip.distanceTo(g.tankPoint)/scale
+      let nearest=Math.min(a,b),index=a<=b?BOT:DEX
+      for(let i=0;i<3;i++){
+        const d=this.tip.distanceTo(table.worldPoint(table.knobs[i]!,this.point))/scale
+        if(d<nearest && d<.076){nearest=d;index=i}
+      }
+      this.near=nearest<(index<3?.060:.115)
+      this.desk=this.near?index:g.pickDesk(this.origin,this.dir)
       this.hit=this.desk>=0
-      if(distance<.071){
+      // The soft sector controls stowing only. Never activate a purchase
+      // from its generous margin, or steal a cast just outside a button.
+      this.sector=this.hit || tank<.356 || Math.min(a,b)<.208 || nearest<.076 ||
+        g.offset(this.origin,this.dir,g.tankPoint)<.308*scale ||
+        g.offset(this.origin,this.dir,g.botPoint)<.199*scale ||
+        g.offset(this.origin,this.dir,g.readerPoint)<.199*scale
+      if(nearest<(index<3?.033:.071)){
         this.contact=!this.latched&&!down
         this.latched=true
-      }else if(distance>.135)this.latched=false
+      }else if(nearest>(index<3?.067:.135))this.latched=false
     }else this.latched=false
     this.fresh=this.hit && (!wasHit || previous!==this.desk)
   }
@@ -108,9 +122,8 @@ export class XRFishingInput {
     if(this.game.xr && this.sawLeft && !this.poking) this.game.cycle(this.directionQueued)
     this.directionQueued=0
   }
-  private readonly drawStart=new Vector3()
-  private readonly forward=new Vector3()
-  private stroke=0
+  private readonly motion=new CastMotion()
+  private triggerGrip=false
   private firing=false
   private readonly releaseFlick=()=>{
     if(this.firing && this.game.xr && this.game.engine.getPhase()==='charging_cast')this.game.cast()
@@ -125,8 +138,6 @@ export class XRFishingInput {
   private readonly leftUI=new UIPointer('left')
   private readonly rightUI=new UIPointer('right')
   private lastHand:PointingHand='left'
-  private hadPanel=false
-  private suppress=-1
   private pressTarget=-1
   private tapHand:PointingHand='left'
   private readonly tapTip=new Vector3()
@@ -146,11 +157,10 @@ export class XRFishingInput {
     this.lastHand=hand
     g.pointingHand=hand
     if(index===DEX)g.openXrMarket('dex')
-    else if(index===BOT)g.openXrMarket()
+    else if(index===BOT || index===TANK || index>=FIRST_FISH)g.openXrMarket()
     else if(index===1)g.openXrMarket('food',true)
     else if(index===0||index===2)g.openXrMarket('gear')
     if(g.xrMarketOpen){
-      this.hadPanel=true
       g.draw.sound.pulseHaptic(hand,.12,29)
     }
   }
@@ -197,12 +207,11 @@ export class XRFishingInput {
   reset(){
     this.leftUI.reset()
     this.rightUI.reset()
-    this.game.rightOver=this.hadPanel=false
+    this.game.toasterAim=this.game.rightOver=this.triggerGrip=false
     this.game.pointingHand=null
-    this.suppress=-1
     this.sampled=this.turning=this.wasA=this.wasB=this.wasX=this.xDrawing=false
     this.firing=false
-    this.stroke=0
+    this.motion.reset()
     this.sawLeft=this.poking=this.panelHit=this.stickLatched=this.boopAim=false
     this.directionQueued=0
     const g=this.game
@@ -216,6 +225,7 @@ export class XRFishingInput {
     this.poking=false
     if(isLeft(hand)){
       this.leftUI.reset()
+      this.triggerGrip=false
       this.sawLeft=this.poking=this.panelHit=this.stickLatched=this.boopAim=false
       this.directionQueued=0
       g.draw.sound.left=undefined
@@ -228,7 +238,7 @@ export class XRFishingInput {
       this.rightUI.reset()
       g.rightOver=false
       this.firing=false
-      this.stroke=0
+      this.motion.reset()
       this.sampled=this.wasA=this.wasB=false
       g.draw.sound.right=undefined
       g.clearInput()
@@ -239,10 +249,15 @@ export class XRFishingInput {
     const g=this.game
     const side=isLeft(hand)?'left':'right'
     this.lastHand=side
+    const pointer=isLeft(hand)?this.leftUI:this.rightUI
     let water=false
     if(g.xrMarketOpen){
       if(!g.market.ready)return 'interact'
       g.pointingHand=side
+      if(pointer.near && g.market.finger(pointer.tip)){
+        g.market.tap(pointer.tip,side)
+        return 'interact'
+      }
       water=side==='right' && !g.market.aim(hand.ray.position,this.direction(hand),false) && this.aimingAtWater(hand)
       if(!water){
         g.market.press(hand.ray.position,this.direction(hand),side)
@@ -251,33 +266,39 @@ export class XRFishingInput {
       g.closeXrMarket()
     }
     if(g.draw.pond.travelling)return 'interact'
-    if(!isLeft(hand)){
-      if(!water && g.engine.getPhase()==='idle' && !g.catchRecord && !g.draw.drawing){
-        const index=g.pickDesk(hand.ray.position,this.direction(hand))
-        if(index===BOT||index===DEX){
-          this.openTerminal(index,side)
-          return 'interact'
-        }
-      }
-      g.rightOver=false
-      if(!g.draw.pond.visible) return 'draw'
-      if(g.catchRecord){
-        g.liftCatch()
+    const desk=isLeft(hand) && (hand.desk || xKey(hand))
+    if(!water && !desk && g.engine.getPhase()==='idle' && !g.catchRecord && !g.draw.drawing){
+      const index=pointer.near?pointer.desk:g.pickDesk(hand.ray.position,this.direction(hand))
+      // A resident crossing the tank must not change a water cast into
+      // a shop click. Intentional near touches, knobs and screens win.
+      const throughTank=side==='right' && !pointer.near && (index===TANK || index>=FIRST_FISH) && this.aimingAtWater(hand)
+      if(index>=0 && !throughTank){
+        this.openTerminal(index,side)
         return 'interact'
       }
+    }
+    if(!isLeft(hand)){
+      g.rightOver=false
+      if(!g.draw.pond.visible) return 'draw'
+      if(g.catchRecord)return 'interact'
       if(g.engine.getPhase()==='bite_window') g.hook()
       else if(g.charge()){
+        // An intentional cast restores the guide now, even mid spring.
+        const tools=g.tools
+        tools.right.quaternion.copy(hand.ray.quaternion)
+        tools.right.rotateX(-ROD_PITCH)
+        tools.restoreRod()
         g.aimCast(hand.ray.position,this.direction(hand))
-        this.drawStart.copy(g.tools.right.position)
-        this.forward.copy(this.ray)
-        this.forward.y*=.32
-        this.forward.normalize()
-        this.stroke=0
+        this.motion.begin(tools.right.position,this.ray)
         this.firing=false
       }
       return 'rod'
     }
-    const desk=hand.desk || xKey(hand)
+    if(!desk && g.body.onLine){
+      this.triggerGrip=true
+      g.requestGrip()
+      return 'interact'
+    }
     if(!desk&&g.honk())return 'interact'
     if(g.body.phase==='held' || g.body.transferring || g.body.onLine && !xKey(hand)) return 'interact'
     if(!desk && !g.tools.cranking && g.rules.obstacle(hand.ray.position,this.direction(hand),g.engine.tunerTier>=2) && g.nudge()) return 'interact'
@@ -286,16 +307,19 @@ export class XRFishingInput {
       this.xDrawing=true
       return 'draw'
     }
-    const index=g.pickDesk(hand.ray.position,this.direction(hand))
-    if(index>=0){
-      this.openTerminal(index,side)
-      return 'interact'
-    }
     return g.catchRecord?'interact':'draw'
   }
   triggerEnd(hand:XRHand) {
-    if(hand.action==='rod' && this.game.engine.getPhase()==='charging_cast')
+    if(isLeft(hand) && this.triggerGrip){
+      this.triggerGrip=false
+      if(!hand.desk)this.game.release()
+    }
+    if(hand.action==='rod' && this.game.engine.getPhase()==='charging_cast'){
+      const m=this.motion
+      if(m.ready)this.game.swing(m.heading,m.peak,m.power)
       this.game.cast(hand.ray.position,this.direction(hand))
+      this.firing=false
+    }
   }
   squeeze(hand:XRHand,start:boolean){
     const g=this.game
@@ -305,7 +329,7 @@ export class XRFishingInput {
     }
     if(!hand.ray.visible){g.dropSafely();return}
     if(!start){
-      g.release()
+      if(!this.triggerGrip)g.release()
       return
     }
     if(g.xrMarketOpen || xKey(hand) || hand.pressed || g.engine.attached) return
@@ -341,31 +365,18 @@ export class XRFishingInput {
     g.motorHeld=!g.xrMarketOpen && (a || (pad?.axes[3]??0)>.55)
     f.braced=right.desk
     t.resolveRod()
-    if(this.sampled && dt>.001 && dt<.1 && p.distanceToSquared(this.lastPos)<.038){
-      if(f.getPhase()==='charging_cast'){
-        const pull=this.local.subVectors(this.drawStart,p).dot(this.forward)
-        f.drawBack=Math.min(.32,Math.max(f.drawBack,pull))
-        const step=this.local.subVectors(p,this.lastPos).dot(this.forward)
-        this.stroke=Math.max(0,this.stroke+step-.37*dt)
-        if(!this.firing && right.action==='rod' && f.phaseTime>.145 &&
-          this.stroke>(f.drawBack>.05?.046:.087) && step>dt*.95){
-          this.firing=true
-          queueMicrotask(this.releaseFlick)
-        }
+    if(f.getPhase()==='charging_cast' && right.action==='rod' && !this.firing){
+      const m=this.motion,fire=m.sample(p,this.direction(right),dt)
+      f.drawBack=m.draw
+      if(fire){
+        g.swing(m.heading,m.peak,m.power)
+        this.firing=true
+        queueMicrotask(this.releaseFlick)
       }
-      if(f.getPhase()==='bite_window'){
-        const upward=Math.max(p.y-this.lastPos.y,(t.tip.y-this.lastTip.y)*.65)/dt
-        g.hook(upward)
-      }else if(g.body.phase==='lift_wait'){
-        const toward=this.local.subVectors(g.camera.position,p)
-        toward.y=0
-        toward.normalize()
-        const pull=this.aim.subVectors(p,this.lastPos)
-        if(Math.max(pull.y,pull.dot(toward))/dt>=LIFT_SPEED) g.liftCatch()
-      }
-    }else{
-      this.firing=false
-      this.stroke=0
+    }
+    if(this.sampled && dt>.001 && dt<.1 && p.distanceToSquared(this.lastPos)<.038 && f.getPhase()==='bite_window'){
+      const upward=Math.max(p.y-this.lastPos.y,(t.tip.y-this.lastTip.y)*.65)/dt
+      g.hook(upward)
     }
     this.lastPos.copy(p)
     this.lastTip.copy(t.tip)
@@ -413,16 +424,12 @@ export class XRFishingInput {
     else if(index===TANK) this.aim.copy(g.tankPoint)
     else this.aim.copy(d.fishPositions[index-FIRST_FISH]!)
     g.draw.pointAt(this.aim)
-    const glove=hand.side==='left'?g.tools.left:g.tools.right
-    if(hand.side==='left'&&!g.tools.handMode){
-      this.aim.set(0,.165,0).applyQuaternion(glove.quaternion).add(glove.position)
-    }else this.aim.copy(hand.origin)
-    g.draw.showRay(this.aim,true)
+    g.draw.showRay(hand.origin,true)
   }
   /** Returns true if the left ray may be used for drawing this frame. */
   update(left:XRHand|undefined,right:XRHand|undefined,dt:number) {
     const g=this.game,t=g.tools
-    this.boopAim=false
+    this.boopAim=g.toasterAim=false
     g.draw.sound.left=left?.source
     g.draw.sound.right=right?.source
     if(right) this.sampleRight(right,dt)
@@ -431,15 +438,11 @@ export class XRFishingInput {
       this.sampled=false
       g.motorHeld=g.engine.braced=false
     }
-    if(!left && this.sawLeft)queueMicrotask(this.trackingLost)
+    if(!left && this.sawLeft){this.triggerGrip=false;queueMicrotask(this.trackingLost)}
     this.sawLeft=!!left
     this.leftUI.sample(left,g)
     this.rightUI.sample(right,g)
-    if(this.hadPanel && !g.xrMarketOpen)this.suppress=this.rightUI.desk
-    this.hadPanel=g.xrMarketOpen
-    if(this.rightUI.desk!==this.suppress)this.suppress=-1
-    if(this.suppress>=0 && !this.rightUI.contact)this.rightUI.hit=false
-    g.rightOver=this.rightUI.hit && !g.xrMarketOpen
+    g.rightOver=this.rightUI.sector && !g.xrMarketOpen
     g.pointingHand=null
     this.panelHit=false
     const pointer=this.winner()
@@ -487,7 +490,7 @@ export class XRFishingInput {
     if(pointer && !near && !desk && !g.draw.drawing){this.showPointer(pointer);return false}
     if(!near&&!desk&&!g.draw.drawing&&!g.catchRecord&&g.draw.pond.visible&&!g.draw.pond.travelling
       &&g.rules.obstacle(left.ray.position,this.direction(left),g.engine.tunerTier>=2)){
-      this.boopAim=true
+      this.boopAim=g.toasterAim=true
       g.draw.pointAt(g.rules.toaster)
       g.draw.showRay(left.ray.position)
       g.setHover(-1)

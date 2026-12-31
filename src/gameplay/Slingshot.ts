@@ -8,11 +8,21 @@ const EDGE=.967, REST=.809, TIP_RADIUS=.022
 const clamp01=(n:number)=>Math.min(1,Math.max(0,n))
 const copy=(to:Point,p:Vec3Tuple)=>{to[0]=p[0];to[1]=p[1];to[2]=p[2]}
 
-/** A slow crest with a short flat top. A pull of 26 cm adds up to 55%. */
-export function drawPower(seconds:number,drawBack:number){
-  const t=seconds%3.2
-  const u=clamp01(Math.min(t,3.10-t)/1.39)
-  return Math.min(1,.09+.91*(.5-.5*Math.cos(Math.PI*u))+.55*clamp01(drawBack/.26))
+/** A steady grip is a half-power point cast. In XR time contributes
+ * no power. On a monitor a key or button reaches a fixed plateau. */
+export function drawPower(seconds:number,drawBack:number,physical=false){
+  if(physical)return .50+.50*clamp01(drawBack/.245)
+  const u=clamp01(seconds/1.39)
+  return .09+.91*u*u*(3-2*u)
+}
+
+/** The horizontal projection of a fast cast depends only on measured
+ * velocity and azimuth. A raised wrist does not lengthen this shot. */
+export function swingSight(out:Point,c:Vec3Tuple,r:number,o:Vector3,d:Vector3,power:number){
+  const reach=Math.max(.08,Math.hypot(c[0]-o.x,c[2]-o.z)+r*2.18*(power-.5))
+  out[0]=o.x+d.x*reach
+  out[1]=c[1]
+  out[2]=o.z+d.z*reach
 }
 
 /**
@@ -27,15 +37,21 @@ export function castSight(out:Point,c:Vec3Tuple,r:number,o:Vector3,d:Vector3,sky
   if(sky && plane>0 && plane*flat<range+1.9*r && o.y+d.y*plane>c[1]+.102){
     // Sweep from the near side to the far side as the sling tightens.
     // Pitch gives high lobs slightly more reach. There is no ray lock.
-    const extra=r*(1.72*(power-.5)+.19*clamp01(4*d.y))
+    // A downward sight converges nearer on the vertical plane. The guide
+    // can otherwise extend past a low pocket when standing at the rim.
+    const extra=r*(1.72*(power-.5)+.19*clamp01(4*d.y)-.23*clamp01(-4*d.y))
     const depth=plane*Math.max(.28,1+extra/Math.max(.05,range))
     out[0]=o.x+d.x*depth
     out[1]=Math.min(c[1]+2.9,Math.max(c[1]+.101,o.y+d.y*depth))
     out[2]=o.z+d.z*depth
     return
   }
-  const max=(range+1.68*r)/Math.max(flat,.0001)
-  const t=d.y<-.001?Math.min(max,Math.max(0,(c[1]-o.y)/d.y)):max
+  // Use the physical floor intersection while looking at the water.
+  // Approaching the horizon, saturate smoothly a little beyond centre.
+  const length=Math.max(.0001,flat), knee=range+.38*r
+  const projected=Math.max(0,o.y-c[1])*length/Math.max(.00001,-d.y)
+  const distance=projected<=knee?projected:knee+.11*r*(1-Math.exp(-(projected-knee)/(.11*r)))
+  const t=distance/length
   out[0]=o.x+t*d.x
   out[1]=c[1]
   out[2]=o.z+t*d.z
@@ -57,7 +73,7 @@ export class Slingshot {
   rimAt=1
   duration=.58
 
-  solve(from:Vec3Tuple,sight:Vec3Tuple,c:Vec3Tuple,r:number,power:number,pockets?:AirPocket[]){
+  solve(from:Vec3Tuple,sight:Vec3Tuple,c:Vec3Tuple,r:number,power:number,pockets?:AirPocket[],swing=false){
     copy(this.start,from)
     const raw=this.raw,edge=this.edge,end=this.end
     const sx=Number.isFinite(sight[0])?sight[0]:c[0],sz=Number.isFinite(sight[2])?sight[2]:c[2]
@@ -74,11 +90,11 @@ export class Slingshot {
       const chord=from[1]+(water-from[1])*u
       this.height=Math.max(.083,(sight[1]-chord)/(4*u*(1-u))+(power-.5)*.49)
     }else{
-      const boost=r*2.18*(power-.5)
+      const boost=swing?0:r*2.18*(power-.5)
       const reach=Math.max(-.12*r,dist+boost)
       raw[0]=dist<.001?sx:from[0]+dx/dist*reach
       raw[2]=dist<.001?sz-boost:from[2]+dz/dist*reach
-      this.height=.194+.113*power+Math.max(0,from[1]-water-.90)*.255
+      this.height=swing?.135+.39*power:.194+.113*power+Math.max(0,from[1]-water-.90)*.255
     }
     this.orb=-1
     this.rim=false

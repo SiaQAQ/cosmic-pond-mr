@@ -4,6 +4,8 @@ import type { UpgradeTier } from '../types/contracts'
 import { CREAM, GOLD, INK, MINT, Parts, Paint, PINE, ROSE } from './Parts'
 import { ToyFlatCelShader } from '../shaders/ToyFlatCelShader'
 
+export const ROD_PITCH=Math.atan2(.612,.477)
+export const ROD_LENGTH=Math.hypot(.612,.477)
 const teal=0x4ab7b0, lavender=0xbf9ee5, violet=0x866caa, honey=0xe99549
 
 export function toyMesh(parts:Parts) {
@@ -61,10 +63,10 @@ export function PlanetTuner() {
 }
 
 function stowedBobber(b:Parts){
-  b.stick(CREAM,-.223,.614,-.477,-.223,.455,-.477,.001,.001,4,false)
-  b.ball(0xff695c,-.223,.445,-.477,.016,.021,.016,8,4,Paint.float)
-  b.stick(CREAM,-.223,.432,-.477,-.223,.445,-.477,.012,.016,8)
-  b.stick(INK,-.223,.414,-.477,-.223,.432,-.477,.002,.003,6)
+  b.stick(CREAM,0,.612,-.477,0,.455,-.477,.001,.001,4,false)
+  b.ball(0xff695c,0,.445,-.477,.016,.021,.016,8,4,Paint.float)
+  b.stick(CREAM,0,.432,-.477,0,.445,-.477,.012,.016,8)
+  b.stick(INK,0,.414,-.477,0,.432,-.477,.002,.003,6)
 }
 
 export function ToyFishingRod(stowed=true) {
@@ -73,14 +75,14 @@ export function ToyFishingRod(stowed=true) {
   b.stick(GOLD,0,-.09,0,0,.066,0,.019,.018,10)
   b.stick(CREAM,0,.045,0,0,.067,0,.02,.021,10)
   const joints=[
-    [0,.063,0,.019],[-.008,.193,-.045,.014],[-.038,.337,-.128,.011],
-    [-.084,.461,-.23,.008],[-.142,.557,-.353,.005],[-.212,.618,-.477,.003],
+    [0,.063,0,.019],[0,.193,-.045,.014],[0,.337,-.128,.011],
+    [0,.461,-.23,.008],[0,.557,-.353,.005],[0,.618,-.477,.003],
   ] as const
   for (let i=1;i<joints.length;i++) {
     const [x,y,z,r]=joints[i-1]!, [X,Y,Z,R]=joints[i]!
     b.stick(i%2?GOLD:0xffe399,x,y,z,X,Y,Z,r,R,8,false)
     b.stick(teal,X,Y,Z,X+(x-X)*.13,Y+(y-Y)*.13,Z+(z-Z)*.13,R+.003,R+.004,6)
-    if(i>1) b.ring(PINE,X-.011,Y-.006,Z,.012,.0027,.24,0,0,7,3)
+    if(i>1) b.ring(PINE,X,Y-.006,Z,.012,.0027,.24,0,0,7,3)
   }
   // Centre the spool and handle on the same transform for magnetic grip.
   crank.stick(PINE,.015,0,0,.102,0,0,.024,.024,8)
@@ -109,6 +111,10 @@ export class HeldTools {
   readonly rodPose=new Matrix4()
   private readonly still=new Matrix4()
   private readonly grasp=new Matrix4()
+  private readonly instrument=new Matrix4()
+  private readonly globe=new Matrix4()
+  showTuner=false
+  tunerMix=0
   private returnSpeed=0
   private proximity=0
   reelLocked=false
@@ -150,16 +156,19 @@ export class HeldTools {
     this.right.add(this.rightBatch)
     this.update(0)
   }
-  /** Solve the smallest pitch that places the guide above the catch even
-   * when the player was pointing a controller down at the floor. */
-  presentationPitch(height:number){
+  /** Choose one upward flick relative to the grip at landing. Never follow
+   * the camera or compensate when the angler lowers the rod afterwards. */
+  presentationPitch(){
     this.right.updateMatrix()
     const r=this.right.matrix.elements
-    const a=.59*r[5]-.477*r[9], b=.477*r[5]+.59*r[9]
+    const a=.588*r[5]-.477*r[9], b=.477*r[5]+.588*r[9]
     const amplitude=Math.max(.001,Math.hypot(a,b))
-    const y=height-this.right.position.y+.223*r[1]
-    if(a>=y) return .08
-    return Math.max(.08,Math.min(1.63,Math.atan2(b,a)-Math.acos(Math.min(1,y/amplitude))))
+    return Math.max(.045,Math.min(2.12,Math.atan2(b,a)-Math.acos(Math.min(1,.558/amplitude))))
+  }
+  restoreRod(){
+    this.handMode=false
+    this.handMix=this.returnSpeed=0
+    this.resolveRod()
   }
   resolveRod(){
     this.right.updateMatrix()
@@ -167,7 +176,7 @@ export class HeldTools {
     this.pivot.scale.setScalar(Math.max(.002,1-this.handMix))
     this.pivot.updateMatrix()
     this.rodPose.multiplyMatrices(this.right.matrix,this.pivot.matrix)
-    this.tip.set(-.223+this.flex.x,.614-this.flex.y,-.477).applyMatrix4(this.rodPose)
+    this.tip.set(this.flex.x,.612-this.flex.y,-.477).applyMatrix4(this.rodPose)
     this.hub.set(-.096,.10,.015).applyMatrix4(this.rodPose)
   }
   update(t:number,dt=1/72) {
@@ -200,7 +209,7 @@ export class HeldTools {
       this.rightBatch.hide(2)
     }else{
       this.rightBatch.pose(1,this.pivot.matrix,0,0,this.rodTier)
-      this.rightBatch.pose(2,this.localReel,0,0,this.rodTier)
+      this.rightBatch.pose(2,this.localReel,.62*this.proximity+.38*this.reelFlash,Number(this.reelLocked),this.rodTier)
     }
     if(this.busy||this.handMix>.986) this.rightBatch.hide(3)
     else this.rightBatch.pose(3,this.pivot.matrix)
@@ -211,12 +220,17 @@ export class HeldTools {
       this.grip.setPosition(this.tipLocal.copy(this.handle).applyMatrix4(this.inverse.copy(this.left.matrix).invert()))
       this.leftBatch.pose(0,this.grip)
     } else this.leftBatch.pose(0,this.still)
-    if(this.holding || this.cranking){
+    const show=this.showTuner && !this.holding && !this.cranking
+    this.tunerMix=Math.max(0,Math.min(1,this.tunerMix+dt*(show?8:-10)))
+    const m=this.tunerMix, k=m*m*(3-2*m)
+    this.tuner.root.visible=k>.001
+    if(!this.tuner.root.visible){
       this.leftBatch.hide(1)
       this.leftBatch.hide(2)
     } else {
-      this.leftBatch.pose(1,this.still,0,0,this.tunerTier)
-      this.leftBatch.pose(2,planet.matrix,0,0,this.tunerTier)
+      this.instrument.makeScale(k,k,k)
+      this.leftBatch.pose(1,this.instrument,0,0,this.tunerTier)
+      this.leftBatch.pose(2,this.globe.multiplyMatrices(this.instrument,planet.matrix),0,0,this.tunerTier)
     }
   }
   private readonly tipLocal=new Vector3()

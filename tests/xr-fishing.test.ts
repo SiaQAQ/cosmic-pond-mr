@@ -19,7 +19,7 @@ afterEach(()=>vi.unstubAllGlobals())
 function rig(fingers=false){
   vi.stubGlobal('navigator',{})
   const controller=()=>({ray:new Group(),grip:new Group(),axes:[0,0,0,0],
-    buttons:Array.from({length:6},()=>({pressed:false})),pulse:vi.fn(async()=>true)})
+    buttons:Array.from({length:6},()=>({pressed:false})),pulse:vi.fn(async(_amount:number,_duration:number)=>true)})
   const left=controller(),right=controller()
   const tips=[new Vector3(3,3,3),new Vector3(3,3,3)]
   const hands=[right,left]
@@ -93,7 +93,7 @@ function rig(fingers=false){
     for(let i=0;i<930 && g.engine.progress<.98;i++) step()
     for(let i=0;i<480 && g.body.phase==='hooked';i++) step(1,1/360)
     right.buttons[4]!.pressed=false
-    expect(g.body.phase).toBe('lift_wait')
+    expect(g.body.phase).toBe('leaping')
     expect(g.body.onLine).toBe(true)
   }
   const beforeSurface=()=>{
@@ -109,43 +109,36 @@ function rig(fingers=false){
 }
 
 describe('M2 controller bridge at 72 synthetic poses/s',()=>{
-  it.each(['up','toward','assist'])('lifts on %s and stays attached until the left hand is within 24 cm',async mode=>{
+  it.each(['squeeze','select'])('leaps automatically, double pulses, then allows a nearby left %s',async mode=>{
     const {g,left,right,send,step,finishReeling}=rig()
     finishReeling()
+    expect(right.pulse).toHaveBeenLastCalledWith(.96,120)
     await Promise.resolve()
     const saved=g.workshop.pending!.instanceId
-    step(32)
-    expect(g.body.phase).toBe('lift_wait')
-    right.grip.position.y+=.34/72
-    step()
-    expect(g.body.phase).toBe('lift_wait')
-    if(mode==='assist'){
-      right.buttons[4]!.pressed=true
-      step(25)
-      expect(g.body.phase).toBe('lift_wait')
-    }else if(mode==='up') right.grip.position.y+=.351/72
-    else {
-      const toward=g.camera.position.clone().sub(right.grip.position)
-      toward.y=0
-      right.grip.position.addScaledVector(toward.normalize(),.351/72)
-    }
-    step()
+    step(11)
     expect(g.body.phase).toBe('leaping')
-    step(44)
+    expect(right.pulse).toHaveBeenLastCalledWith(.56,86)
+    step(34)
     expect(g.body.phase).toBe('dangling')
     expect(g.tools.tip.y).toBeGreaterThan(g.body.position.y)
     left.grip.position.copy(g.body.position)
-    left.grip.position.y-=.245
+    left.grip.position.y-=.265
     step()
-    send(left,'squeezestart')
-    expect(g.body.phase).toBe('dangling')
-    left.grip.position.copy(g.body.position)
-    left.grip.position.y-=.235
+    expect(g.nearFish).toBe(false)
+    left.grip.position.y+=.045
+    step(4)
+    expect(g.body.mesh.material.uniforms.uReach!.value).toBeGreaterThan(.5)
+    expect(left.pulse).toHaveBeenLastCalledWith(.086,23)
+    send(left,mode+'start')
     step()
     expect(g.body.phase).toBe('held')
     expect(g.workshop.pending?.instanceId).toBe(saved)
     expect(g.workshop.tank.length+g.workshop.basket.length).toBe(0)
     expect(g.engine.getLineTension()).toBe(0)
+    send(left,mode+'end')
+    step(32)
+    await Promise.resolve()
+    expect(g.workshop.basket[0]?.instanceId).toBe(saved)
   })
   it('returns a held fish to the hook after loss of tracking and never sells it',async()=>{
     const {g,left,send,step,beforeSurface}=rig()
@@ -268,7 +261,8 @@ describe('M2 controller bridge at 72 synthetic poses/s',()=>{
 
   it('distinguishes floor and desk, and uses the correct pose for casting and upward hooks',()=>{
     const {g,hud,left,right,send,step,circle,bite}=rig()
-    expect(g.xr && hud.sign.visible).toBe(true)
+    expect(g.xr).toBe(true)
+    expect(hud.sign.visible).toBe(false)
     expect(g.draw.pond.getState()?.radius).toBeCloseTo(.82)
     send(left,'squeezestart')
     circle(.78,.28)
@@ -771,9 +765,9 @@ describe('M3 left tuner, orbital targeting and obstacle wave',()=>{
       right.buttons[4]!.pressed=false
       tick(12)
       expect(g.body.phase).toBe('dangling')
-      expect(g.camera.position.y-g.body.position.y).toBeGreaterThan(.10)
-      expect(g.camera.position.y-g.body.position.y).toBeLessThan(.30)
-      expect(g.body.position.distanceTo(g.camera.position)).toBeLessThan(.68)
+      expect(g.body.hookPoint(new Vector3()).distanceTo(g.tools.tip)).toBeCloseTo(.28,5)
+      expect(g.body.position.y).toBeGreaterThan(g.draw.pond.position.y+.1)
+      expect(g.body.position.distanceTo(g.tools.right.position)).toBeLessThan(.85)
       expect(g.workshop.state.keyPartsCollected).toEqual([4])
       left.grip.position.copy(g.body.position).add(new Vector3(-.06,-.06,.08))
       tick()
@@ -873,6 +867,7 @@ describe('M3.5 two-handed spatial panels',()=>{
     click(right,'comfort')
     expect(g.auto).toBe(true)
     click(right,'close')
+    aim(right,g.draw.pond.position)
     step(6)
     expect(g.tools.handMode).toBe(false)
     expect(g.tools.handMix).toBeGreaterThan(0)
@@ -975,5 +970,252 @@ describe('M3.5 two-handed spatial panels',()=>{
     await Promise.resolve()
     expect(g.workshop.isLocked('dex-true')).toBe(true)
     expect(g.workshop.basket).toHaveLength(2)
+  })
+})
+
+describe('M3.6 hands, sensation and free casts through the controller bridge',()=>{
+  it('telegraphs the very first low-tension pull, rests in silence and never posts a step sign',async()=>{
+    const {g,left,right,hud,step,hook}=rig()
+    const drag=vi.spyOn(g.draw.sound,'playPull')
+    const mote=vi.spyOn(g.fx,'mote')
+    const {tools,engine:f,body:b}=g
+    hook()
+    await Promise.resolve()
+    expect(drag).toHaveBeenCalledTimes(1)
+    right.pulse.mockClear()
+    const phase=()=>Number(b.mesh.material.uniforms.uWigglePhase!.value)
+    const spread=(n:number)=>{
+      let min=Infinity,max=-Infinity,bMin=Infinity,bMax=-Infinity
+      const start=phase()
+      for(let i=0;i<n;i++){
+        step()
+        min=Math.min(min,f.bobber[0])
+        max=Math.max(max,f.bobber[0])
+        bMin=Math.min(bMin,b.position.x)
+        bMax=Math.max(bMax,b.position.x)
+        expect(g.sprayCount).toBe(f.struggling?18:0)
+        expect(hud.sign.visible||hud.bubble.visible).toBe(false)
+        expect(f.getLineTension()).toBeLessThan(.48)
+      }
+      return {rate:(phase()-start)*72/n,water:max-min,fish:bMax-bMin}
+    }
+    const pull=spread(67),depth=b.position.y
+    expect(pull.rate).toBeCloseTo(27)
+    expect(drag.mock.calls.length).toBeGreaterThanOrEqual(4)
+    expect(right.pulse.mock.calls.filter(([value])=>value>.20).length).toBeGreaterThan(4)
+    expect(tools.flex.y).toBeGreaterThan(.12)
+    expect(mote.mock.calls.some(([, , , ,tile])=>tile===16)).toBe(true)
+    while(f.struggling)step()
+    step(16)
+    right.pulse.mockClear()
+    drag.mockClear()
+    const rest=spread(68)
+    expect(rest.rate).toBeCloseTo(4.2)
+    expect(pull.water).toBeGreaterThan(4*rest.water)
+    expect(pull.fish).toBeGreaterThan(4*rest.fish)
+    expect(b.position.y).toBeGreaterThan(depth)
+    expect(tools.flex.y).toBeLessThan(.03)
+    expect(drag).not.toHaveBeenCalled()
+    expect(right.pulse).not.toHaveBeenCalled()
+    left.grip.position.copy(tools.hub)
+    while(!f.struggling)step()
+    expect(drag).toHaveBeenCalledTimes(1)
+    expect(right.pulse).toHaveBeenCalledTimes(1)
+    expect(g.sprayCount).toBe(18)
+  })
+  it('leaves the axle unobstructed when idle and on every quarter turn',async()=>{
+    const {g,step,left,send,hook,hud}=rig()
+    const t=g.tools,h=t.hub
+    const mote=vi.spyOn(g.fx,'mote')
+    left.grip.position.copy(h)
+    step(20)
+    const near=(p:Vector3)=>mote.mock.calls.filter(([x,y,z])=>p.distanceTo(new Vector3(x,y,z))<.021)
+    expect(near(h)).toHaveLength(0)
+    expect(hud.sign.visible).toBe(false)
+    left.grip.position.set(-.6,.9,.03)
+    hook()
+    step(22)
+    const sound=vi.spyOn(g.draw.sound,'playReelClick')
+    const pose=(a:number)=>left.grip.position.set(-.132,.1+.08*Math.cos(a),.015+.08*Math.sin(a)).applyMatrix4(t.rodPose)
+    pose(0)
+    step()
+    send(left,'selectstart')
+    step()
+    left.pulse.mockClear()
+    let flashes=0
+    for(let i=1;i<=86;i++){
+      pose(2*Math.PI*i/79)
+      mote.mockClear()
+      step()
+      await Promise.resolve()
+      expect(hud.sign.visible).toBe(false)
+      expect(near(h)).toHaveLength(0)
+      for(const call of near(t.handle)){
+        expect(call[3]).toBeLessThanOrEqual(.06)
+        expect(call[4]).toBe(11)
+        flashes++
+      }
+    }
+    expect(sound.mock.calls.length).toBeGreaterThanOrEqual(4)
+    expect(sound.mock.calls.length).toBe(g.ratchets)
+    expect(left.pulse).toHaveBeenCalledTimes(g.ratchets)
+    expect(flashes).toBeGreaterThan(4)
+  })
+  it('keeps aim unchanged across long holds and lets the hand relax back from a partial draw',()=>{
+    const {g,right,send,step}=rig()
+    const f=g.engine
+    send(right,'selectstart')
+    step(5)
+    const original=f.flight.end.slice()
+    right.grip.position.z+=.071
+    step(1)
+    const drawn=f.flight.end.slice(),power=f.charge
+    expect(drawn[2]).toBeLessThan(original[2]!)
+    step(72*7)
+    expect(f.charge).toBe(power)
+    expect(f.flight.end).toEqual(drawn)
+    for(let i=0;i<80;i++){right.grip.position.z-=.071/80;step()}
+    step(30)
+    expect(f.charge).toBeCloseTo(.5)
+    const preview=f.flight.end.slice()
+    send(right,'selectend')
+    expect(f.target).toEqual(preview)
+    expect(g.castStyle).toBe('aim')
+  })
+  it.each([-.34,0,.34])('samples a released and an automatic forward throw with lateral deflection %s',async angle=>{
+    const {g,right,aim,step,send}=rig()
+    const origin=right.grip.position.clone(),q=right.ray.position.clone()
+    const whistle=vi.spyOn(g.draw.sound,'playCastWhistle')
+    const results=[]
+    for(const speed of [.74,1.52,2.38]){
+      right.grip.position.copy(origin)
+      right.ray.position.copy(q)
+      aim(right,new Vector3(q.x,q.y+.013,-2))
+      step(8)
+      send(right,'selectstart')
+      step(20)
+      for(let i=0;i<9 && g.engine.getPhase()==='charging_cast';i++){
+        const d=new Vector3(Math.sin(angle),0,-Math.cos(angle)).multiplyScalar(speed/90)
+        right.grip.position.add(d)
+        right.ray.position.add(d)
+        step(1,1/90)
+        await Promise.resolve()
+      }
+      expect(g.engine.getPhase()).toBe(speed<1?'charging_cast':'bobber_flying')
+      send(right,'selectend')
+      await Promise.resolve()
+      expect(g.castStyle).toBe('swing')
+      const shot=g.snapshot().shot
+      expect(shot.speed).toBeCloseTo(speed,5)
+      expect(shot.heading[0]).toBeCloseTo(Math.sin(angle)*.84/Math.hypot(.84*Math.sin(angle),.84*Math.cos(angle)+.16))
+      expect(shot.heading[2]).toBeLessThan(-.9)
+      results.push(shot.raw[2]!)
+      g.recast()
+    }
+    expect(whistle).toHaveBeenCalledTimes(3)
+    expect(results[0]!).toBeGreaterThan(results[1]!+.28)
+    expect(results[1]!).toBeGreaterThan(results[2]!+.28)
+  })
+  it.each(['left','right'] as const)('uses the same %s glove on the tank, knobs and immediately reopened screens',side=>{
+    const fixture=interaction(true),{g,m,step,right,tips,aim,fire}=fixture
+    const hand=fixture[side]
+    const tip=tips[side==='left'?1:0]!
+    const d=g.draw.desk
+    expect(g.tools.tuner.root.visible).toBe(false)
+    for(let i=0;i<3;i++){
+      const target=d.worldPoint(d.knobs[i]!,new Vector3())
+      aim(hand,target)
+      step(28)
+      expect(g.hover).toBe(i)
+      if(side==='right')expect(g.tools.handMix).toBeGreaterThan(.98)
+      fire(hand)
+      expect(m.tab).toBe(i===1?'food':'gear')
+      g.closeXrMarket()
+      step()
+      expect(g.hover).toBe(i)
+    }
+    aim(hand,g.tankPoint)
+    step(24)
+    expect(g.hover).toBe(4)
+    expect(g.tools.tuner.root.visible).toBe(false)
+    if(side==='right')expect(g.tools.handMode).toBe(true)
+    for(const target of [g.botPoint,g.readerPoint]){
+      aim(hand,target)
+      step(4)
+      for(let k=0;k<2;k++){
+        fire(hand)
+        expect(m.tab).toBe(target===g.botPoint?'market':'dex')
+        expect(g.xrMarketOpen).toBe(true)
+        g.closeXrMarket()
+        step(1)
+        if(side==='right')expect(g.tools.handMode).toBe(true)
+      }
+    }
+    aim(hand,new Vector3(3,2,2))
+    tip.copy(g.tankPoint).add(new Vector3(0,.01,.28))
+    step(26)
+    if(side==='right')expect(g.tools.handMode).toBe(true)
+    tip.set(4,4,4)
+    aim(right,g.draw.pond.position)
+    fixture.send(right,'selectstart')
+    expect(g.engine.getPhase()).toBe('charging_cast')
+    expect(g.tools.handMix).toBe(0)
+  })
+  it('casts through the aquarium consistently when a resident swims across the water ray',()=>{
+    const {g,left,right,send,step,aim}=interaction()
+    const table=g.draw.desk
+    g.workshop.register({instanceId:'in-the-way',speciesId:'mint_moon',weightKg:.29,
+      crown:'none',caughtInPond:HOME,quirk:'none'})
+    expect(g.workshop.addToTank()).toBe(true)
+    table.fill(g.workshop.tank,g.workshop.fedIds)
+    aim(left,new Vector3(-3,.5,-1))
+    step(30)
+    const pond=g.draw.pond.position
+    // Put the rod, resident and pond centre on the same downward ray.
+    const eye=table.fishPositions[0]!.clone().sub(pond).multiplyScalar(1.43).add(pond)
+    right.ray.position.copy(eye)
+    right.grip.position.copy(eye)
+    aim(right,pond)
+    step()
+    expect(g.hover).toBe(6)
+    expect(g.tools.handMode).toBe(true)
+    send(right,'selectstart')
+    expect(g.engine.getPhase()).toBe('charging_cast')
+    expect(g.xrMarketOpen).toBe(false)
+    expect(g.tools.handMix).toBe(0)
+    step(6)
+    send(right,'selectend')
+    expect(g.engine.getPhase()).toBe('bobber_flying')
+    expect(g.workshop.tank[0]!.instanceId).toBe('in-the-way')
+  })
+  it('reveals the left tuner only for a stroke, travel or a deliberate toaster interaction',async()=>{
+    const {g,left,send,step,aim}=ticketed()
+    const t=g.tools
+    expect(t.tuner.root.visible).toBe(false)
+    send(left,'selectstart')
+    step(12)
+    expect(t.tunerMix).toBe(1)
+    send(left,'selectend')
+    step(12)
+    expect(t.tuner.root.visible).toBe(false)
+    left.axes[2]=.87
+    step()
+    await Promise.resolve()
+    step(15)
+    expect(t.tuner.root.visible).toBe(true)
+    step(100)
+    expect(t.tuner.root.visible).toBe(false)
+    expect(g.travel(MOON)).toBe(true)
+    aim(left,new Vector3(-3,.5,0))
+    step(120)
+    expect(t.tuner.root.visible).toBe(false)
+    aim(left,g.rules.toaster)
+    step(12)
+    expect(t.tuner.root.visible).toBe(true)
+    send(left,'selectstart')
+    send(left,'selectend')
+    expect(g.rules.bumps).toBe(1)
+    step(58)
+    expect(t.tuner.root.visible).toBe(false)
   })
 })

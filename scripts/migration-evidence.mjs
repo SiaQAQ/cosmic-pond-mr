@@ -5,11 +5,11 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
-// Real M2, prototype, M2.5 and M3 builds in disposable browser profiles.
+// Real M2, prototype, M2.5, M3 and M3.5 builds in disposable browser profiles.
 // No fixture writes. Each older game makes its own
 // save through normal play. Only the HTML changes when the page reloads.
 const oldBuilds=process.argv.slice(2)
-assert(oldBuilds.length>=1 && oldBuilds.length<=4,'Usage: node scripts/migration-evidence.mjs M2.html [prototype.html [M2.5.html [M3.html]]]')
+assert(oldBuilds.length>=1 && oldBuilds.length<=5,'Usage: node scripts/migration-evidence.mjs M2.html [prototype.html [M2.5.html [M3.html [M3.5.html]]]]')
 const current=await readFile(resolve('dist/星塘开洞.html'))
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 const executablePath=[process.env.CHROME_PATH,chromium.executablePath(),
@@ -24,7 +24,7 @@ const evidence={browser:browser.version(),offlineSHA256:sha(current),runs:[]}
 try {
   for(const [index,path] of oldBuilds.entries()){
     const source=await readFile(path)
-    const name=['M2','prototype','M2.5','M3'][index]
+    const name=['M2','prototype','M2.5','M3','M3.5'][index]
     const page=await browser.newPage({viewport:{width:1366,height:900}})
     const errors=[]
     page.on('pageerror',err=>errors.push(err.message))
@@ -38,8 +38,15 @@ try {
     const game=()=>page.evaluate(()=>window.pondReport().game)
     const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('cosmic-pond-mr.v1')))
     const wait=(key,value)=>page.waitForFunction(([k,v])=>window.pondReport().game[k]===v,[key,value],{timeout:18000})
+      .catch(async err=>{
+        const {phase,body,progress,missed,coins}=await game()
+        console.error(name,'waiting for',key,value,{phase,body,progress,missed,coins},errors)
+        throw err
+      })
     const press=key=>page.keyboard.press(key)
+    let n=0
     const catchFish=async()=>{
+      console.log(name,'cast',++n,'balance',(await game()).coins)
       await press('Space')
       await wait('phase','bite_window')
       await press('Space')
@@ -93,6 +100,7 @@ try {
       assert.deepEqual(before.shop.unlockedPasses,['pass_p1','pass_p2'])
       assert.deepEqual(before.unlockedPonds,index===2?['shroomlight_reef']:['shroomlight_reef','cosmic_ramen_bowl'])
       if(index===3)assert(before.voyage && !before.dex)
+      if(index===4)assert(before.voyage && before.dex?.schema===1)
       console.log(name,count,'normal catches for a paid stamp, balance',before.starCoins)
       html=current
       await page.reload()
@@ -107,10 +115,12 @@ try {
       assert.equal(loaded.voyage.rounds[0],before.shop.ordersCompleted)
       assert.equal(loaded.voyage.partial[0],before.shop.orderProgress)
       assert.deepEqual(loaded.dex,before.dexCatchCounts)
-      if(index===3)assert.deepEqual(loaded.voyage,before.voyage)
+      if(index>=3)assert.deepEqual(loaded.voyage,before.voyage)
+      assert.deepEqual(loaded.pendingFish,before.m2.pending)
+      assert.equal(loaded.body,'dangling')
       // No rewrite on load. New records are persisted only on normal play.
       assert.deepEqual(await save(),before)
-      const weights={}
+      const weights={...before.dex?.smallestKg}
       for(const f of [...before.m2.tank,...before.shop.basket,before.m2.pending,...Object.values(before.bestCatchBySpecies)]){
         weights[f.speciesId]=Math.min(f.weightKg,weights[f.speciesId]??Infinity)
       }
@@ -131,7 +141,8 @@ try {
       assert.deepEqual(after.m2.tank,before.m2.tank)
       assert.equal(after.m2.pending,null)
       assert.equal(after.voyage.partial[0],before.shop.orderProgress)
-      if(index===3)assert.deepEqual(after.voyage,before.voyage)
+      if(index>=3)assert.deepEqual(after.voyage,before.voyage)
+      if(index===4)assert.deepEqual(after.dex,before.dex)
       assert.deepEqual(after.dex.smallestKg,weights)
       assert.equal(after.dex.schema,1)
       for(const key of ['baits','fedIds','foodBuffs'])assert.deepEqual(after.m2[key],before.m2[key])
@@ -143,9 +154,9 @@ try {
         balanceBeforeTicket:price,coins:after.starCoins,preserved:before.shop,initialPonds:before.unlockedPonds,
         loadedPonds:loaded.unlockedPonds,selectedPond:after.selectedPond,
         tank:after.m2.tank,pendingBefore:before.m2.pending,basketAfter:after.shop.basket,
-        oldFieldsPreserved:true,oldVoyageChecked:index===3,book:after.dex,secondCharge:before.starCoins-after.starCoins,errors})
+        oldFieldsPreserved:true,oldVoyageChecked:index>=3,oldBookChecked:index===4,unchangedBeforeInput:true,book:after.dex,secondCharge:before.starCoins-after.starCoins,errors})
       await page.close()
-      console.log('PASS',name,'paid ticket → M3.5, unchanged balance, records, locks, basket, pending catch and playable ramen')
+      console.log('PASS',name,'paid ticket → M3.6, unchanged balance, records, locks, basket, pending catch and playable ramen')
       continue
     }
     await catchFish()
@@ -200,10 +211,10 @@ try {
       tank:after.m2.tank,pendingBefore:before.m2.pending,basketAfter:after.shop.basket,
       restoredBody:loaded.body,oldFieldsPreserved:true,book:after.dex,unusedPending:null,errors})
     await page.close()
-    console.log('PASS',name,'→ M3.5. Verified both original instances, currency, records and reload.')
+    console.log('PASS',name,'→ M3.6. Verified both original instances, currency, records and reload.')
   }
-  await mkdir('docs/captures/m35',{recursive:true})
-  await writeFile('docs/captures/m35/migration.json',JSON.stringify(evidence,null,2)+'\n')
+  await mkdir('docs/captures/m36',{recursive:true})
+  await writeFile('docs/captures/m36/migration.json',JSON.stringify(evidence,null,2)+'\n')
 }finally{
   await browser.close()
 }

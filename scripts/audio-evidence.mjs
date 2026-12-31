@@ -80,6 +80,17 @@ export async function audioEvidence(page,offlineURL){
   await page.keyboard.press('Space')
   await phase('reeling_fight')
   await measure('hook',520)
+  // After the hook voice has left the analyser, let the fish work
+  // against a completely still, slack line. No wheel events yet.
+  await page.waitForTimeout(100)
+  await read()
+  await measure('pull_drag_slap',478)
+  const tug=await page.evaluate(()=>window.pondReport().game)
+  assert(tug.struggling && tug.spray>0 && tug.tension<.48)
+  await page.waitForFunction(()=>!window.pondReport().game.struggling)
+  await page.waitForTimeout(430)
+  await read()
+  await measure('silentRest',220,true)
   await page.mouse.move(790,480)
   await page.mouse.wheel(0,173)
   await page.waitForFunction(()=>window.pondReport().game.ratchets>0)

@@ -10,7 +10,7 @@ import { DesktopFishingUI } from '../interface/DesktopFishingUI'
 
 type Gesture='rotate'|'draw'|'pick'|'lift'|'turn'|'move'|'crank'|'cast'|'boop'
 export class DesktopMRSimulator {
-  readonly room=new LivingRoom()
+  readonly room:LivingRoom
   readonly tools=new HeldTools()
   readonly camera=new PerspectiveCamera(46,1,.022,30)
   readonly game:FishingSession
@@ -56,6 +56,7 @@ export class DesktopMRSimulator {
 
   constructor(draw:Drawing, canvas:HTMLCanvasElement, play:()=>void) {
     this.draw=draw
+    this.room=new LivingRoom(draw.focus.uniforms)
     this.canvas=canvas
     this.play=play
     this.game=new FishingSession(draw,this.tools,this.camera)
@@ -129,7 +130,6 @@ export class DesktopMRSimulator {
     if(this.mode || g.body.transferring) return
     if(code==='KeyQ') g.nudge()
     if(code==='KeyG') this.grab()
-    if(code==='KeyF') g.liftCatch()
     if(code==='KeyS' || code==='KeyK') this.ui.show('market')
     if(code==='KeyJ')this.ui.show('dex')
     if(g.engine.attached || g.engine.getPhase()==='charging_cast') return
@@ -192,7 +192,7 @@ export class DesktopMRSimulator {
     this.selected=g.pickDesk(c.position,this.ray)
     const fishRadius=g.body.phase==='dangling'?.30:.22
     if(e.button!==0 || e.shiftKey && p!=='reeling_fight') this.mode='rotate'
-    else if(p==='bite_window' || g.body.phase==='lift_wait') this.mode='lift'
+    else if(p==='bite_window') this.mode='lift'
     else if(!this.desk && !this.paint && !g.catchRecord && (this.selected<0 || p==='reeling_fight')
       && g.rules.obstacle(c.position,this.ray,g.engine.tunerTier>=2) && g.nudge()) this.mode='boop'
     else if(p==='reeling_fight'){
@@ -226,7 +226,6 @@ export class DesktopMRSimulator {
     if(this.inXR || this.ui.open || (this.pointer!==-1 && e.pointerId!==this.pointer)) return
     const g=this.game,c=this.camera
     if(!this.mode){
-      if(g.body.phase==='lift_wait' && e.movementY<-4) g.liftCatch()
       if(this.pointer===-1){
         this.makeRay(e)
         this.aimRay.copy(this.ray)
@@ -238,7 +237,8 @@ export class DesktopMRSimulator {
         }
         const hitFish=g.body.canGrab && g.offset(c.position,this.ray,g.body.position)<(g.body.phase==='dangling'?.30:.22)
         const hitDesk=this.draw.desk.visible && g.pickDesk(c.position,this.ray)>=0
-        const hitSky=g.rules.obstacle(c.position,this.ray,g.engine.tunerTier>=2)||g.canCast&&g.rules.target(c.position,this.ray)>=0
+        g.toasterAim=g.rules.obstacle(c.position,this.ray,g.engine.tunerTier>=2)
+        const hitSky=g.toasterAim||g.canCast&&g.rules.target(c.position,this.ray)>=0
         this.canvas.style.cursor=hitFish || hitDesk || hitSky?'pointer':'crosshair'
       }
       return
@@ -268,9 +268,8 @@ export class DesktopMRSimulator {
       this.cursor.copy(c.position).addScaledVector(this.ray,distance)
       g.body.dragTo(this.cursor)
     }else if(this.mode==='lift' && this.initialY-e.clientY>17){
-      if(!g.hook()) g.liftCatch()
+      g.hook()
     }else if(this.mode==='crank'){
-      if(dy<-9) g.liftCatch()
       const r=this.reel
       if(Math.hypot(e.clientX-r.x,e.clientY-r.y)>14){
         const prev=Math.atan2(this.y-r.y,this.x-r.x)
@@ -296,7 +295,7 @@ export class DesktopMRSimulator {
       this.play()
       g.cast(c.position,this.ray)
     }
-    if(this.mode==='lift' && !g.hook()) g.liftCatch()
+    if(this.mode==='lift') g.hook()
     if(this.mode==='move'){
       if(!this.moved) g.grab()
       else{
@@ -421,7 +420,7 @@ export class DesktopMRSimulator {
     this.tools.left.visible=this.tools.right.visible=false
     this.camera.position.set(0,0,0)
     this.camera.quaternion.identity()
-    this.game.recenter(true)
+    this.game.recenter(true,passthrough)
   }
   leaveXR() {
     this.inXR=false
@@ -492,7 +491,7 @@ export class DesktopMRSimulator {
       hand.position.applyQuaternion(c.quaternion).add(c.position)
       hand.quaternion.copy(c.quaternion)
       hand.rotateZ(l?-.231:.101)
-      hand.rotateY(l?.162:-.327)
+      hand.rotateY(l?.162:.134)
       hand.rotateX(l?-.27:-.485)
     }
   }

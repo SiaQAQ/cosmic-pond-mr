@@ -67,7 +67,7 @@ function installXR({views,poses,opaque,layerApi,size}){
       gamepad:{axes:[0,0,0,0],buttons:Array.from({length:6},()=>({pressed:false})),
       hapticActuators:[{pulse:async(strength,ms)=>{actions.push([handedness,strength,ms]);return true}}]}}
   })
-  let ready=false
+  let ready=false,frameTime=0,previous=0,fixedMs=0
   Object.assign(session,{
     visibilityState:'visible',environmentBlendMode:opaque?'opaque':'alpha-blend',renderState:{},inputSources:hands,
     requestReferenceSpace:async type=>{if(type!=='local-floor') throw Error('Expected local-floor');return {}},
@@ -75,7 +75,12 @@ function installXR({views,poses,opaque,layerApi,size}){
     end:async()=>{send('end',{})},
     requestAnimationFrame:cb=>requestAnimationFrame(ms=>{
       if(!ready){ready=true;send('inputsourceschange',{added:hands,removed:[]})}
-      cb(ms,frame)
+      if(!previous)frameTime=ms
+      else frameTime+=fixedMs||ms-previous
+      previous=ms
+      cb(frameTime,frame)
+      // Optional observer for the local right-eye recording, after draw.
+      if(gl && window.recordPondEye)window.recordPondEye(gl,framebuffer,size)
     }),cancelAnimationFrame:id=>cancelAnimationFrame(id),
   })
   Object.defineProperty(navigator,'xr',{value:{
@@ -85,6 +90,16 @@ function installXR({views,poses,opaque,layerApi,size}){
   const next=()=>new Promise(resolve=>requestAnimationFrame(resolve))
   window.simulatedHands={
     actions,
+    // Synthetic controller traces use the indicated tracking cadence,
+    // independently of the desktop monitor's refresh or PNG write time.
+    async motion(sequence){
+      fixedMs=1000/sequence.hz
+      for(const matrix of sequence.steps){
+        this.pose(sequence.hand,matrix)
+        await next()
+      }
+      fixedMs=0
+    },
     pose:(hand,matrix)=>{hands[hand].targetRaySpace.pose=matrix},
     look:nextViews=>{head.views=nextViews},
     emit:(hand,type)=>send(type,{inputSource:hands[hand],frame}),
@@ -111,7 +126,7 @@ function installXR({views,poses,opaque,layerApi,size}){
       canvas.width=size*2;canvas.height=size
       const ctx=canvas.getContext('2d')
       const pixels=ctx.createImageData(size*2,size)
-      const filled=[0,0],clear=[0,0],edge=[0,0]
+      const filled=[0,0],clear=[0,0],edge=[0,0],dimmed=[0,0],feather=[0,0],outer=[0,0]
       let different=0
       for(let y=0;y<size;y++){
         const row=y*2*size*4
@@ -121,14 +136,19 @@ function installXR({views,poses,opaque,layerApi,size}){
           if(Math.abs(rgba[i]-rgba[j])+Math.abs(rgba[i+1]-rgba[j+1])>25) different++
           for(let eye=0;eye<2;eye++){
             const offset=eye?j:i
-            if(rgba[offset+3]===0) clear[eye]++
+            const alpha=rgba[offset+3]
+            if(alpha>=113 && alpha<=116)dimmed[eye]++
+            if(alpha>0 && alpha<113)feather[eye]++
+            if(x<size*.09 && y<size*.09)outer[eye]+=alpha
+            if(alpha===0) clear[eye]++
             if(rgba[offset+3]>245) filled[eye]++
             if(rgba[offset+3]>245 && x<size*.04 && y>size*.96) edge[eye]++
           }
         }
       }
       ctx.putImageData(pixels,0,0)
-      return {png:canvas.toDataURL(),filled,clear,edge,different,actions,report:window.pondReport()}
+      return {png:canvas.toDataURL(),filled,clear,edge,different,actions,dimmed,feather,
+        outsideAlpha:outer.map(x=>x/Math.ceil(size*.09)**2/255),views:head.views,report:window.pondReport()}
     }
   }
 }
@@ -159,12 +179,15 @@ function stroke(y,r,z,x=0){
   })
 }
 
+export {installXR,controller,gaze,poses,stroke}
+
 export async function stereoEvidence({browser,base,path,offlineSHA256}){
   const cases=[
     {layerApi:true,opaque:false,name:'projection'},
     {layerApi:false,opaque:false,name:'base'},
     {layerApi:true,opaque:true,name:'vr'},
     {layerApi:true,opaque:false,name:'feel',feel:true},
+    {layerApi:true,opaque:false,name:'throws',casts:true},
     {layerApi:true,opaque:false,name:'cards',cards:true},
     {layerApi:true,opaque:false,name:'tour',tour:true},
     {layerApi:true,opaque:true,name:'fallback',tour:true},
@@ -200,9 +223,33 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
       await page.evaluate(([h,m])=>window.simulatedHands.pose(h,m),[h,m])
       await page.waitForTimeout(90)
     }
+    const move=(hand,steps,hz=72)=>page.evaluate(sequence=>window.simulatedHands.motion(sequence),{hand,steps,hz})
     const look=async pitch=>{
       await page.evaluate(v=>window.simulatedHands.look(v),gaze(pitch))
       await page.waitForTimeout(135)
+    }
+    // Look across the physical gap just above the aquarium lip. A
+    // high-angle shot alone projects the rear lip over the panel.
+    const clearanceViews=async tab=>{
+      const m=(await read()).game.market
+      // Rest both hands below the sight line for the geometry check.
+      await hand(0,controller(-.33,.75,.03,[-.72,.24,-1.2]))
+      await hand(1,controller(.33,.75,.03,[.75,.24,-1.2]))
+      for(const side of [false,true]){
+        const next=['left','right'].map((eye,i)=>{
+          const c=new PerspectiveCamera(76,1,.022,30)
+          c.position.set(side?.909:0,1.19,side?.098:.489)
+          c.lookAt(-.008,1.328,-.46)
+          c.translateX(i?.032:-.032)
+          c.updateMatrixWorld()
+          return {eye,projectionMatrix:c.projectionMatrix.toArray(),transform:{matrix:c.matrixWorld.toArray()}}
+        })
+        await page.evaluate(v=>window.simulatedHands.look(v),next)
+        await page.waitForTimeout(140)
+        const shot=await capture(tab+(side?'_side':'_front'))
+        assert.deepEqual(shot.report.game.market.position,m.position)
+        assert(shot.report.game.market.clearance>=.08 && shot.report.game.market.tab===tab)
+      }
     }
     const buttonPoint=(market,key)=>{
       assert(market,'No open spatial screen for '+key)
@@ -237,11 +284,20 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
           assert.equal(data.clear[eye],0,'uncovered VR room pixels in '+name+' eye '+eye)
         }
       }
+      if(data.report.game.curtain && data.report.game.focusDim>.999){
+        assert(!entry.opaque)
+        for(let i=0;i<2;i++){
+          assert(data.feather[i]>2000 && data.clear[i]>8000,name+' eye '+i)
+        }
+      }
       assert(data.different>1700)
       assert.equal(data.report.activeStencilPonds,1)
-      assert(data.report.withinBudget && data.report.drawCalls>=20)
+      // M3.6 idle sheds the step sign (one per eye). Require the actual
+      // full pond and tools in the frame, including both eye passes.
+      assert(data.report.withinBudget && data.report.drawCalls>=18 && data.report.triangles>30000)
       assert(data.report.drawCalls<=(entry.opaque?48:46) && data.report.triangles<=55000)
       results[name]=data
+      return data
     }
     if(entry.tour||entry.cards)await page.addInitScript(seed=>{
       if(location.protocol==='http:')localStorage.setItem('cosmic-pond-mr.v1',JSON.stringify(seed))
@@ -257,19 +313,68 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
     await page.waitForFunction(()=>window.pondReport().pond?.openProgress===1,null,{timeout:8000})
     assert(Math.abs((await read()).pond.radius-.958)<.004)
     await capture('pond')
-    if(entry.feel){
+    if(entry.casts){
+      const shots=[]
+      const base=new Vector3(.055,1.15,-.158)
+      const aim=(p,y)=>controller(p.x,p.y,p.z,[p.x,p.y+y,p.z-1])
+      for(const [name,angle,speed] of [['left',-.355,1.50],['center',0,1.50],['right',.355,1.50],['light',0,.72],['strong',0,2.38]]){
+        const y=name==='light'?.022:-.015
+        await hand(1,aim(base,y))
+        await emit(1,'selectstart')
+        await phase('charging_cast')
+        await page.waitForTimeout(128)
+        const step=new Vector3(Math.sin(angle),0,-Math.cos(angle)).multiplyScalar(speed/90)
+        await move(1,Array.from({length:9},(_,i)=>aim(base.clone().addScaledVector(step,i+1),y)),90)
+        assert.equal((await read()).game.phase,speed<1?'charging_cast':'bobber_flying')
+        await emit(1,'selectend')
+        await phase('bobber_flying')
+        // Follow through after the release. Move the wrist off the
+        // centreline to keep both the float and its wake in view.
+        const release=base.clone().addScaledVector(step,9)
+        await move(1,Array.from({length:17},(_,i)=>{
+          const u=(i+1)/17
+          return aim(release.clone().lerp(new Vector3(.35,.984,-.26),u),y-.443*u)
+        }),90)
+        await page.waitForFunction(()=>window.pondReport().game.bobber[1]<.69,null,{timeout:2500})
+        const frame=await capture(name)
+        const g=frame.report.game
+        assert.equal(g.shot.style,'swing')
+        assert.equal(g.phase,'bobber_flying')
+        assert(Math.abs(g.shot.speed-speed)<.035,name+' speed '+g.shot.speed)
+        assert(!g.shot.rim)
+        shots.push(g.shot.end)
+        await phase('waiting_bite')
+        const landed=await capture(name+'_water')
+        const p=landed.report.game
+        assert.equal(p.phase,'waiting_bite')
+        assert.deepEqual(p.shot.end,g.shot.end)
+        assert(Math.hypot(p.bobber[0]-p.shot.end[0],p.bobber[2]-p.shot.end[2])<.001)
+        await press(1,5,true)
+        await phase('idle')
+        await press(1,5,false)
+        await page.waitForTimeout(410)
+      }
+      assert(shots[0][0]<-.245&&Math.abs(shots[1][0])<.09&&shots[2][0]>.245)
+      assert(shots[3][2]>shots[1][2]+.35 && shots[4][2]<shots[1][2]-.35)
+      console.log('PASS five speed and direction poses',shots)
+    }else if(entry.feel){
       const game=async()=> (await read()).game
       // Send actual grip-space transforms. The forward flick must launch
       // while the trigger is still down, and releasing it may not recast.
       await emit(1,'selectstart')
       await page.waitForTimeout(145)
-      await hand(1,controller(.31,1.13,-.11,[.16,0,-1.43]))
+      const pulled=controller(.31,1.13,-.11,[.16,0,-1.43])
+      await hand(1,pulled)
       await phase('charging_cast')
       const loaded=await game()
       assert(loaded.drawBack>.10 && loaded.charge>.35 && loaded.flex[1]<0)
       await capture('sling')
-      await page.waitForTimeout(136)
-      await page.evaluate(m=>window.simulatedHands.pose(1,m),poses[1])
+      await page.waitForTimeout(3330)
+      const fixed=await game()
+      assert.deepEqual(fixed.shot.end,loaded.shot.end)
+      assert.equal(fixed.charge,loaded.charge)
+      await capture('steady')
+      await move(1,Array.from({length:7},(_,i)=>controller(.31,1.13,-.11-.02*(i+1),[.16,0,-1.43])))
       await page.waitForFunction(()=>window.pondReport().game.phase==='bobber_flying',null,{timeout:1600})
       await page.waitForTimeout(76)
       await capture('whip')
@@ -282,9 +387,8 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
       await phase('reeling_fight')
       await page.waitForTimeout(360)
       const g=await game()
-      // The WebXR bridge tilts the modeled grip by -.65 rad. The wheel
-      // rotates around the rod's local X axis, even as the right hand tilts.
-      const rod=new Matrix4().fromArray(poses[1]).multiply(new Matrix4().makeRotationX(-.65+g.shot.pose))
+      // Verify the physical wheel, including the centre-guide calibration.
+      const rod=new Matrix4().fromArray(poses[1]).multiply(new Matrix4().makeRotationX(-Math.atan2(.612,.477)+g.shot.pose))
       const hub=new Vector3(-.096,.10,.015).applyMatrix4(rod)
       assert(hub.distanceTo(new Vector3(...g.crankHub))<.003)
       const crank=angle=>{
@@ -348,8 +452,12 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
         return g.rightGlove && g.handMix>.985 && g.pointingHand==='right'
       },null,{timeout:2600})
       const rest=async()=>{
-        // Aim into open water to the left of the desk's round reader.
-        await hand(1,controller(.21,1.26,-.17,[-.54,0,-1.62]))
+        // Lower the hand that just pressed a panel button. Its old pose
+        // otherwise covers the computer in the next terminal view.
+        await hand(0,controller(-.305,.97,-.168,[-.98,.49,-.71]))
+        // Clear the cylinder on its right. A diagonal across its centre
+        // still hovers the tank, which correctly keeps the glove on.
+        await hand(1,controller(.34,1.15,-.21,[.70,0,-1.62]))
         await page.waitForFunction(()=>{
           const g=window.pondReport().game
           return !g.xrMarketOpen && !g.rightGlove && Math.abs(g.handMix)<.015
@@ -387,6 +495,9 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
       await hover('bot')
       await pointAt('lock-2',false,1)
       await capture('market')
+      assert((await state()).market.clearance>=.08)
+      await clearanceViews('market')
+      await look(-.15)
       await pointAt('lock-2',true,1)
       assert.equal((await state()).quote.count,4)
       await pointAt('lock-2',true,0)
@@ -410,6 +521,9 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
       await hover('reader')
       await pointAt('entry-0',false,1)
       await capture('dex')
+      assert((await state()).market.clearance>=.08)
+      await clearanceViews('dex')
+      await look(-.15)
       await pointAt('entry-0',true,1)
       assert.equal((await state()).market.entry,0)
       await capture('entry')
@@ -432,14 +546,33 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
       await hand(1,poses[1])
       await pointAt('close',true,0)
       await rest()
-      await look(-.66)
+      // The rod is back while aimed at the pond. Raise the straight guide
+      // into open space so that the reader cannot hide its silhouette.
+      await hand(1,controller(.405,1.16,-.270,[.80,1.42,-1.62]))
+      await look(-.53)
+      assert(!(await state()).rightGlove)
       await capture('rod_return')
+      await look(-.66)
       const g=await state()
       assert.equal(g.coins,iconProfile().starCoins)
       assert.deepEqual(g.shop.locked,iconProfile().shop.locked)
       const pulses=await page.evaluate(()=>window.simulatedHands.actions)
       for(const side of ['left','right'])assert(pulses.some(([h,f,ms])=>h===side&&f===.13&&ms===32))
-      console.log('PASS right glove, both terminals, both controllers, physical poke, four shop tabs and dex')
+      // The forward ray now grazes the glass on the way to the water.
+      // Keep the glove on hover, but an intentional trigger must cast.
+      await hand(1,controller(.21,1.26,-.17,[-.54,0,-1.62]))
+      await waitForGlove()
+      const hit=(await state()).hover
+      assert(hit===4 || hit>=6,'expected the tank or a resident, got '+hit)
+      await capture('tank_glove')
+      await emit(1,'selectstart')
+      await phase('charging_cast')
+      assert(!(await state()).rightGlove && !(await state()).xrMarketOpen)
+      await page.waitForTimeout(240)
+      await capture('direct_cast')
+      await emit(1,'selectend')
+      await phase('bobber_flying')
+      console.log('PASS both gloves, both terminals, physical poke, four shop tabs, dex and immediate cast')
     }else if(entry.tour){
       // A paid-pass fixture isolates the hardware bridge from the real-time
       // wallet run. All transitions below are actual controller events.
@@ -501,6 +634,10 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
       await press(1,4,true)
       await page.waitForTimeout(140)
       await capture('boop')
+      const lunarFocus=await capture('moon_focus')
+      assert.equal(lunarFocus.report.game.focusDim,1)
+      assert.equal(lunarFocus.report.game.curtain,!entry.opaque)
+      assert(lunarFocus.report.game.gimmick.orbs[1].visible)
       await phase('popped_into_room')
       await body('dangling')
       await press(1,4,false)
@@ -544,26 +681,64 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
       await page.waitForTimeout(600)
       assert((await read()).desk)
       await capture('desk')
+      await capture('focus_before')
       await emit(1,'selectstart')
       await page.waitForTimeout(390)
       await emit(1,'selectend')
+      await phase('waiting_bite')
+      const focus=await capture('focus_after')
+      assert.equal(focus.report.game.focusDim,1)
+      assert.equal(focus.report.game.curtain,true)
+      assert(focus.dimmed.every(d=>d>900)&&focus.feather.every(f=>f>8000))
       await phase('bite_window')
       await emit(1,'selectstart')
       await emit(1,'selectend')
       await phase('reeling_fight')
+      await page.waitForTimeout(380)
+      const pull=await capture('struggle')
+      assert(pull.report.game.spray===18 && pull.report.game.flex[1]>.11)
+      await page.waitForFunction(()=>!window.pondReport().game.struggling)
+      await page.waitForTimeout(270)
+      const rest=await capture('rest')
+      assert(rest.report.game.spray===0 && rest.report.game.flex[1]<.04)
       await press(1,4,true)
       await page.waitForFunction(()=>window.pondReport().game.progress>.36)
       await capture('fight')
       await phase('popped_into_room')
-      await body('lift_wait')
       await body('leaping')
+      await page.waitForTimeout(55)
+      const breaking=await capture('breakwater')
+      assert.equal(breaking.report.game.body,'leaping')
       await press(1,4,false)
       await body('dangling')
       const catch1=(await read()).game
-      assert(catch1.pending && catch1.position[1]>1.30 && catch1.position[1]<1.42)
-      assert(Math.abs(.25-catch1.position[2]-.545)<.07)
-      await look(-.34)
-      await capture('pop')
+      const taut=g=>{
+        assert(g.pending && g.body==='dangling')
+        const hook=new Vector3(...g.hookPoint)
+        assert(Math.abs(hook.distanceTo(new Vector3(...g.tip))-.28)<.00001)
+        assert(hook.distanceTo(new Vector3(...g.lineEnd))<.00001)
+        assert.equal(g.focusDim,0)
+      }
+      taut(catch1)
+      await look(-.32)
+      const pop=await capture('pop')
+      assert(pop.actions.some(([h,f,ms])=>h==='right'&&f===.96&&ms===120))
+      assert(pop.actions.some(([h,f,ms])=>h==='right'&&f===.56&&ms===86))
+      await move(1,Array.from({length:20},(_,i)=>{
+        const u=(i+1)/20
+        // Turn the wrist as well as translating it, so each eye can see
+        // the line and fish beside the rod during the left-hand pass.
+        return new Matrix4().makeRotationY(.52*u).multiply(new Matrix4().fromArray(poses[1]))
+          .setPosition(.31-.175*u,1.13+.024*u,-.25).toArray()
+      }))
+      const pendulum=await capture('swing')
+      const end=pendulum.report.game
+      taut(end)
+      assert(Math.abs(end.tip[0]-catch1.tip[0])>.3)
+      await page.waitForTimeout(580)
+      const handoff=await capture('handoff')
+      taut(handoff.report.game)
+      assert(catch1.position[0]-handoff.report.game.position[0]>.215)
       await emit(0,'squeezestart')
       await page.waitForTimeout(183)
       assert.equal((await read()).game.body,'dangling','remote squeeze must fail')
@@ -572,7 +747,7 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
       await hand(0,controller(p[0]-.09,p[1]-.12,p[2]+.11,p))
       assert((await read()).game.nearFish)
       await capture('unhook')
-      await emit(0,'squeezestart')
+      await emit(0,'selectstart')
       await body('held')
       await page.waitForTimeout(335)
       await capture('held')
@@ -581,7 +756,7 @@ export async function stereoEvidence({browser,base,path,offlineSHA256}){
       await look(-.56)
       assert((await read()).game.atTank)
       await capture('release')
-      await emit(0,'squeezeend')
+      await emit(0,'selectend')
       await phase('idle')
       assert.equal((await read()).game.deskCount,1)
       await hand(0,poses[0])

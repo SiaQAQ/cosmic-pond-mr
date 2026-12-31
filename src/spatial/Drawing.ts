@@ -4,12 +4,14 @@ import { FloorDeskCircleRecognizer, surfaceAt } from './FloorDeskCircleRecognize
 import { DrawGuide } from './DrawGuide'
 import { PlaneAim } from './PlaneAim'
 import { StencilPondWindow } from './StencilPondWindow'
+import { FocusMode } from '../shaders/FocusMode'
 import { DeskAquarium } from '../assets/DeskAquarium'
 import { ToyComedyAudioSynth } from '../audio/ToyComedyAudioSynth'
 
 export class Drawing {
   readonly pond=new StencilPondWindow()
-  readonly desk=new DeskAquarium()
+  readonly focus=new FocusMode()
+  readonly desk=new DeskAquarium(this.focus.uniforms)
   readonly guide=new DrawGuide()
   readonly sound=new ToyComedyAudioSynth()
   readonly aim=new PlaneAim()

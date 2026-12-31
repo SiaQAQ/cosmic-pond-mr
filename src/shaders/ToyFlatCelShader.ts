@@ -92,8 +92,8 @@ void main(){
     squash=state.y;
     #ifdef ROD
       // Same local tip as HeldTools.resolveRod. Reel and grip stay rigid.
-      if(j==1){
-        float lever=clamp((p.y-.16)/.454,0.,1.);
+      if(j==1 || j==3){
+        float lever=clamp((-p.z-.045)/.432,0.,1.);
         p.xy+=vec2(uFlex.x,-uFlex.y)*lever*lever;
       }
     #endif
@@ -107,6 +107,9 @@ void main(){
         }
         vTint.rgb=mix(tint.rgb,upgraded, (.48+.39*band)*step(.38,tint.r+tint.g));
       }
+    #endif
+    #ifdef ROD
+      if(j==2)vTint.rgb=mix(vTint.rgb,mix(vec3(.48,1.,.88),vec3(1.,.81,.38),state.y),.46*state.x);
     #endif
   #endif
   #ifdef FISH
@@ -160,9 +163,13 @@ const fragmentShader=/* glsl */`
 varying vec4 vTint,vDetail;
 varying vec3 vNormal,vWorld;
 uniform float uTime,uFloor,uSoftGloss,uFossil;
+#if defined(ROOM_FOCUS) || defined(DESK_FOCUS)
+  uniform float uFocusDim;
+#endif
 uniform sampler2D uPaper;
 #ifdef FISH
   uniform sampler2D uLabels;
+  uniform float uReach;
 #endif
 uniform vec3 uLightDir;
 #ifdef SUBMERGED
@@ -361,6 +368,7 @@ void main(){
     col+=vec3(.085,.15,.13)*caustic(vWorld.xz+vWorld.y*.3,uTime)*(.55+.45*N.y);
   #endif
   #ifdef FISH
+    if(uReach>0.)col=mix(col,vec3(.69,1.,.94),uReach*.84*smoothstep(.34,.86,fresnel));
     if(uFossil>.0) col+=vec3(.11,.35,.29)*(.71+.29*sin(uTime*6.))*uFossil;
   #endif
   #ifdef BOT_SCREEN
@@ -370,6 +378,11 @@ void main(){
     }else if(abs(kind-19.)<.1){
       col=texture2D(uFaceAtlas,(vec2(1.)+vDetail.xy*.99)*vec2(.1875,.25)).rgb;
     }
+  #endif
+  #ifdef DESK_FOCUS
+    col*=1.-.55*uFocusDim;
+  #elif defined(ROOM_FOCUS)
+    col*=1.-.45*uFocusDim;
   #endif
   float alpha=1.;
   ${outputColor}
@@ -383,7 +396,7 @@ export function ToyFlatCelShader(underwater=false, fish=false, rounded=fish) {
   return new ShaderMaterial({
     name:'ToyFlatCelShader', vertexShader, fragmentShader, defines,
     uniforms:{
-      uTime:clockTime, uLabels:{value:labels}, uFossil:{value:0}, uShiny:{value:0}, uFloor:floorLevel, uPaper:{value:paper},
+      uTime:clockTime, uLabels:{value:labels}, uFossil:{value:0}, uReach:{value:0}, uShiny:{value:0}, uFloor:floorLevel, uPaper:{value:paper},
       uVeil:{value:new Vector3(.111,.53,.645)},uSoftGloss:{value:fish?.18:0}, uWigglePhase:{value:0}, uSquash:{value:0},
       uLightDir:{value:new Vector3(-.44,.82,.39).normalize()},
     },

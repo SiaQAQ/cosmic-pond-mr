@@ -189,6 +189,10 @@ export class ShroomlightReef extends Group {
     this.water.uniforms.uSonar!.value=tier===4?.36:tier===3?.225:0
   }
 
+  settleWake(){
+    const slots=this.water.uniforms.uRippleCenters!.value as Vector4[]
+    for(let i=0;i<slots.length;i++)slots[i]!.w=0
+  }
   ripple(x:number,z:number){
     const slots=this.water.uniforms.uRippleCenters!.value as Vector4[]
     slots[this.rippleSlot]!.set(x,z,clockTime.value,1)

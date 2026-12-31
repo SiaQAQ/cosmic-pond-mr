@@ -2,6 +2,7 @@ import { CREAM, GOLD, MINT, Parts, PINE, ROSE } from './Parts'
 import { CircleGeometry, Matrix4, Object3D, Vector3 } from 'three'
 import type { CaughtFishInstance } from '../types/contracts'
 import { SPECIES } from '../gameplay/Angling'
+import { focusUniforms } from '../shaders/FocusMode'
 import { DeskPreview } from './DeskPreview'
 import { ToyBatch } from './ToyBatch'
 import { BoopBot } from './BoopBot'
@@ -39,8 +40,8 @@ export class DeskAquarium extends DeskPreview {
   private readonly offset=new Vector3()
   private time=0
   count=0
-  constructor(){
-    super()
+  constructor(values=focusUniforms()){
+    super(values)
     this.name='Desk aquarium'
     this.bot.position.set(-.397,.246,-.01)
     this.bot.rotation.y=.27
@@ -53,6 +54,8 @@ export class DeskAquarium extends DeskPreview {
     this.remove(this.base)
     this.cabinets=new ToyBatch([this.base.geometry,robot.geometry,this.terminal],false,false)
     this.cabinets.material.defines.BOT_SCREEN=1
+    this.cabinets.material.defines.DESK_FOCUS=this.school.material.defines.DESK_FOCUS=1
+    this.cabinets.material.uniforms.uFocusDim=this.school.material.uniforms.uFocusDim=values.uFocusDim
     this.cabinets.material.uniforms.uFace=robot.material.uniforms.uFace!
     this.cabinets.material.uniforms.uFaceAtlas=robot.material.uniforms.uFaceAtlas!
     this.add(this.bot,this.reader,this.cabinets,this.school)

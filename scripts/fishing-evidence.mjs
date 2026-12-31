@@ -22,7 +22,7 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   await shoot('sim_sling_preview',1,true,0)
   await page.waitForFunction(()=>window.pondReport().game.charge>.99)
   await shoot('sim_sling_rim_aim',1,true,0)
-  // PNG encoding takes time. Reacquire the crest before actually casting.
+  // A full draw stays still while the player decides when to release.
   await page.waitForFunction(()=>{const g=window.pondReport().game;return g.charge>.975 && g.shot.rim})
   await page.keyboard.up('Space')
   await phase('bobber_flying')
@@ -39,6 +39,12 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   assert((await game()).stencilClipped)
   assert.equal((await game()).visual,'relaxed')
   await shoot('sim_hook',1,false,231)
+  await page.waitForFunction(()=>window.pondReport().game.struggling && window.pondReport().game.spray>0)
+  const pull=await shoot('sim_fight_pull',1,false,38)
+  assert(pull.game.flex[1]>.10 && pull.game.spray>0 && pull.game.tension<.48)
+  await page.waitForFunction(()=>!window.pondReport().game.struggling)
+  const rest=await shoot('sim_fight_rest',1,false,275)
+  assert(rest.game.flex[1]<.04 && rest.game.spray===0)
   const [hx,hy]=screen((await game()).crankHub)
   await page.mouse.move(hx,hy)
   await page.waitForFunction(()=>window.pondReport().game.reelScale>1.27)
@@ -68,7 +74,9 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   for(const [target,visual] of [[.64,'taut'],[.87,'danger']]){
     await page.evaluate(target=>{
       cancelAnimationFrame(window.evidenceWheel)
+      window.windUntil=target
       const wheel=()=>{
+        if(window.windUntil!==target)return
         const g=window.pondReport().game
         if(g.phase!=='reeling_fight') return
         if(g.tension<target) document.querySelector('#world').dispatchEvent(new WheelEvent('wheel',{deltaY:115,cancelable:true}))
@@ -81,7 +89,7 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
     await shoot('sim_line_'+visual,1,true,58)
     assert.equal((await game()).visual,visual)
   }
-  await page.evaluate(()=>cancelAnimationFrame(window.evidenceWheel))
+  await page.evaluate(()=>{window.windUntil=0;cancelAnimationFrame(window.evidenceWheel)})
   const tight=await game()
   await page.mouse.wheel(0,-195)
   await page.waitForFunction(()=>window.pondReport().game.payingOut)
@@ -94,7 +102,8 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
     await page.waitForTimeout(68)
   }
   await page.mouse.wheel(0,-195)
-  const loose=(await shoot('sim_reel_unwind',1,true,72)).game
+  await page.waitForFunction(()=>window.pondReport().game.payingOut && window.pondReport().game.tension<.055)
+  const loose=(await shoot('sim_reel_unwind',1,true,0)).game
   assert(loose.payingOut&&loose.tension<.055)
   assert.equal(loose.progress,firstReverse.progress)
   assert.equal(loose.visual,'relaxed')
@@ -105,14 +114,17 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   await page.waitForFunction(()=>window.pondReport().game.progress>.52)
   await shoot('sim_reeling',1,false,0)
   await page.waitForFunction(()=>window.pondReport().game.progress>.84)
-  await page.keyboard.press('f')
   await body('leaping')
   await page.keyboard.up('a')
+  const launch=await shoot('sim_auto_leap',1,false,35)
+  assert.equal(launch.game.body,'leaping')
   await body('dangling')
   const popped=await game()
   assert(!popped.stencilClipped && popped.pending && popped.position[1]>.34)
   await shoot('sim_fish_catch',1,false,450)
   assert.equal(popped.presentation,'on_hook_swinging')
+  assert(Math.abs(new Vector3(...popped.hookPoint).distanceTo(new Vector3(...popped.tip))-.28)<.0001)
+  assert(new Vector3(...popped.hookPoint).distanceTo(new Vector3(...popped.lineEnd))<.0001)
   assert(await page.locator('#keep').isHidden())
   await page.keyboard.press('t')
   assert.equal((await game()).body,'dangling')
@@ -282,5 +294,5 @@ export async function fishingEvidence({visit,page,read,shoot,c,width,height}){
   await page.click('#close')
   assert.equal((await game()).storage,'ok')
   assert.equal(await page.evaluate(()=>localStorage.getItem('cosmic-pond-mr.v1')),null)
-  console.log('PASS portrait controls, diegetic line cue, whip-to-face dangle, BoopBot computer market, foods & passes')
+  console.log('PASS portrait controls, diegetic line cue, automatic leap and physical tip suspension, BoopBot computer market, foods & passes')
 }

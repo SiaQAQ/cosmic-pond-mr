@@ -13,7 +13,8 @@ import { outputColor } from '../shaders/ToyFlatCelShader'
 const tabs:ShopTab[]=['market','food','pass','gear']
 const labels=['卖鱼','鱼食','通行证','改装']
 const navy='#234956', sea='#167970', milk='#fffbeb', gold='#ffda78', rose='#c54446'
-const W=.654
+export const PANEL_SIZE=.58
+const W=PANEL_SIZE, HALF=W*.5, CLEAR=.085
 const fills=['#cff3e9','#ffdbc7','#ffebb5','#e7e0fc','#d2f3e7','#fceabe']
 const rarity={common:'#d5f4e7',rare:'#e7dffa',legendary:'#ffe8ae',cosmic_oddity:'#ffddda'}
 
@@ -60,6 +61,11 @@ export class SpatialMart {
   private readonly local=new Vector3()
   private readonly normal=new Vector3()
   private readonly inverse=new Quaternion()
+  private readonly forward=new Vector3()
+  private readonly atDesk=new Vector3()
+  private lastScale=0
+  private panelGap=0
+  private placement='above'
   private buttons:PanelButton[]=[]
   private entry=-1
   private selected=-1
@@ -81,7 +87,7 @@ export class SpatialMart {
     this.mesh.renderOrder=10
   }
   open(tab:ShopTab,baits=false){
-    const c=this.game.camera,m=this.mesh
+    const m=this.mesh
     this.tab=tab
     this.baits=baits
     this.page=tab==='dex'?Math.max(0,BOOK_PAGES.findIndex(p=>p.id===this.game.workshop.state.selectedPond)):0
@@ -90,21 +96,56 @@ export class SpatialMart {
     this.note=''
     this.stamp=this.opened=0
     this.cool=.19
-    this.normal.set(0,0,-1).applyQuaternion(c.quaternion)
-    this.normal.y=0
-    if(this.normal.lengthSq()<.001) this.normal.set(0,0,-1)
-    this.normal.normalize()
-    // A fixed shop window just above the computer. Pivot once, never chase
-    // head rotation or force a straight-down gaze.
-    m.position.copy(c.position).addScaledVector(this.normal,.709)
-    m.position.y-=.107
-    m.lookAt(c.position)
-    this.normal.set(0,0,1).applyQuaternion(m.quaternion)
-    this.inverse.copy(m.quaternion).invert()
+    this.positionPanel()
     m.visible=true
     m.scale.setScalar(W*.78)
     this.unpoint()
     this.paint()
+  }
+  /** Horizontal support planes bound every point on the panel, including
+   * the interior, not just its four corners. Size never exceeds W on open.
+   * If there isn't vertical room, try the gap between the eye and the
+   * aquarium. At arm's length even that can be too narrow, so continue
+   * along the gaze past its far support plane. */
+  private positionPanel(){
+    const m=this.mesh,c=this.game.camera,eye=c.position,desk=this.game.draw.desk
+    const front=this.forward.set(0,0,-1).applyQuaternion(c.quaternion)
+    front.y=0
+    if(front.lengthSq()<1e-6){
+      front.set(0,1,0).applyQuaternion(c.quaternion)
+      front.y=0
+      if(front.lengthSq()<1e-6)front.set(0,0,-1)
+    }
+    front.normalize()
+    this.atDesk.copy(desk.position)
+    const scale=this.lastScale=desk.visible?desk.targetScale:0
+    const top=desk.position.y+.36*scale,radius=.28*scale
+    const depth=this.local.subVectors(desk.position,eye).dot(front)
+    let reach=.647
+    let y=Math.max(eye.y-.078,scale?top+CLEAR+HALF:-Infinity)
+    this.placement='above'
+    this.panelGap=scale?y-HALF-top:0
+    if(scale && y-eye.y>.285){
+      // A vertical, level panel has no projected thickness in this axis.
+      // Also allow for the left and right terminal wings on turned tables.
+      this.local.set(1,0,0).applyQuaternion(desk.quaternion)
+      const extent=Math.max(radius,(.42*Math.abs(this.local.dot(front))+.16)*scale)
+      const near=depth-extent-CLEAR
+      if(near>=.512){
+        reach=Math.min(reach,near)
+        this.placement='near'
+      }else{
+        reach=Math.max(.59,depth+extent+CLEAR)
+        this.placement='far'
+      }
+      y=eye.y
+      this.panelGap=Math.abs(depth-reach)-radius
+    }
+    m.position.copy(eye).addScaledVector(front,reach)
+    m.position.y=y
+    m.lookAt(eye)
+    this.normal.set(0,0,1).applyQuaternion(m.quaternion)
+    this.inverse.copy(m.quaternion).invert()
   }
   close(){
     this.mesh.visible=false
@@ -173,6 +214,7 @@ export class SpatialMart {
   snapshot(){
     if(!this.mesh.visible) return null
     return {tab:this.tab,entry:this.entry,baits:this.baits,page:this.page,confirm:this.confirm,selected:this.buttons[this.selected]?.key,
+      placement:this.placement,clearance:this.panelGap,
       position:this.mesh.position.toArray(),quaternion:this.mesh.quaternion.toArray(),scale:this.mesh.scale.x,
       buttons:this.buttons.map(({key,x,y,w,h})=>({key,x:x+w/2,y:y+h/2,w,h})),note:this.note,stamp:this.stamp}
   }
@@ -182,7 +224,13 @@ export class SpatialMart {
     this.cool-=dt
     this.stamp=Math.max(0,this.stamp-dt)
     this.mat.uniforms.uStamp!.value=this.stamp>0?Math.pow(this.stamp/.57,2)*Math.cos(14*(.57-this.stamp)):0
-    this.mesh.scale.setScalar(W*(1-.22*Math.exp(-this.opened*15)*Math.cos(this.opened*19)))
+    const d=this.game.draw.desk,eye=this.game.camera.position
+    const v=this.local.subVectors(eye,this.mesh.position).applyQuaternion(this.inverse)
+    const dx=Math.max(0,Math.abs(v.x)-HALF),dy=Math.max(0,Math.abs(v.y)-HALF)
+    if(dx*dx+dy*dy+v.z*v.z<.48*.48 || !d.position.equals(this.atDesk) ||
+      this.lastScale!==(d.visible?d.targetScale:0))this.positionPanel()
+    const progress=Math.min(1,this.opened/.205)
+    this.mesh.scale.setScalar(W*(1-.22*(1-progress)**3))
   }
   private box(x:number,y:number,w:number,h:number,color:string,r=11){
     const c=this.art.ctx

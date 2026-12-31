@@ -8,13 +8,14 @@ import type {Point} from '../src/types/contracts-m35'
 
 const pond:Point=[0,0,0],tip:Point=[0,1.04,1.23]
 describe('M3.5 free slingshot',()=>{
-  it('lets a steady hold breathe and lets a real draw add energy before the crest',()=>{
-    expect(drawPower(.34,.14)).toBeGreaterThan(drawPower(.34,0)+.25)
-    expect(drawPower(.34,.31)).toBeGreaterThan(drawPower(.34,.14))
-    expect(drawPower(1.44,0)).toBe(1)
-    expect(drawPower(1.65,0)).toBe(1)
-    expect(drawPower(2.48,0)).toBeLessThan(.6)
-    expect(drawPower(3.2,0)).toBeCloseTo(drawPower(0,0))
+  it('holds a physical draw indefinitely and caps desktop power without cycling',()=>{
+    for(const seconds of [.34,1.44,2.48,3.2,45,300]){
+      expect(drawPower(seconds,0,true)).toBe(.5)
+      expect(drawPower(seconds,.14,true)).toBeGreaterThan(.75)
+      expect(drawPower(seconds,.31,true)).toBe(1)
+      if(seconds>1.4)expect(drawPower(seconds,0)).toBe(1)
+    }
+    for(let i=0;i<500;i++)expect(drawPower(i/72,0)).toBeLessThanOrEqual(drawPower((i+1)/72,0))
   })
   it('changes the actual landing from near shore through centre to far shore at fixed aim',()=>{
     const f=new FishingLoopEngine()
@@ -39,7 +40,7 @@ describe('M3.5 free slingshot',()=>{
     expect(a[0]).toBeCloseTo(.21)
     castSight(a,pond,1,o,new Vector3(0,0,-1),false,.5)
     expect(a.every(Number.isFinite)).toBe(true)
-    expect(a[2]).toBeLessThan(-1)
+    expect(a[2]).toBeCloseTo(-.49)
   })
   it.each([30,72,90,120])('uses the preview in flight and has exactly one damped lip return at %i Hz',hz=>{
     const f=new FishingLoopEngine(),preview=new Slingshot(),sample:Point=[0,0,0]

@@ -1,6 +1,6 @@
 import { Vector3, type WebGLRenderer, type XRTargetRaySpace, type XRGripSpace } from 'three'
 import type { XRRuntimeMode } from '../types/contracts'
-import type { HeldTools } from '../assets/Handheld'
+import { ROD_PITCH, type HeldTools } from '../assets/Handheld'
 import type { Drawing } from '../spatial/Drawing'
 
 import type { FishingSession } from '../gameplay/FishingSession'
@@ -143,7 +143,7 @@ export class WebXRSessionManager {
       model.visible=true
       model.position.copy(pose.position)
       model.quaternion.copy(hand.ray.quaternion)
-      model.rotateX(l?-.47:-.65+.18*this.tools.handMix)
+      model.rotateX(l?-.47:-ROD_PITCH+(ROD_PITCH-.47)*this.tools.handMix)
       if(!pointer || l) pointer=hand
     }
     if(this.pointer!==pointer) this.resetPointer()
@@ -160,9 +160,13 @@ export class WebXRSessionManager {
     const desk=pointer.desk || !!pointer.source?.gamepad?.buttons[4]?.pressed
     if(this.drawing.aimAt(ray.position,this.direction,desk,frame,this.renderer.xr.getReferenceSpace())){
       if(pointer.pressed && pointer.action==='draw' && !this.drawing.drawing) this.drawing.start()
-      if(pointer.source?.handedness==='left')
-        this.origin.set(0,.165,0).applyQuaternion(left.quaternion).add(left.position)
-      else this.origin.copy(ray.position).addScaledVector(this.direction,.13)
+      if(!this.drawing.drawing && !desk && this.drawing.pond.visible){
+        this.drawing.guide.visible=false
+        return
+      }
+      if(pointer.source?.handedness==='left' && this.tools.tuner.root.visible)
+        this.origin.set(0,.165*this.tools.tunerMix,0).applyQuaternion(left.quaternion).add(left.position)
+      else this.origin.copy(ray.position).addScaledVector(this.direction,.085)
       this.drawing.showRay(this.origin)
     }
   }

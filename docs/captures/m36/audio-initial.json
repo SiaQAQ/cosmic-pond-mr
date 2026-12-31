@@ -1,0 +1,64 @@
+{
+  "offlineSHA256": "99b61320147fb8dc58e62bc673ef5ffc8ca591130c6498a1df5e5951816102a9",
+  "method": "Three fresh headless Chrome processes. Wall-clock time within the game sound click handler and the original AudioContext constructor. No replacement audio, no microphone, no OS changes. Values in milliseconds.",
+  "runs": [
+    {
+      "constructors": [
+        1234
+      ],
+      "clicks": [
+        1254.3,
+        0,
+        0,
+        0.1,
+        0.2
+      ],
+      "resumes": [
+        0.1,
+        0,
+        0.1
+      ],
+      "hz": 48000,
+      "extraFirstClickMs": 20.3
+    },
+    {
+      "constructors": [
+        1155.8
+      ],
+      "clicks": [
+        1173.3,
+        0,
+        0,
+        0.1,
+        0.1
+      ],
+      "resumes": [
+        0,
+        0,
+        0
+      ],
+      "hz": 48000,
+      "extraFirstClickMs": 17.5
+    },
+    {
+      "constructors": [
+        1608.3
+      ],
+      "clicks": [
+        1624,
+        0.8,
+        0.1,
+        0,
+        0.1
+      ],
+      "resumes": [
+        0,
+        0,
+        0
+      ],
+      "hz": 48000,
+      "extraFirstClickMs": 15.7
+    }
+  ],
+  "browser": "159.0.8154.113"
+}

@@ -1,6 +1,6 @@
 import { EqualStencilFunc,Mesh,PerspectiveCamera,Vector3 } from 'three'
 import { describe,expect,it } from 'vitest'
-import { HeldTools } from '../src/assets/Handheld'
+import { HeldTools,ROD_PITCH } from '../src/assets/Handheld'
 import { fishGeometry } from '../src/assets/ProceduralToyFishBuilder'
 import { SAVE_KEY,SaveStorage,freshSave,parseSave } from '../src/core/SaveStorage'
 import { HOME,pondFish } from '../src/gameplay/Angling'
@@ -324,7 +324,7 @@ describe('M3 staging, travel and recovery',()=>{
     camera.set(1.02,1.32,-1.23)
     g.tools.right.position.copy(camera).add(new Vector3(-.2,-.37,.22))
     g.tools.right.quaternion.setFromUnitVectors(new Vector3(0,0,-1),b.center.clone().sub(camera).normalize())
-    g.tools.right.rotateX(-.65)
+    g.tools.right.rotateX(-ROD_PITCH)
     g.charge()
     for(let i=0;i<111&&g.aimedOrb!==index;i++){
       g.aimCast(camera,b.center.clone().sub(camera).normalize())

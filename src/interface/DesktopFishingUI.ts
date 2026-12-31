@@ -510,7 +510,7 @@ export class DesktopFishingUI {
     if(fight){
       text=g.reelState==='release'?'放线中　·　张力快速下降':
         localHint(g)||(g.visual==='danger'?'松开收线　·　向上滚轮放线':g.visual==='taut'?'放慢摇轮　·　Shift 稳竿':
-        g.reelState==='near'?'握住转盘　·　顺时针收线':f.struggling?'鱼在发力　·　向上滚轮放线':'趁现在收线　·　按住 A 或顺时针摇轮')
+        'A 收线　·　向上滚轮放线　·　Shift 稳竿')
     }
     if(p==='line_snapped') text=f.stolen?'鱼被筷子夹走了，下次一上钩就快收线':'鱼线断了，变红时记得松一松'
     if(p==='idle' && f.missed && g.speech) text='鱼溜走啦！下次浮标一沉就扬竿'

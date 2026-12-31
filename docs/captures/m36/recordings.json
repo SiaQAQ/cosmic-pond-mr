@@ -1,0 +1,344 @@
+{
+  "offlineSHA256": "99b61320147fb8dc58e62bc673ef5ffc8ca591130c6498a1df5e5951816102a9",
+  "recordings": {
+    "xr": {
+      "offlineSHA256": "99b61320147fb8dc58e62bc673ef5ffc8ca591130c6498a1df5e5951816102a9",
+      "browser": "159.0.8154.113",
+      "frames": 1467,
+      "seconds": 49.98,
+      "width": 1280,
+      "height": 768,
+      "sampleRate": 48000,
+      "firstAudioOffset": -5.986180782318115,
+      "marks": [
+        {
+          "id": "see",
+          "frame": 5,
+          "seconds": 0.13
+        },
+        {
+          "id": "aim",
+          "frame": 60,
+          "seconds": 1.97
+        },
+        {
+          "id": "cast",
+          "frame": 207,
+          "seconds": 6.9
+        },
+        {
+          "id": "hook",
+          "frame": 273,
+          "seconds": 9.13
+        },
+        {
+          "id": "pull",
+          "frame": 293,
+          "seconds": 9.83
+        },
+        {
+          "id": "rest",
+          "frame": 331,
+          "seconds": 11.1
+        },
+        {
+          "id": "turn",
+          "frame": 369,
+          "seconds": 12.37
+        },
+        {
+          "id": "unwind",
+          "frame": 443,
+          "seconds": 14.83
+        },
+        {
+          "id": "wind",
+          "frame": 481,
+          "seconds": 16.1
+        },
+        {
+          "id": "leap",
+          "frame": 637,
+          "seconds": 21.3
+        },
+        {
+          "id": "hang",
+          "frame": 678,
+          "seconds": 22.72
+        },
+        {
+          "id": "swing",
+          "frame": 714,
+          "seconds": 24.6
+        },
+        {
+          "id": "reach",
+          "frame": 773,
+          "seconds": 26.6
+        },
+        {
+          "id": "hold",
+          "frame": 813,
+          "seconds": 27.93
+        },
+        {
+          "id": "tank",
+          "frame": 908,
+          "seconds": 31.13
+        },
+        {
+          "id": "shop",
+          "frame": 966,
+          "seconds": 33.13
+        },
+        {
+          "id": "swap",
+          "frame": 1088,
+          "seconds": 37.3
+        },
+        {
+          "id": "dex",
+          "frame": 1195,
+          "seconds": 40.86
+        },
+        {
+          "id": "detail",
+          "frame": 1317,
+          "seconds": 44.98
+        },
+        {
+          "id": "done",
+          "frame": 1396,
+          "seconds": 47.61
+        }
+      ],
+      "source": "Synthetic tracked poses, VR fallback right eye, separate telemetry",
+      "fileName": "xr-preview.mp4",
+      "bytes": 29618489,
+      "sha256": "bb3fc968abad24cf051bd6e316753192c9571eaacef89e03abf09b1d0b9f2a80",
+      "cover": "xr-preview.jpg",
+      "coverSHA256": "3f32ac68d5916dd23cad8ef32af9d7aac09e8f9f0e61a9d26084182e3449c333",
+      "chapters": [
+        [
+          "稳瞄",
+          1.97
+        ],
+        [
+          "挥竿",
+          6.9
+        ],
+        [
+          "冲刺与喘气",
+          9.83
+        ],
+        [
+          "转摇把",
+          12.37
+        ],
+        [
+          "自动破水",
+          20.83
+        ],
+        [
+          "左手摘鱼",
+          26.6
+        ],
+        [
+          "双手点屏",
+          33.13
+        ],
+        [
+          "鱼鉴",
+          40.86
+        ]
+      ]
+    },
+    "desktop": {
+      "offlineSHA256": "99b61320147fb8dc58e62bc673ef5ffc8ca591130c6498a1df5e5951816102a9",
+      "browser": "159.0.8154.113",
+      "frames": 1499,
+      "seconds": 49.946,
+      "width": 1280,
+      "height": 768,
+      "sampleRate": 48000,
+      "firstAudioOffset": -1.7273728847503662,
+      "marks": [
+        {
+          "id": "aim",
+          "frame": 32,
+          "seconds": 1.03
+        },
+        {
+          "id": "holdAim",
+          "frame": 91,
+          "seconds": 3
+        },
+        {
+          "id": "whip",
+          "frame": 108,
+          "seconds": 3.57
+        },
+        {
+          "id": "bounce",
+          "frame": 128,
+          "seconds": 4.23
+        },
+        {
+          "id": "focus",
+          "frame": 135,
+          "seconds": 4.47
+        },
+        {
+          "id": "pull",
+          "frame": 185,
+          "seconds": 6.13
+        },
+        {
+          "id": "rest",
+          "frame": 234,
+          "seconds": 7.77
+        },
+        {
+          "id": "near",
+          "frame": 249,
+          "seconds": 8.27
+        },
+        {
+          "id": "lock",
+          "frame": 278,
+          "seconds": 9.23
+        },
+        {
+          "id": "clicks",
+          "frame": 300,
+          "seconds": 9.97
+        },
+        {
+          "id": "unwind",
+          "frame": 415,
+          "seconds": 13.8
+        },
+        {
+          "id": "reel",
+          "frame": 468,
+          "seconds": 15.57
+        },
+        {
+          "id": "leap",
+          "frame": 584,
+          "seconds": 19.43
+        },
+        {
+          "id": "fish",
+          "frame": 598,
+          "seconds": 19.9
+        },
+        {
+          "id": "hold",
+          "frame": 663,
+          "seconds": 22.06
+        },
+        {
+          "id": "tank",
+          "frame": 726,
+          "seconds": 24.16
+        },
+        {
+          "id": "shop",
+          "frame": 777,
+          "seconds": 25.86
+        },
+        {
+          "id": "food",
+          "frame": 858,
+          "seconds": 28.58
+        },
+        {
+          "id": "lures",
+          "frame": 916,
+          "seconds": 30.51
+        },
+        {
+          "id": "pass",
+          "frame": 964,
+          "seconds": 32.11
+        },
+        {
+          "id": "gear",
+          "frame": 1019,
+          "seconds": 33.95
+        },
+        {
+          "id": "reader",
+          "frame": 1131,
+          "seconds": 37.68
+        },
+        {
+          "id": "dex",
+          "frame": 1163,
+          "seconds": 38.75
+        },
+        {
+          "id": "card",
+          "frame": 1221,
+          "seconds": 40.68
+        },
+        {
+          "id": "clues",
+          "frame": 1307,
+          "seconds": 43.55
+        },
+        {
+          "id": "oddities",
+          "frame": 1352,
+          "seconds": 45.05
+        },
+        {
+          "id": "finish",
+          "frame": 1461,
+          "seconds": 48.68
+        }
+      ],
+      "source": "File URL desktop, pointer and keyboard",
+      "fileName": "preview.mp4",
+      "bytes": 29693622,
+      "sha256": "94fe171d6f90f560d72d03cfa34bd149a15b808eb032c63f8bdba9f25b127d04",
+      "cover": "preview.jpg",
+      "coverSHA256": "2f32a215446c206e7460dd1a3c0fec1947872a8b246e0cfda08dcb9ef5fb46d2",
+      "chapters": [
+        [
+          "蓄力",
+          1.03
+        ],
+        [
+          "碰沿回弹",
+          3.57
+        ],
+        [
+          "白浪",
+          6.13
+        ],
+        [
+          "反摇",
+          13.4
+        ],
+        [
+          "起鱼",
+          18.77
+        ],
+        [
+          "入缸",
+          22.06
+        ],
+        [
+          "商店",
+          25.86
+        ],
+        [
+          "鱼鉴",
+          38.75
+        ]
+      ]
+    }
+  }
+}

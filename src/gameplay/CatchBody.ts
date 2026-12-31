@@ -3,25 +3,26 @@ import { ToyFlatCelShader } from '../shaders/ToyFlatCelShader'
 import { fishGeometry } from '../assets/ProceduralToyFishBuilder'
 import { chopstickHeight } from './PondGimmicks'
 import { clockworkFossil } from '../assets/ClockworkFossil'
+import type { BodyPhase } from '../types/contracts-m36'
+import { HookPendulum } from './HookPendulum'
 import { HOME_FISH } from './Angling'
 import { clamp, type FishingLoopEngine } from './FishingLoopEngine'
 import { FISH_CATALOG_SUMMARY, type FishQuirkTag, type FishSpeciesDef } from '../types/contracts'
 
 export const FOSSIL=clockworkFossil()
 const models=new Map<string,ReturnType<typeof fishGeometry>>(FISH_CATALOG_SUMMARY.map(f=>[f.id,fishGeometry(f)]))
-export type BodyPhase='hidden'|'hooked'|'snatched'|'lift_wait'|'leaping'|'dangling'|'bouncing'|'held'|'thrown'|'to_tank'|'to_basket'
+export type { BodyPhase } from '../types/contracts-m36'
 export class CatchBody {
   readonly mesh=new Mesh(fishGeometry(HOME_FISH[0]!),ToyFlatCelShader(false,true))
   readonly velocity=new Vector3()
   readonly target=new Vector3()
   private readonly origin=new Vector3()
-  private readonly restingTip=new Vector3()
-  private readonly tug=new Vector3()
-  private readonly driftSpeed=new Vector3()
-  private readonly headAtLift=new Vector3()
+  readonly pendulum=new HookPendulum()
+  private readonly guide=new Vector3()
+  private effort=0
+  private tail=0
   private readonly drift=new Vector3()
   private landingTime=0
-  private readonly front=new Vector3()
   private readonly side=new Vector3()
   private readonly player=new Vector3()
   private readonly rotation=new Quaternion()
@@ -34,8 +35,6 @@ export class CatchBody {
   private facing=0
   private size=.14
   private floor=0
-  private apex=0
-  private lift=0
   private tilt=0
   private spin=0
   private handSize=1
@@ -59,13 +58,12 @@ export class CatchBody {
   }
   get position(){return this.mesh.position}
   get transferring(){return this.phase==='to_tank' || this.phase==='to_basket'}
-  get onLine(){return this.phase==='lift_wait' || this.phase==='leaping' || this.phase==='dangling'}
+  get onLine(){return this.phase==='leaping' || this.phase==='dangling'}
   get canGrab(){return !this.fossil&&(this.phase==='dangling' || this.phase==='bouncing' || this.phase==='thrown')}
   set shiny(enabled:boolean){this.mesh.material.uniforms.uShiny!.value=enabled?1:0}
-  restOnHook(f:FishingLoopEngine,eye?:Vector3){
-    this.track(f,eye)
-    this.enter('lift_wait')
-    this.origin.copy(this.position)
+  highlight(near:boolean,dt:number){
+    const glow=this.mesh.material.uniforms.uReach!
+    glow.value+=((near?1:0)-glow.value)*(1-Math.exp(-dt*23))
   }
   private freeStencil() {
     this.mesh.material.stencilFunc=AlwaysStencilFunc
@@ -85,6 +83,8 @@ export class CatchBody {
   }
   use(fish:FishSpeciesDef,scale=1,quirk:FishQuirkTag='none',fossil=false) {
     this.diving=false
+    this.effort=this.tail=0
+    this.mesh.material.uniforms.uReach!.value=0
     this.fossil=fossil
     this.growing=0
     this.quirk=quirk
@@ -123,114 +123,64 @@ export class CatchBody {
   }
   track(f:FishingLoopEngine,eye?:Vector3) {
     const scale=this.size*(.62+.38*f.progress)
+    const tug=f.getPhase()==='reeling_fight' && f.struggling
+    this.effort=tug?1:0
+    const yaw=(tug?.79:.19)*Math.cos(this.tail*.84)
+    const roll=(tug?.63:.11)*Math.sin(this.tail*.97)
     this.position.fromArray(f.bobber)
-    // Keep the red float above the space helmet, and keep a very early
-    // catch inside the room even if the bubble has barely left the water.
     if(f.orbIndex>=0)this.position.y=Math.max(this.floor+scale*.91,this.position.y-.087-scale*.83)
-    else this.position.y-=f.hotCatch?.054:.21-.11*f.progress
-    this.position.x+=Math.cos(f.phaseTime*6.4)*.038
+    else this.position.y=this.floor-(f.hotCatch?.054:tug?.164-.032*f.progress+.024*Math.sin(this.tail):.107-.014*f.progress)
+    this.position.x+=Math.cos(this.tail)*(tug?.072:.011)
     this.mesh.scale.setScalar(scale)
-    // A water fish is viewed from above. In the room the player may be
-    // seated below the catch, or be looking in from any side of the pond.
     if(f.orbIndex>=0 && eye){
       const x=eye.x-this.position.x,z=eye.z-this.position.z
       const pitch=-Math.atan2(eye.y-this.position.y,Math.sqrt(x*x+z*z))
-      this.mesh.rotation.set(pitch+.096*Math.sin(5*this.time),Math.atan2(x,z)+.39*Math.cos(this.time*6),.36*Math.sin(this.time*7),'YXZ')
-    }else this.mesh.rotation.set(-1.09,.39*Math.cos(f.phaseTime*6),.48*Math.sin(f.phaseTime*7),'YXZ')
+      this.mesh.rotation.set(pitch+.096*Math.sin(5*this.time),Math.atan2(x,z)+yaw,roll,'YXZ')
+    }else this.mesh.rotation.set(-1.09,yaw,roll,'YXZ')
   }
-  /** Computes where the rod whips the landed fish right in front of the player. */
-  private aimFront(camera:Vector3,cameraQuat?:Quaternion,xr=false){
-    this.headAtLift.copy(camera)
-    this.drift.setScalar(0)
-    this.driftSpeed.setScalar(0)
-    this.restingTip.setScalar(0)
-    if(cameraQuat && xr){
-      // A downward gaze is common when fishing. Only yaw defines "forward".
-      this.front.set(0,0,1).applyQuaternion(cameraQuat)
-      this.front.y=0
-      if(this.front.lengthSq()<.001) this.front.set(0,0,1)
-      this.front.normalize()
-      this.side.set(-this.front.z,0,this.front.x)
-      this.target.copy(camera).addScaledVector(this.front,-.545).addScaledVector(this.side,.066)
-      this.target.y=Math.max(this.floor+.30,camera.y-.20)
-    }else if(cameraQuat){
-      this.target.set(-.106,-.015,-.868).applyQuaternion(cameraQuat).add(camera)
-      this.target.y=Math.max(this.floor+.27,this.target.y)
-    }else{
-      this.target.copy(this.centre).addScaledVector(this.front,this.radius+.18)
-      this.target.y=Math.max(this.floor+.62,camera.y-.35)
-    }
-  }
-  /** Whip the landed fish up out of the pond and swing it right in front of the player on the line. */
-  launch(f:FishingLoopEngine,camera:Vector3,cameraQuat?:Quaternion,xr=false){
+  private get hookHeight(){return this.floor+.012+this.size*(this.xrMode?1.18:1.42)}
+  /** The guide moves throughout the launch. The head only sets the viewing
+   * angle of the toy, never a presentation position. */
+  launch(f:FishingLoopEngine,viewer:Vector3,tip:Vector3,xr=false){
     this.enter('leaping')
     this.xrMode=xr
-    this.player.copy(camera)
     this.centre.fromArray(f.pond)
     this.radius=f.radius
     this.floor=this.centre.y
     this.origin.copy(this.position)
-    this.front.subVectors(camera,this.centre)
-    this.front.y=0
-    if(this.front.lengthSq()<.0025) this.front.set(0,0,1)
-    this.front.normalize()
-    this.side.set(-this.front.z,0,this.front.x)
-    this.aimFront(camera,cameraQuat,xr)
-    this.apex=clamp((this.target.y-this.origin.y)*.24,.16,.34)
-    this.lift=clamp(this.player.distanceTo(this.centre)*.052,.05,.11)
-    this.facing=Math.atan2(camera.x-this.target.x,camera.z-this.target.z)
+    this.followTip(viewer,tip)
     this.bounces=0
   }
-  /** World-anchored on Quest so looking at the fish never pushes it away.
-   * Small tugs on the line drive a damped pendulum. A step moves the anchor. */
-  followFront(camera:Vector3,cameraQuat:Quaternion,xr:boolean,tip:Vector3,dt:number){
-    if(this.phase!=='dangling' && this.phase!=='leaping') return
-    this.player.copy(camera)
-    if(!xr) {
-      this.target.set(-.106,-.015,-.868).applyQuaternion(cameraQuat).add(camera)
-      this.target.y=Math.max(this.floor+.27,this.target.y)
-    }else{
-      this.tug.subVectors(camera,this.headAtLift)
-      if(this.tug.lengthSq()>.0064){
-        this.tug.multiplyScalar(1-Math.exp(-dt*12))
-        this.target.add(this.tug)
-        this.headAtLift.add(this.tug)
-      }
-    }
-    this.facing=Math.atan2(camera.x-this.target.x,camera.z-this.target.z)
-    if(this.phase==='leaping' || !this.restingTip.lengthSq()) this.restingTip.copy(tip)
-    const h=Math.min(.04,dt)
-    this.tug.subVectors(tip,this.restingTip)
-    this.tug.y*=.46
-    this.tug.multiplyScalar(.32).clampLength(0,xr?.063:.081)
-    this.driftSpeed.addScaledVector(this.tug.sub(this.drift),h*99).multiplyScalar(Math.exp(-h*9.7))
-    this.drift.addScaledVector(this.driftSpeed,h).clampLength(0,.068)
-    this.drift.y=clamp(this.drift.y,-.028,.028)
+  followTip(viewer:Vector3,tip:Vector3){
+    this.player.copy(viewer)
+    this.guide.copy(tip)
+    this.facing=Math.atan2(viewer.x-tip.x,viewer.z-tip.z)
   }
-  /** World-space point where the fishing line attaches to the swinging/dangling fish. */
   hookPoint(out:Vector3){
-    // Aim inside the upper body, including the thin moonfish, so its
-    // surface occludes the last millimetres and the line never floats free.
+    if(this.phase==='dangling')return out.copy(this.pendulum.hook)
     return out.copy(this.position).addScaledVector(this.up,this.mesh.scale.x*.24)
   }
-  /** Restoring a saved catch presents it dangling in front so the player can grab it right away. */
-  recover(fish:FishSpeciesDef,centre:Vector3,radius:number,viewer:Vector3,viewerQuat?:Quaternion,xr=false) {
-    this.use(fish)
+  private settle(kick:boolean){
+    this.enter('dangling')
     this.freeStencil()
+    this.pendulum.reset(this.guide,this.hookHeight)
+    if(kick)this.pendulum.velocity.set(-.34*Math.cos(this.facing),0,.34*Math.sin(this.facing))
+    this.mesh.scale.setScalar(this.size*(this.xrMode?.76:.92))
+    this.attach()
+  }
+  private attach(){
+    this.position.copy(this.pendulum.hook).addScaledVector(this.up,-this.mesh.scale.x*.24)
+  }
+  /** Recover the exact saved catch on the live guide, including an unrevived bone. */
+  recover(fish:FishSpeciesDef,centre:Vector3,radius:number,viewer:Vector3,tip:Vector3,xr=false,
+    scale=1,quirk:FishQuirkTag='none',fossil=false) {
+    this.use(fish,scale,quirk,fossil)
     this.xrMode=xr
     this.centre.copy(centre)
     this.radius=radius
     this.floor=centre.y
-    this.player.copy(viewer)
-    this.front.subVectors(viewer,centre)
-    this.front.y=0
-    if(this.front.lengthSq()<.0025) this.front.set(0,0,1)
-    this.front.normalize()
-    this.side.set(-this.front.z,0,this.front.x)
-    this.aimFront(viewer,viewerQuat,xr)
-    this.facing=Math.atan2(viewer.x-this.target.x,viewer.z-this.target.z)
-    this.position.copy(this.target)
-    this.enter('dangling')
+    this.followTip(viewer,tip)
+    this.settle(false)
   }
   grab(grip?:Quaternion){
     // Present the face to the angler on first contact. The relative rotation
@@ -336,6 +286,7 @@ export class CatchBody {
       this.mesh.geometry=models.get('rewind_coelacanth')!
       this.mesh.scale.multiplyScalar(.24+.76*k+.43*Math.sin(Math.PI*k))
     }
+    this.attach()
     this.mesh.rotateZ(Math.PI*2*u)
     this.mesh.material.uniforms.uFossil!.value=1-u
     if(u<1) return false
@@ -353,33 +304,30 @@ export class CatchBody {
     let squash=.03*Math.sin(t*10)+(this.phase==='held'?.32*this.shock:0)
     switch(this.phase){
       case 'hooked':
-        break
-      case 'lift_wait':
-        this.position.copy(this.origin)
-        this.position.y+=.009*Math.sin(t*12)
+        this.tail+=dt*(this.effort?27:4.2)
         break
       case 'leaping':{
-        const u=clamp(t/.45), lift=Math.sin(u*Math.PI), ease=u*u*(3-2*u)
-        this.position.lerpVectors(this.origin,this.target,ease).addScaledVector(this.front,this.lift*lift)
-        this.position.y=this.origin.y*(1-ease)+this.target.y*ease+this.apex*4*u*(1-u)
+        const u=clamp(t/.45), lift=4*u*(1-u)
+        this.target.copy(this.guide)
+        this.target.y=Math.max(this.hookHeight,this.guide.y-this.pendulum.length)-this.size*(this.xrMode?.76:.92)*.24
+        const rise=this.target.y-this.origin.y
+        this.position.lerpVectors(this.origin,this.target,u)
+        this.position.y+=clamp(.24+rise*.17,.21,.56)*lift
         if(this.mesh.material.stencilWrite && this.position.y>this.floor-.05) this.freeStencil()
         this.mesh.rotation.set(-.58+.36*lift,this.facing+.42*Math.sin(u*6.28),.24*Math.sin(u*9.4),'YXZ')
-        this.mesh.scale.setScalar(this.size*(this.xrMode?.78:.92)*(1+.12*lift))
+        this.mesh.scale.setScalar(this.size*(this.xrMode?.76:.92)*(1+.12*lift))
         squash=-.11*Math.sin(2*u*Math.PI)
-        if(u>=1){
-          this.enter('dangling')
-          this.position.copy(this.target)
-        }
+        if(u>=1)this.settle(true)
         break
       }
       case 'dangling':{
-        const swing=Math.sin(t*5.7)*Math.exp(-t*1.65)*(this.xrMode?.065:.105)+Math.sin(t*2.1)*.019
-        const bob=.016*Math.sin(t*6.8)*Math.exp(-t*.8)+.009*Math.sin(t*3.3)
-        this.position.copy(this.target).addScaledVector(this.side,swing).add(this.drift)
-        this.position.y+=bob
-        this.mesh.rotation.set((this.xrMode?-.27:-.58)+.11*Math.sin(t*5.4),this.facing+.26*Math.sin(t*2.4),swing*1.85,'YXZ')
+        const p=this.pendulum
+        p.step(this.guide,this.hookHeight,dt)
         this.mesh.scale.setScalar(this.size*(this.xrMode?.76:.92))
-        squash=.05*Math.sin(t*11)
+        this.attach()
+        const lean=((p.hook.x-this.guide.x)*Math.cos(this.facing)-(p.hook.z-this.guide.z)*Math.sin(this.facing))/p.length
+        this.mesh.rotation.set((this.xrMode?-.27:-.58)+.08*Math.sin(t*5.4),this.facing+.16*Math.sin(t*2.4),lean*.58,'YXZ')
+        squash=.04*Math.sin(t*11)
         break
       }
       case 'thrown':
@@ -420,7 +368,7 @@ export class CatchBody {
         break
       }
     }
-    this.mesh.material.uniforms.uWigglePhase!.value=t*(this.fossil?0:this.phase==='held'?this.rhythm:this.phase==='dangling'?13:15)
+    this.mesh.material.uniforms.uWigglePhase!.value=this.fossil?0:this.phase==='hooked'?this.tail:t*(this.phase==='held'?this.rhythm:this.phase==='dangling'?13:15)
     this.mesh.material.uniforms.uSquash!.value=squash
   }
 }

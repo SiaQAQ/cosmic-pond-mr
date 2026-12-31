@@ -93,10 +93,12 @@ export class FishingRig extends Group {
     if(dangling){
       // Tuck the bobber cleanly along the upper strand above the dangling fish.
       const n=f.nodes
-      this.float.position.set(n[9]!,n[10]!,n[11]!)
+      this.float.scale.setScalar(.61)
+      this.float.position.set(n[6]!,n[7]!,n[8]!)
       this.float.rotation.z=.22*Math.sin(t*5.5)
       this.float.rotation.x=-.18
     }else{
+      this.float.scale.setScalar(1)
       this.float.position.fromArray(f.bobber)
       this.float.rotation.z=(f.getPhase()==='bite_window'?.47:.127)*Math.sin(t*9.3)
       this.float.rotation.x=f.getPhase()==='bobber_flying'?Math.sin(f.phaseTime*6)*.68:-.34

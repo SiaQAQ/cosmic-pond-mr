@@ -3,7 +3,10 @@ import { CREAM, Parts } from '../assets/Parts'
 import { toyMesh } from '../assets/Handheld'
 import { outputColor } from '../shaders/ToyFlatCelShader'
 
-const floorMaterial=()=>new ShaderMaterial({
+import { focusUniforms } from '../shaders/FocusMode'
+
+const floorMaterial=(values:ReturnType<typeof focusUniforms>)=>new ShaderMaterial({
+  uniforms:{...values},
   name:'Sunlit maple',depthWrite:false,
   vertexShader:`
     varying vec2 floorUV;
@@ -13,6 +16,8 @@ const floorMaterial=()=>new ShaderMaterial({
     }`,
   fragmentShader:/* glsl */`
     varying vec2 floorUV;
+    uniform vec3 uPondCenter;
+    uniform float uPondRadius,uFocusDim;
     float hash(vec2 p) {
       vec3 p3=fract(p.xyx*.1031);
       p3+=dot(p3,p3.yzx+33.33);
@@ -66,16 +71,19 @@ const floorMaterial=()=>new ShaderMaterial({
       col*=1.-.34*exp(-3.1*max(0.,p.y+2.35));
       col*=1.-.33*exp(-max(0.,length(p-vec2(-1.56,-1.37))-.166)*6.);
       col*=1.-.28*exp(-4.6*max(0.,length((p-vec2(2.15,-1.52))*vec2(.73,1.))-.57));
+      float distanceToPond=length(p-uPondCenter.xz);
+      float shade=smoothstep(1.035*uPondRadius,1.52*uPondRadius+.11,distanceToPond);
+      col*=1.-.45*shade*uFocusDim;
       float alpha=1.;
       ${outputColor}
     }`,
 })
 
 export class LivingRoom extends Group {
-  constructor() {
+  constructor(values=focusUniforms()) {
     super()
     this.name='Virtual room (hidden in passthrough)'
-    const floor=new Mesh(new PlaneGeometry(24,24).rotateX(-Math.PI/2),floorMaterial())
+    const floor=new Mesh(new PlaneGeometry(24,24).rotateX(-Math.PI/2),floorMaterial(values))
     floor.renderOrder=-2
     const b=new Parts()
     // Close the upper edge when looking up at an eye-level panel in VR.
@@ -110,6 +118,8 @@ export class LivingRoom extends Group {
         .102,h,.046,7,4,0,.79+.2*Math.cos(i),a,.12)
     }
     const furniture=toyMesh(b)
+    furniture.material.defines.ROOM_FOCUS=1
+    furniture.material.uniforms.uFocusDim=values.uFocusDim
     furniture.renderOrder=0
     this.add(floor,furniture)
   }

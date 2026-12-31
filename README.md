@@ -1,17 +1,19 @@
 # 星塘开洞 · Cosmic Pond MR
 
-**M3.5 试玩版**　[桌面单文件](dist/星塘开洞.html)　[图解与实拍](docs/M3_5_试玩手册.html)　[带声试玩](docs/captures/m35/preview.mp4)　[实拍图库](docs/captures/m35/index.html)　[Quest 3S 实测清单](docs/QUEST_3S_M3_5.md)　[标准交付验收单](docs/M3_5_ACCEPTANCE.md)
+**M3.6 本地试玩版**　[桌面单文件](dist/星塘开洞.html)　[图解与实拍](docs/M3_6_试玩手册.html)　[合成 XR 右眼实录](docs/captures/m36/xr-preview.mp4)　[桌面实录](docs/captures/m36/preview.mp4)　[实拍图库](docs/captures/m36/index.html)　[Quest 3S 实测清单](docs/QUEST_3S_M3_6.md)　[标准交付验收单](docs/M3_6_ACCEPTANCE.md)
 
 双击 `dist/星塘开洞.html` 可离线试玩。**继续旧档时，请用原设备、原浏览器和原地址。** 已有拉面池通行证的玩家按 P，再点 P2「前往」即可免费重访。
 
 ## 第一条鱼
 
-1. **按住左键拖动瞄准**，或移动鼠标后按住空格。看竿旁的弧形力表和糖果色虚线。力度会来回变化，星星到达想钓的位置时松开。力量过大时，浮标会从塘沿弹回。
-2. 浮标下沉出现 **BOOP!**，按空格扬竿。把鼠标移近右下角的摇轮，出现「握住转盘」后，按住左键以约每秒一圈的节奏顺时针转动。每四分之一圈都有棘轮声和闪光。也可以按住 A 辅助收线。
-3. 浅青色弯线代表轻松。变黄时放慢，快到红线时停摇，等线回到浅青色再收。**反转或向上滚动滚轮**能更快放松。按住 Shift 稳竿。
-4. 鱼甩到眼前，点击它或按 G 摘鱼。按 T 放进缸里，按 B 收进鱼篓。空手按 T 摆台，左边小电脑卖鱼，右边圆屏看鱼鉴。
+1. **按住鼠标左键拖动瞄准**，或移动鼠标后按住空格。看竿旁的力度弧和虚线。桌面蓄力单调增加，约 1.39 秒后停在满格，星星到位时松开。过猛时浮标会从塘沿弹回。
+2. 浮标下沉时按空格扬竿。把鼠标移近摇把，按住左键以约每秒一圈的节奏顺时针转动。每四分之一圈有一次棘轮声和微光。也可以按住 A 辅助收线。
+3. **白浪翻起、竿身深弯时放慢，水面平静时多收几圈。** 线变黄先停摇，反转或向上滚轮泄压更快。按住 Shift 稳竿。出竿后周围变暗，鱼塘仍然明亮。
+4. 收满时鱼自动跃出水面，悬在竿尖下方。点击或按 G 摘鱼。按 T 放进缸里，按 B 收进鱼篓。空手按 T 摆台，左边小电脑卖鱼，右边圆屏看鱼鉴。
 
-![从竿尖看糖果虚线和预计落点](docs/captures/m35/sim_sling_preview.png)
+[看发力和喘气](docs/captures/m36/index.html#sim_fight_pull)　[看自动起鱼](docs/captures/m36/index.html#synthetic_projection_breakwater)　[看聚焦前后](docs/captures/m36/index.html#desktop_space_focus_before)
+
+![竿尖悬着渔获，水面恢复平静](docs/captures/m36/sim_fish_catch.png)
 
 ## 下一站怎么去
 
@@ -33,15 +35,15 @@
 
 | 星塘 | 怎么钓 | 零件 |
 | --- | --- | --- |
-| [P1 蘑菇星湖](docs/captures/m35/sim_p1_reef.png) | 集齐 4 种还缺呆王鱼时，投进紫蘑菇旁的[星形金圈](docs/captures/m35/sim_king_clue.png)。拿到拉面池印章后，星湖渔获卖价加 10%。 | 软木浮标芯 |
-| [P2 拉面浓汤池](docs/captures/m35/sim_p2_ramen.png) | 装打结拉面团，趁蛋黄岛冒热泡投进金圈。上钩后马上收线，别等[巨筷合拢](docs/captures/m35/sim_p2_chopsticks.png)。 | 防烫弹簧圈 |
-| [P3 惊恐太阳芝士湾](docs/captures/m35/sim_p3_cheese.png) | 挂膨化芝士球，趁[太阳吸气](docs/captures/m35/sim_p3_warn.png)或尖叫时投向它下方。每 18 秒一轮，吸气预警 3 秒，尖叫 3 秒。尖叫时松开收线键、停摇，等太阳闭嘴再收。 | 静音软耳塞 |
-| [P4 失重水泡月球坑](docs/captures/m35/sim_p4_moon.png) | 等水球升起，瞄准[橙色金鱼所在的球](docs/captures/m35/sim_p4_target.png)。破泡后扬竿，瞄准逼近的粉色烤面包机点一下，或按 Q 弹开。 | 微型失重环 |
-| [P5 时光倒流复古池](docs/captures/m35/sim_p5_tape.png) | 装复古 5 号电池投进金圈。每 20 秒里有 8 秒倒放，松手或向上滚轮收线。让[发光鱼骨](docs/captures/m35/sim_p5_fossil.png)挂在眼前等倒放，等它[复活](docs/captures/m35/sim_p5_live.png)再摘。 | 倒转小发条 |
+| [P1 蘑菇星湖](docs/captures/m36/sim_p1_reef.png) | 集齐 4 种还缺呆王鱼时，投进紫蘑菇旁的[星形金圈](docs/captures/m36/sim_king_clue.png)。拿到拉面池印章后，星湖渔获卖价加 10%。 | 软木浮标芯 |
+| [P2 拉面浓汤池](docs/captures/m36/sim_p2_ramen.png) | 装打结拉面团，趁蛋黄岛冒热泡投进金圈。上钩后马上收线，别等[巨筷合拢](docs/captures/m36/sim_p2_chopsticks.png)。 | 防烫弹簧圈 |
+| [P3 惊恐太阳芝士湾](docs/captures/m36/sim_p3_cheese.png) | 挂膨化芝士球，趁[太阳吸气](docs/captures/m36/sim_p3_warn.png)或尖叫时投向它下方。每 18 秒一轮，吸气预警 3 秒，尖叫 3 秒。尖叫时松开收线键、停摇，等太阳闭嘴再收。 | 静音软耳塞 |
+| [P4 失重水泡月球坑](docs/captures/m36/sim_p4_moon.png) | 等水球升起，瞄准[橙色金鱼所在的球](docs/captures/m36/sim_p4_target.png)。破泡后扬竿，瞄准逼近的粉色烤面包机点一下，或按 Q 弹开。 | 微型失重环 |
+| [P5 时光倒流复古池](docs/captures/m36/sim_p5_tape.png) | 装复古 5 号电池投进金圈。每 20 秒里有 8 秒倒放，松手或向上滚轮收线。让[发光鱼骨](docs/captures/m36/sim_p5_fossil.png)挂在竿尖等倒放，等它[复活](docs/captures/m36/sim_p5_live.png)再摘。 | 倒转小发条 |
 
-![五枚零件和已签发航线](docs/captures/m35/voyage_five_parts.png)
+![五枚零件和已签发航线](docs/captures/m36/voyage_five_parts.png)
 
-每塘有 5 种本地鱼，全程还会遇见 [6 种奇物](docs/captures/m35/showcase_oddities.png)。手里抓着尖叫小黄鸡时再按 G 可以捏响它。把迷你钓鱼人收入鱼篓时，他会自己跳回洞里，手办仍保留在篓中。掌心迷你冠、巨无霸金冠和 5 种性格都能留下记录。按 J 或点右侧圆屏打开[宇宙鱼鉴](docs/captures/m35/desktop_dex.png)。切换 P1～P5 和奇物图标，查看双冠、词缀、最大重量和钓获次数。未发现的剪影下有一个线索。点亮的鱼可以点开看[重量纪录和啵啵机吐槽](docs/captures/m35/desktop_entry.png)。卖掉鱼后，发现记录仍然保留。
+每塘有 5 种本地鱼，全程还会遇见 [6 种奇物](docs/captures/m36/showcase_oddities.png)。手里抓着尖叫小黄鸡时再按 G 可以捏响它。把迷你钓鱼人收入鱼篓时，他会自己跳回洞里，手办仍保留在篓中。掌心迷你冠、巨无霸金冠和 5 种性格都能留下记录。按 J 或点右侧圆屏打开[宇宙鱼鉴](docs/captures/m36/desktop_dex.png)。切换 P1～P5 和奇物图标，查看双冠、词缀、最大重量和钓获次数。未发现的剪影下有一个线索。点亮的鱼可以点开看[重量纪录和啵啵机吐槽](docs/captures/m36/desktop_entry.png)。卖掉鱼后，发现记录仍然保留。
 
 ## 桌面操作
 
@@ -52,7 +54,7 @@
 | 抛竿 | 按住左键或空格，移动瞄准，松手出竿。也能按住黄色按钮蓄力。星星标出水面落点，金色光圈标出瞄准的水球。点右上角扬声器切换音效。 |
 | 扬竿与收线 | 浮标下沉时按空格、点击水面或上划。上钩后，按住空格、A 或屏幕按钮电动收线。滚轮向下收线、向上放线。在轮轴或画面中心顺时针画圈收线，反向画圈放线。 |
 | 控线 | 浅青线自然垂下，黄线提示「线绷紧了」，红线闪动时松手。反摇放线比停摇快 80%。P5 倒放时松手能拉近鱼，反摇更快。按住 Shift 稳竿。B 收回空钩。「装备改装」可选自动收线。自动模式会在尖叫和倒放时松线，别一直按着手动收线键。 |
-| 摘鱼与赏玩 | 收线末段按 F、向上轻划，或等自动提起。鱼挂在眼前后，点击或按 G 摘下。拖动旋转，滚轮缩放，左右键也能转。 |
+| 摘鱼与赏玩 | 收满立即破水，等鱼挂上竿尖后点击或按 G 摘下。拖动旋转，滚轮缩放，左右键也能转。 |
 | 存鱼 | 手中有鱼时点鱼缸或按 T 入缸，按 B 收入鱼篓。也可直接把悬鱼拖到缸口，拖到其他地方会进鱼篓。缸满 8 条后自动进篓。 |
 | 重新赏玩 | 点缸中的鱼，或点商店鱼卡左上角的缸图标取鱼。点篓图标可把这条鱼放进有空位的缸。还挂在钩上或捧在手中的鱼不在可售清单中。 |
 | 水族台 | 点「水族台」或按 D，在腰高处画小圈。空手时按 T 或点「移到面前」摆台。点「收起」隐藏，鱼仍保留。 |
@@ -75,16 +77,16 @@
 
 1. 电脑和头显接入同一可互通的局域网。Mac 双击 [start-dev.command](start-dev.command)，Windows 使用 [start-dev.cmd](start-dev.cmd)。保留终端窗口。
 2. 在头显浏览器打开终端打印的 **Quest 3S** HTTPS 根地址，点「进入 MR 开塘」。`?sim=1` 会强制桌面预览。自签开发证书是否允许沉浸访问取决于设备环境。
-3. 左扳机指地画圈。右扳机蓄力，右手轻轻后拉能加力，松开或短促前挥出竿。咬钩时轻抬右手。左手移入摇轮周围约 28 厘米，按住左扳机转圈。右 Grip 稳竿。也可按住 A 或下推右摇杆收线。
-4. 提竿后**左手靠近鱼，出现「捏住摘鱼」时按住左 Grip**。缸口松开就入缸，其他位置松开进鱼篓。轻按 X 摆台。左右手都可扣扳机或轻触小电脑、圆屏和展开的面板。指向终端时右手换手套，收起界面后移向开阔水面恢复钓竿。
-5. 收钩并安置渔获，关闭界面，左手离开轮轴和诱饵旋钮，横拨左摇杆换星。回中再拨一次去下一站。也可在商店通行证页指定目的地。详见 [Quest 3S 真机清单](docs/QUEST_3S_M3_5.md)。结束后在电脑终端按 Ctrl+C。
+3. 左扳机指地画圈。轻按 X 摆台。面向水面，按住右扳机向前挥竿，或慢慢后拉，等星星稳定再松手。咬钩时轻抬右手或扣一次右扳机。左手移入摇轮周围约 28 厘米，按住左扳机转圈。右 Grip 稳竿。也可按住 A 或下推右摇杆收线。
+4. 破水后把竿尖送到左手边。**左手靠近鱼身，感觉轻震后按住左 Grip 或左扳机**。缸口松开就入缸，其他位置松开进鱼篓。两手可以扣扳机或轻触小电脑、圆屏和展开的面板。右手空闲时靠近水族台就换手套，朝水面扣右扳机直接回竿。
+5. 收钩并安置渔获，关闭界面，左手离开轮轴和诱饵旋钮，横拨左摇杆换星。回中再拨一次去下一站。也可在商店通行证页指定目的地。详见 [Quest 3S 真机清单](docs/QUEST_3S_M3_6.md)。结束后在电脑终端按 Ctrl+C。
 
 ## 存档和范围
 
-- 游戏使用当前浏览器的 localStorage。星币、鱼种记录、装备、诱饵、水族箱、待摘鱼、鱼篓、收藏、悬赏、窝料和通行证均保存在本机。自动读取 M2、早期原型、M2.5 和 M3 存档，保留付费印章和旧鱼。旧版没有单独记录历史最小重量。鱼已售出或喂养造成历史不完整时，鱼鉴标为「已知最小」，无记录显示「—」。未复活的发光鱼骨刷新后仍在同一条线上，等到倒放即可。
+- 游戏使用当前浏览器的 localStorage。星币、鱼种记录、装备、诱饵、水族箱、待摘鱼、鱼篓、收藏、悬赏、窝料和通行证均保存在本机。自动读取 M2、早期原型、M2.5、M3 和 M3.5 存档，保留付费印章和旧鱼。M3.5 之前的版本没有单独记录历史最小重量。鱼已售出或喂养造成历史不完整时，鱼鉴标为「已知最小」，无记录显示「—」。未复活的发光鱼骨刷新后仍在同一条线上，等到倒放即可。
 - 不同设备、浏览器、协议、端口、域名及本地文件地址可能各用一份进度。鱼篓没有游戏内条数上限，仍受浏览器存储容量限制。禁用存储或写入失败时，进度只在本次页面内保留。
 - R 仅重置场景。要清空进度，需在桌面「装备改装」中先选「重置存档」，再选「确认清空」。只会删除本游戏的两项存档。关闭面板可取消。
-- [M3 已验收版](docs/milestones/M3/星塘开洞.html)、[M3 交付记录](docs/M3_ACCEPTANCE.md)、[M2.5 已验收版](docs/milestones/M2.5/星塘开洞.html)、[M2.5 交付记录](docs/M2_5_ACCEPTANCE.md)、[M2 交付记录](docs/M2_ACCEPTANCE.md) 和 [M0 + M1 交付记录](docs/M0_M1_ACCEPTANCE.md) 保留以便对比。本阶段止于 M3.5，等待 Quest 3S 真机验收。
+- [M3.5 留档](docs/milestones/M3.5/星塘开洞.html)、[M3.5 交付记录](docs/M3_5_ACCEPTANCE.md)、[M3 已验收版](docs/milestones/M3/星塘开洞.html)、[M3 交付记录](docs/M3_ACCEPTANCE.md)、[M2.5 已验收版](docs/milestones/M2.5/星塘开洞.html)、[M2.5 交付记录](docs/M2_5_ACCEPTANCE.md)、[M2 交付记录](docs/M2_ACCEPTANCE.md) 和 [M0 + M1 交付记录](docs/M0_M1_ACCEPTANCE.md) 保留以便对比。本阶段止于 M3.6 本地交付，Quest 3S 佩戴体验单独验收。
 
 ## 工程与复测
 
@@ -104,19 +106,20 @@ npm run test:play
 npm run test:voyage
 npm run test:stereo
 npm run test:audio
+node scripts/audio-startup.mjs
 npm run test:frames
 ```
 
-`npm run audit:feel` 测量 25 种本塘鱼在四档竿、两种收线方式、两种刷新率、使用或不使用稳线球时的圈数与时长，并测量 25 组过载黄线窗口。浏览器脚本使用本机 Chrome 或 Chromium，可用 `CHROME_PATH` 指定。每项使用独立临时浏览器和回环服务。`capture` 和合成双眼用例会用专用旧档复现五站机关，以及带双冠和锁定卡的六条鱼。`npm run bake:icons` 仅在鱼种模型变更后用于重烘图标，平时构建直接读取已生成的四张图集。`test:play` 和 `test:voyage` 均从空存档、零星币开始，使用游戏原有按键和鼠标。合成双眼使用桌面生成的头部和手柄姿态，音效脚本测量离线版的游戏总输出。`test:frames` 先在 P1 测首次音效、持续蓄力、钓鱼入缸、两台终端及连续翻页，再加载可购 P4 的 P3 存档，单独记录购票和连续换塘的浏览器帧间隔。请和截图、录屏及其他性能测试分开运行。头显上的帧率、手感和透视需要另行验证。
+`npm run audit:feel` 测量 25 种本塘鱼在四档竿、两种收线方式、两种刷新率、使用或不使用稳线球时的圈数与时长，并测量 25 组过载黄线窗口。另用固定种子检测 4,500 次带输入抖动的挥竿、350 组单摆和 5,000 组面板位置，结果在 [feel.json](docs/captures/m36/feel.json) 的 `tactile` 字段里。浏览器套件按上表顺序单独运行，避免同时占用显卡导致错过咬钩或摇轮采样。脚本使用本机 Chrome 或 Chromium，可用 `CHROME_PATH` 指定。每项使用独立临时浏览器和回环服务。`capture` 和合成双眼用例会用专用旧档复现五站机关，以及带双冠和锁定卡的六条鱼。`npm run bake:icons` 仅在鱼种模型变更后用于重烘图标，平时构建直接读取已生成的四张图集。`test:play` 和 `test:voyage` 均从空存档、零星币开始，使用游戏原有按键和鼠标。合成双眼使用桌面生成的头部和手柄姿态，音效脚本测量离线版的游戏总输出。另用 `node scripts/audio-startup.mjs` 启动三次独立浏览器，区分首次启动 Web Audio 和游戏其余点击处理的耗时。`test:frames` 先在 P1 测首次音效、持续蓄力、钓鱼入缸、两台终端及连续翻页，再加载可购 P4 的 P3 存档，单独记录购票和连续换塘的浏览器帧间隔。请和截图、录屏及其他性能测试分开运行。头显上的帧率、手感和透视需要另行验证。
 
-这台 Mac 可使用本地留档复测四个旧版。其他环境需把前两个参数替换为 M2 和中间原型的离线文件路径。
+这台 Mac 可使用本地留档复测四个正式旧版和过渡原型。其他环境需把前两个参数替换为 M2 和中间原型的离线文件路径。
 
 ```sh
-node scripts/migration-evidence.mjs ".local/m25-legacy-m2/dist/星塘开洞.html" ".local/m25-start/dist/星塘开洞.html" "docs/milestones/M2.5/星塘开洞.html" "docs/milestones/M3/星塘开洞.html"
+node scripts/migration-evidence.mjs ".local/m25-legacy-m2/dist/星塘开洞.html" ".local/m25-start/dist/星塘开洞.html" "docs/milestones/M2.5/星塘开洞.html" "docs/milestones/M3/星塘开洞.html" "docs/milestones/M3.5/星塘开洞.html"
 ```
 
-单测 M2 时可省略后三个参数。测试在旧版中实际钓鱼、卖鱼和入缸，M2.5 与 M3 还会攒钱签发 P2。之后用新版加载同一浏览器来源，逐项核对。
+只测 M2 可省略后四个参数。测试在旧版中实际钓鱼、卖鱼和入缸，M2.5、M3 和 M3.5 还会攒钱签发 P2。之后用新版加载同一浏览器来源，逐项核对。
 
-全部脚本和四版迁移跑完后，可用 `npm run audit:evidence` 交叉校验浏览器报告、构建摘要、原图完整性及手柄状态。生成的[交付索引](docs/captures/m35/manifest.json)含每张原图的尺寸和 SHA-256。
+全部脚本和五组迁移跑完后，可用 `npm run audit:evidence` 交叉校验浏览器报告、构建摘要、原图、手柄状态、两段录屏与封面。这项命令还会更新本地图库的 `gallery.js` 和试玩手册的 `movies.js`。生成的[交付索引](docs/captures/m36/manifest.json)含每张原图的尺寸和 SHA-256。若游戏构建变更，需要同步重录并更新 `recordings.json`，校验不会接受旧版录像。
 
-[项目指导](docs/README.md)　[交互施工单](docs/07_m35_feel_slingshot_dex_order.md)　[冻结清单](docs/M0_FREEZE_MANIFEST.md)　[手感测量](docs/captures/m35/feel.json)　[资源上界](docs/captures/m35/assets.json)　[五站实拍](docs/captures/m35/stations.json)　[桌面读数](docs/captures/m35/metrics.json)　[连续试玩](docs/captures/m35/endurance.json)　[五站账本](docs/captures/m35/voyage.json)　[合成双眼](docs/captures/m35/synthetic-stereo.json)　[音效峰值](docs/captures/m35/audio.json)　[旧版迁移](docs/captures/m35/migration.json)　[独立帧间隔](docs/captures/m35/frames.json)
+[项目指导](docs/README.md)　[交互施工单](docs/08_m36_tactile_physics_focus_order.md)　[冻结清单](docs/M0_FREEZE_MANIFEST.md)　[手感测量](docs/captures/m36/feel.json)　[资源上界](docs/captures/m36/assets.json)　[五站实拍](docs/captures/m36/stations.json)　[桌面读数](docs/captures/m36/metrics.json)　[连续试玩](docs/captures/m36/endurance.json)　[五站账本](docs/captures/m36/voyage.json)　[合成双眼](docs/captures/m36/synthetic-stereo.json)　[音效峰值](docs/captures/m36/audio.json)　[旧版迁移](docs/captures/m36/migration.json)　[独立帧间隔](docs/captures/m36/frames.json)

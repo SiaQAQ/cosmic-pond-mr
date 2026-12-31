@@ -1,0 +1,395 @@
+{
+  "browser": "159.0.8154.113",
+  "offlineSHA256": "99b61320147fb8dc58e62bc673ef5ffc8ca591130c6498a1df5e5951816102a9",
+  "runs": [
+    {
+      "name": "M2",
+      "beforeSHA256": "af2058ec11a517fa9dea3bc1d7dec836a95a6cb427b2d971b79ff3c5e4198f6f",
+      "coins": 8,
+      "catches": {
+        "dew_guppy": 1,
+        "orchid_octo": 1,
+        "mint_moon": 1
+      },
+      "tank": [
+        {
+          "instanceId": "mybnqv15-2",
+          "speciesId": "orchid_octo",
+          "weightKg": 0.78,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "pendingBefore": {
+        "instanceId": "mybnqv15-3",
+        "speciesId": "mint_moon",
+        "weightKg": 0.25,
+        "crown": "none",
+        "quirk": "none",
+        "caughtInPond": "shroomlight_reef"
+      },
+      "basketAfter": [
+        {
+          "instanceId": "mybnqv15-3",
+          "speciesId": "mint_moon",
+          "weightKg": 0.25,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "restoredBody": "dangling",
+      "oldFieldsPreserved": true,
+      "book": {
+        "schema": 1,
+        "smallestKg": {
+          "orchid_octo": 0.78,
+          "dew_guppy": 0.31,
+          "mint_moon": 0.25
+        },
+        "historical": []
+      },
+      "unusedPending": null,
+      "errors": []
+    },
+    {
+      "name": "prototype",
+      "beforeSHA256": "6083190fb315ea6acee48b330bbde2784417e910482347763035bd960788b58a",
+      "coins": 8,
+      "catches": {
+        "dew_guppy": 3
+      },
+      "tank": [
+        {
+          "instanceId": "mybnrhpb-2",
+          "speciesId": "dew_guppy",
+          "weightKg": 0.36,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "pendingBefore": {
+        "instanceId": "mybnrhpb-3",
+        "speciesId": "dew_guppy",
+        "weightKg": 0.22,
+        "crown": "none",
+        "quirk": "none",
+        "caughtInPond": "shroomlight_reef"
+      },
+      "basketAfter": [
+        {
+          "instanceId": "mybnrhpb-3",
+          "speciesId": "dew_guppy",
+          "weightKg": 0.22,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "restoredBody": "dangling",
+      "oldFieldsPreserved": true,
+      "book": {
+        "schema": 1,
+        "smallestKg": {
+          "dew_guppy": 0.22
+        },
+        "historical": [
+          "dew_guppy"
+        ]
+      },
+      "unusedPending": null,
+      "errors": []
+    },
+    {
+      "name": "M2.5",
+      "beforeSHA256": "43ba58fc37152e746aa8e87db12413a724a88faf4cdb2ba44d269ec48512e540",
+      "normalCatchesToStamp": 12,
+      "balanceBeforeTicket": 258,
+      "coins": 138,
+      "preserved": {
+        "schema": 1,
+        "basket": [
+          {
+            "instanceId": "mybns0tk-e",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.18,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          }
+        ],
+        "locked": [
+          "mybns0tk-e"
+        ],
+        "activeChum": null,
+        "unlockedPasses": [
+          "pass_p1",
+          "pass_p2"
+        ],
+        "ordersCompleted": 1,
+        "orderProgress": 1,
+        "stardust": 1,
+        "clueMisses": 0
+      },
+      "initialPonds": [
+        "shroomlight_reef"
+      ],
+      "loadedPonds": [
+        "shroomlight_reef",
+        "cosmic_ramen_bowl"
+      ],
+      "selectedPond": "cosmic_ramen_bowl",
+      "tank": [
+        {
+          "instanceId": "mybns0tk-d",
+          "speciesId": "dew_guppy",
+          "weightKg": 0.24,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "pendingBefore": {
+        "instanceId": "mybns0tk-f",
+        "speciesId": "dew_guppy",
+        "weightKg": 0.32,
+        "crown": "none",
+        "quirk": "none",
+        "caughtInPond": "shroomlight_reef"
+      },
+      "basketAfter": [
+        {
+          "instanceId": "mybns0tk-e",
+          "speciesId": "dew_guppy",
+          "weightKg": 0.18,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        },
+        {
+          "instanceId": "mybns0tk-f",
+          "speciesId": "dew_guppy",
+          "weightKg": 0.32,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "oldFieldsPreserved": true,
+      "oldVoyageChecked": false,
+      "oldBookChecked": false,
+      "unchangedBeforeInput": true,
+      "book": {
+        "schema": 1,
+        "smallestKg": {
+          "dew_guppy": 0.18,
+          "mint_moon": 0.61,
+          "comet_loach": 0.88,
+          "orchid_octo": 0.89,
+          "crooked_king": 2.01
+        },
+        "historical": [
+          "dew_guppy",
+          "mint_moon",
+          "comet_loach"
+        ]
+      },
+      "secondCharge": 0,
+      "errors": []
+    },
+    {
+      "name": "M3",
+      "beforeSHA256": "dd1fc8d7a573e77ab7d8c651deb3e600636d89ca465254ae731e68f7c0157b02",
+      "normalCatchesToStamp": 6,
+      "balanceBeforeTicket": 168,
+      "coins": 48,
+      "preserved": {
+        "schema": 1,
+        "basket": [
+          {
+            "instanceId": "mybnuqne-8",
+            "speciesId": "orchid_octo",
+            "weightKg": 1.02,
+            "crown": "none",
+            "quirk": "static_fuzzy",
+            "caughtInPond": "shroomlight_reef"
+          }
+        ],
+        "locked": [
+          "mybnuqne-8"
+        ],
+        "activeChum": null,
+        "unlockedPasses": [
+          "pass_p1",
+          "pass_p2"
+        ],
+        "ordersCompleted": 1,
+        "orderProgress": 0,
+        "stardust": 1,
+        "clueMisses": 0
+      },
+      "initialPonds": [
+        "shroomlight_reef",
+        "cosmic_ramen_bowl"
+      ],
+      "loadedPonds": [
+        "shroomlight_reef",
+        "cosmic_ramen_bowl"
+      ],
+      "selectedPond": "cosmic_ramen_bowl",
+      "tank": [
+        {
+          "instanceId": "mybnuqne-7",
+          "speciesId": "mint_moon",
+          "weightKg": 0.62,
+          "crown": "giant_gold",
+          "quirk": "just_woke_up",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "pendingBefore": {
+        "instanceId": "mybnuqne-9",
+        "speciesId": "comet_loach",
+        "weightKg": 0.43,
+        "crown": "mini_gold",
+        "quirk": "none",
+        "caughtInPond": "shroomlight_reef"
+      },
+      "basketAfter": [
+        {
+          "instanceId": "mybnuqne-8",
+          "speciesId": "orchid_octo",
+          "weightKg": 1.02,
+          "crown": "none",
+          "quirk": "static_fuzzy",
+          "caughtInPond": "shroomlight_reef"
+        },
+        {
+          "instanceId": "mybnuqne-9",
+          "speciesId": "comet_loach",
+          "weightKg": 0.43,
+          "crown": "mini_gold",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "oldFieldsPreserved": true,
+      "oldVoyageChecked": true,
+      "oldBookChecked": false,
+      "unchangedBeforeInput": true,
+      "book": {
+        "schema": 1,
+        "smallestKg": {
+          "mint_moon": 0.62,
+          "orchid_octo": 1.02,
+          "dew_guppy": 0.4,
+          "comet_loach": 0.43,
+          "crooked_king": 2.05
+        },
+        "historical": [
+          "dew_guppy",
+          "mint_moon"
+        ]
+      },
+      "secondCharge": 0,
+      "errors": []
+    },
+    {
+      "name": "M3.5",
+      "beforeSHA256": "9abc9b8a60ebc96e7d65ad8c1426476605f92b1baec1a5f7ccfd3990b85521df",
+      "normalCatchesToStamp": 9,
+      "balanceBeforeTicket": 226,
+      "coins": 106,
+      "preserved": {
+        "schema": 1,
+        "basket": [
+          {
+            "instanceId": "mybnwdvn-b",
+            "speciesId": "dew_guppy",
+            "weightKg": 0.39,
+            "crown": "none",
+            "quirk": "none",
+            "caughtInPond": "shroomlight_reef"
+          }
+        ],
+        "locked": [
+          "mybnwdvn-b"
+        ],
+        "activeChum": null,
+        "unlockedPasses": [
+          "pass_p1",
+          "pass_p2"
+        ],
+        "ordersCompleted": 0,
+        "orderProgress": 1,
+        "stardust": 0,
+        "clueMisses": 0
+      },
+      "initialPonds": [
+        "shroomlight_reef",
+        "cosmic_ramen_bowl"
+      ],
+      "loadedPonds": [
+        "shroomlight_reef",
+        "cosmic_ramen_bowl"
+      ],
+      "selectedPond": "cosmic_ramen_bowl",
+      "tank": [
+        {
+          "instanceId": "mybnwdvn-a",
+          "speciesId": "dew_guppy",
+          "weightKg": 0.38,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "pendingBefore": {
+        "instanceId": "mybnwdvn-c",
+        "speciesId": "lonely_sock",
+        "weightKg": 0.08,
+        "crown": "none",
+        "quirk": "none",
+        "caughtInPond": "shroomlight_reef"
+      },
+      "basketAfter": [
+        {
+          "instanceId": "mybnwdvn-b",
+          "speciesId": "dew_guppy",
+          "weightKg": 0.39,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        },
+        {
+          "instanceId": "mybnwdvn-c",
+          "speciesId": "lonely_sock",
+          "weightKg": 0.08,
+          "crown": "none",
+          "quirk": "none",
+          "caughtInPond": "shroomlight_reef"
+        }
+      ],
+      "oldFieldsPreserved": true,
+      "oldVoyageChecked": true,
+      "oldBookChecked": true,
+      "unchangedBeforeInput": true,
+      "book": {
+        "schema": 1,
+        "smallestKg": {
+          "mint_moon": 0.42,
+          "comet_loach": 0.66,
+          "dew_guppy": 0.25,
+          "orchid_octo": 0.79,
+          "lonely_sock": 0.06,
+          "crooked_king": 2.04
+        },
+        "historical": []
+      },
+      "secondCharge": 0,
+      "errors": []
+    }
+  ]
+}

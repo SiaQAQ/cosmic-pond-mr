@@ -62,7 +62,9 @@ try {
   const ui=new SpatialUI(game)
   game.body.use(FISH_CATALOG_SUMMARY.reduce((a,b)=>ProceduralToyFishBuilder(a).index.count>ProceduralToyFishBuilder(b).index.count?a:b))
   const play=[pond,desk,guide,left,right,game.world,ui]
-  const room=new LivingRoom()
+  const room=new LivingRoom(draw.focus.uniforms)
+  assert.deepEqual(stats(draw.focus.curtain),{calls:1,triangles:2})
+  assert.equal(draw.focus.curtain.material.uniforms.uFocusDim,draw.focus.uniforms.uFocusDim)
   assert.equal(stats(room).calls,2,'one floor and one furnished room with ceiling')
   assert.equal(stats(game.market.mesh).calls,1,'market and dex must share one quad')
   const sheet=game.market.mesh.material.uniforms.uSheet.value.image
@@ -108,7 +110,7 @@ try {
     game.actors.setWorld(world)
     assert.equal(pond.reef.worldId,world)
     check(stage+' pond incl. actors and full school',stats(pond,game.actors).triangles,16000)
-    for(const [name,models] of [['MR',play],['VR fallback',[...play,room]]]){
+    for(const [name,models] of [['MR',[...play,draw.focus.curtain]],['VR fallback',[...play,room]]]){
       const {triangles,calls}=stats(...models)
       check(stage+' '+name+' stereo calls',calls*2,name==='MR'?M35_LIMITS.mr:M35_LIMITS.vr)
       check(stage+' '+name+' stereo triangles',triangles*2,B.MR_MAX_TRIANGLES)
@@ -121,7 +123,7 @@ try {
   const pkg=JSON.parse(await readFile('package.json','utf8'))
   assert.deepEqual(Object.keys(pkg.dependencies),['three'])
   const offlineSHA256=createHash('sha256').update(await readFile('dist/星塘开洞.html')).digest('hex')
-  await mkdir('docs/captures/m35',{recursive:true})
+  await mkdir('docs/captures/m36',{recursive:true})
   const report={offlineSHA256,limits:M35_LIMITS,measurements}
-  await writeFile('docs/captures/m35/assets.json',JSON.stringify(report,null,2)+'\n')
+  await writeFile('docs/captures/m36/assets.json',JSON.stringify(report,null,2)+'\n')
 } finally { await vite.close() }

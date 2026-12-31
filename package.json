@@ -10,7 +10,7 @@
     "test": "vitest run",
     "build": "vite build && node scripts/offline.mjs",
     "bake:icons": "node scripts/bake-icons.mjs",
-    "audit:evidence": "node scripts/check-m35.mjs",
+    "audit:evidence": "node scripts/check-m36.mjs",
     "audit:feel": "node scripts/audit-feel.mjs",
     "audit:assets": "node scripts/audit-assets.mjs",
     "capture": "node scripts/capture.mjs",

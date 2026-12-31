@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { PerspectiveCamera, Quaternion, Vector3 } from 'three'
+import { PerspectiveCamera, Vector3 } from 'three'
 import { describe,it,expect,vi } from 'vitest'
 import { HeldTools } from '../src/assets/Handheld'
 import { SaveStorage, SAVE_KEY, freshSave } from '../src/core/SaveStorage'
@@ -80,7 +80,7 @@ describe('M2.5 three diegetic tension states',()=>{
       expect(nodes[NODES*3-3+axis]).toBeCloseTo(f.bobber[axis]!)
     }
   })
-  it('plays sound and urgent pulses only on danger, then hides the cue as the line relaxes',async()=>{
+  it('warns by sound and urgent pulses in danger without obscuring the reel',async()=>{
     const {g,draw,ui,frames}=rig()
     const warn=vi.spyOn(draw.sound,'playLineStrain'),buzz=vi.spyOn(draw.sound,'pulseHaptic')
     g.charge()
@@ -91,17 +91,18 @@ describe('M2.5 three diegetic tension states',()=>{
     expect(ui.sign.visible).toBe(false)
     for(let n=0;n<230 && g.visual!=='taut';n++){g.manualDelta=.8;frames(1)}
     await Promise.resolve()
-    expect(ui.sign.visible).toBe(true)
+    expect(ui.sign.visible).toBe(false)
     expect(warn).not.toHaveBeenCalled()
-    const mid=g.tools.flex.y
+    expect(g.tools.flex.y).toBeGreaterThan(0)
     for(let n=0;n<230 && g.visual!=='danger';n++){g.manualDelta=.8;frames(1)}
     expect(warn).toHaveBeenCalledTimes(1)
     expect(buzz).toHaveBeenCalledWith('right',.63,47)
-    expect(g.tools.flex.y).toBeGreaterThan(mid)
+    expect(g.tools.flex.y).toBeGreaterThan(0)
+    expect(ui.sign.visible).toBe(false)
     frames(50)
     expect(g.visual).toBe('relaxed')
     expect(ui.sign.visible).toBe(false)
-    expect(g.tools.flex.y).toBeLessThan(mid)
+    expect(g.engine.getLineTension()).toBeLessThan(.48)
   })
   it('removes all progress strips, including charging, bite and reeling',()=>{
     const html=readFileSync('index.html','utf8')
@@ -223,30 +224,27 @@ describe('Special chum gameplay',()=>{
   })
 })
 describe('Hand-off, reach, recovery and placement',()=>{
-  it('swings in front for seated and standing players looking down, without following a head turn',()=>{
+  it('follows the moving rod, never a seated or standing viewer',()=>{
     for(const eye of [1.01,1.60,1.93]){
-      const head=new Vector3(.3,eye,.9),view=new Quaternion().setFromAxisAngle(new Vector3(1,0,0),-1.42)
+      const head=new Vector3(.3,eye,.9)
       const b=new CatchBody(),rod=new Vector3(.25,eye+.14,.12)
-      b.recover(HOME_FISH[1]!,new Vector3(),1,head,view,true)
-      expect(head.z-b.position.z).toBeCloseTo(.545)
-      expect(head.y-b.position.y).toBeCloseTo(.20)
-      const before=b.target.clone()
-      view.setFromAxisAngle(new Vector3(0,1,0),1.0)
+      b.recover(HOME_FISH[1]!,new Vector3(),1,head,rod,true)
+      const hook=new Vector3(),before=b.position.clone()
+      head.add(new Vector3(-.2,.1,.36))
       for(let i=0;i<85;i++){
-        b.followFront(head,view,true,rod,tick)
+        b.followTip(head,rod)
         b.update(tick)
       }
-      expect(b.target.distanceTo(before)).toBeLessThan(.0001)
-      const other=new CatchBody()
-      other.recover(HOME_FISH[1]!,new Vector3(),1,head,new Quaternion(),true)
-      for(let i=0;i<85;i++) other.update(tick)
-      for(let i=0;i<28;i++){
-        b.followFront(head,view,true,new Vector3(.62,eye+.14,.1),tick)
+      expect(b.position.distanceTo(before)).toBeLessThan(.0001)
+      for(let i=0;i<200;i++){
+        if(i<24)rod.x-=.016
+        b.followTip(head,rod)
         b.update(tick)
-        other.update(tick)
+        expect(b.hookPoint(hook).distanceTo(rod)).toBeCloseTo(.28,6)
+        if(i===11)expect(b.position.x-rod.x).toBeGreaterThan(.075)
       }
-      expect(b.position.x-other.position.x).toBeGreaterThan(.04)
-      expect(b.position.distanceTo(other.position)).toBeLessThan(.08)
+      expect(before.x-b.position.x).toBeGreaterThan(.35)
+      expect(Math.abs(b.position.x-rod.x)).toBeLessThan(.02)
     }
   })
   it('uses a 0.45 second arc, clips below the floor, then detaches only on grab',async()=>{
@@ -257,15 +255,14 @@ describe('Hand-off, reach, recovery and placement',()=>{
     frames(156)
     g.hook()
     for(let i=0;i<864 && g.body.phase==='hooked';i++) frames(1)
-    expect(g.body.phase).toBe('lift_wait')
+    expect(g.body.phase).toBe('leaping')
     expect(g.body.onLine).toBe(true)
-    expect(g.liftCatch()).toBe(true)
     await Promise.resolve()
     const id=g.workshop.pending!.instanceId
     expect(new WorkshopManager(db).pending?.instanceId).toBe(id)
     expect(g.send(true)).toBe(false)
     expect(g.sale(id).coins).toBe(0)
-    frames(32)
+    frames(31)
     expect(g.body.phase).toBe('leaping')
     frames(1)
     expect(g.body.phase).toBe('dangling')

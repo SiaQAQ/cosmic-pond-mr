@@ -45,10 +45,13 @@ describe('M3.5 collection and migration',()=>{
     expect(Object.values(CHUM).map(f=>[f.name,f.price])).toEqual([['快咬粉',25],['稳线球',35],['大鱼粮',50],['闪光屑',70]])
     expect(Object.values(FOOD_TAGS).map(t=>t[1])).toEqual(['÷2','防断','大金↑','×1.6'])
   })
-  it.each(['M2','M2.5','M3'])('upgrades %s in memory before first write, retaining original instances, stamps and economy',version=>{
-    const f=freshSave(),old=version==='M2',m3=version==='M3'
+  it.each(['M2','M2.5','M3','M3.5'])('reads %s in memory before first write, retaining original instances, stamps and economy',version=>{
+    const f=freshSave(),old=version==='M2',m35=version==='M3.5',m3=version==='M3'||m35
     const a=sample('t-01',2.24),b=sample('t-02',.48),c=sample('held',.58),d=sample('b-91',.22)
-    const legacy={...f,dex:undefined,starCoins:613,rodTier:2,tunerTier:3,
+    // The lightest fish was sold before M3.6. A scan of the remaining
+    // residents and basket cannot reconstruct the M3.5 record.
+    const dex=m35?{schema:1,smallestKg:{dew_guppy:.12},historical:[]}:undefined
+    const legacy={...f,dex,starCoins:613,rodTier:2,tunerTier:3,
       aquariumFishSpecies:[a.speciesId,b.speciesId],equippedBait:'cheese_puff',
       m2:{tank:[a,b],pending:c,fedIds:{'t-01':1},baits:['gummy_worm','cheese_puff'],foodBuffs:{frenzy:2,legend:0,oddity:1}},
       bestCatchBySpecies:{dew_guppy:a},dexCatchCounts:{dew_guppy:14},
@@ -63,9 +66,10 @@ describe('M3.5 collection and migration',()=>{
     expect(w.pending).toEqual(c)
     if(!old)expect(w.shop).toEqual(legacy.shop)
     if(m3)expect(w.state.voyage).toEqual(legacy.voyage)
+    if(m35)expect(w.state).toEqual(legacy)
     expect(mem.get(SAVE_KEY)).toBe(JSON.stringify(legacy))
     expect(bookEntry(w.state,HOME_FISH[0]!)).toMatchObject({found:true,count:14,max:'2.24 kg',
-      min:old?'0.48 kg':'0.22 kg',minLabel:'已知最小',giant:true,mini:true})
+      min:old?'0.48 kg':m35?'0.12 kg':'0.22 kg',minLabel:m35?'最小':'已知最小',giant:true,mini:true})
     w.setComfort(true)
     expect(mem.get(SAVE_KEY+'.previous')).toBe(JSON.stringify(legacy))
     expect(restore().state).toEqual(w.state)

@@ -13,7 +13,8 @@ import {
   BAITS, HOME, STAGE_BY_ID, SPECIAL_FOODS, SPECIES, baitNumber,
   tensionLevel, tensionState, lineShake, type FoodId,
 } from './Angling'
-import { castSight } from './Slingshot'
+import { castSight,swingSight } from './Slingshot'
+import type {CastStyle} from '../types/contracts-m36'
 import { FishingLoopEngine, FLICK_SPEED, type Point } from './FishingLoopEngine'
 import { CatchBody } from './CatchBody'
 import { WorkshopManager, type Purchase, type Track } from './WorkshopManager'
@@ -69,6 +70,10 @@ export class FishingSession {
   private readonly waveTarget=new Vector3()
   private waveTime=1
   private squeakCooldown=0
+  castStyle:CastStyle='aim'
+  swingSpeed=0
+  private swingPower=0
+  private readonly swingHeading=new Vector3()
   private readonly aimOrigin=new Vector3()
   private readonly aimDirection=new Vector3()
   private aimed=-1
@@ -121,11 +126,15 @@ export class FishingSession {
   private tankTime=0
   private lift=0
   private whipTime=0
-  private assistTime=0
+  private landingTail=0
+  private dragBeat=0
+  private foamBeat=0
+  private beats=0
+  sprayCount=0
+  toasterAim=false
+  private stickTravel=false
   private highPose=.26
-  private liftQueued=false
   private lastStrainLevel:0|1|2|3=0
-  private shot=false
   private gripRequested=false
   private earlyGrab=false
   private wasNear=false
@@ -310,15 +319,20 @@ export class FishingSession {
     const state=this.draw.pond.getState()!
     this.engine.handBack()
     this.engine.fish=fish
-    this.body.recover(fish,this.point.fromArray(state.center),state.radius,this.camera.position,this.camera.quaternion,this.xr)
-    this.body.use(fish,scaleFor(pending),pending.quirk,this.workshop.sleepingBone)
+    this.tools.restoreRod()
+    this.highPose=this.xr?this.tools.presentationPitch():.222
+    this.tools.lift=this.lift=this.highPose
+    this.tools.resolveRod()
+    this.body.recover(fish,this.point.fromArray(state.center),state.radius,this.camera.position,this.tools.tip,this.xr,
+      scaleFor(pending),pending.quirk,this.workshop.sleepingBone)
     const part=fish.grantsKeyPart
     this.newPart=part&&!this.workshop.state.keyPartsCollected.includes(part)?part:0
-    this.highPose=this.xr?this.tools.presentationPitch(this.camera.position.y+.105):.222
     this.presentation='on_hook_swinging'
     this.say(this.body.fossil?'等到倒放，鱼骨就能复活！':'这条鱼还挂在面前等你抓呢！','hello',false,true)
   }
-  recenter(xr:boolean){
+  get focusDim(){return this.draw.focus.dim}
+  recenter(xr:boolean,passthrough=xr&&(!this.xr||this.draw.focus.passthrough)){
+    this.draw.focus.reset(passthrough)
     this.xr=xr
     this.rightOver=this.tools.handMode=false
     this.pointingHand=null
@@ -327,8 +341,8 @@ export class FishingSession {
     this.dragging=false
     this.presentation=null
     this.hover=-1
-    this.whipTime=this.assistTime=0
-    this.liftQueued=false
+    this.whipTime=this.landingTail=0
+    this.toasterAim=this.stickTravel=false
     this.clearInput()
     this.engine.cancel()
     this.rules.reset(this.workshop.state.selectedPond)
@@ -400,7 +414,10 @@ export class FishingSession {
     this.hasRay=false
     this.tone=0
     this.rimWarning=false
-    const charging=this.engine.chargeCast()
+    this.castStyle='aim'
+    this.swingPower=this.swingSpeed=0
+    this.swingHeading.setScalar(0)
+    const charging=this.engine.chargeCast(this.xr)
     this.change()
     return charging
   }
@@ -410,17 +427,27 @@ export class FishingSession {
     this.aimOrigin.copy(origin)
     this.aimDirection.copy(direction)
   }
+  swing(heading:Vector3,speed:number,power:number){
+    this.castStyle='swing'
+    this.swingHeading.copy(heading)
+    this.swingSpeed=speed
+    this.swingPower=power
+  }
+  private get launchPower(){
+    return this.castStyle==='swing'?this.swingPower:this.engine.charge
+  }
   private sight(){
     const f=this.engine,p=this.draw.pond.position,q=this.rules
     f.setPond(p.x,p.y,p.z,this.draw.pond.scale.x,q.worldId)
     assign(this.origin,this.tools.tip)
-    if(this.hasRay)castSight(this.target,f.pond,f.radius,this.aimOrigin,this.aimDirection,q.worldId===MOON,f.charge)
+    if(this.castStyle==='swing')swingSight(this.target,f.pond,f.radius,this.tools.right.position,this.swingHeading,this.swingPower)
+    else if(this.hasRay)castSight(this.target,f.pond,f.radius,this.aimOrigin,this.aimDirection,q.worldId===MOON,f.charge)
     else assign(this.target,p)
   }
   private preview(dt:number,time:number){
     this.sight()
-    const f=this.engine,q=this.rules,s=f.flight,fx=this.fx,power=f.charge
-    s.solve(this.origin,this.target,f.pond,f.radius,power,q.worldId===MOON?q.orbs:undefined)
+    const f=this.engine,q=this.rules,s=f.flight,fx=this.fx,power=this.launchPower
+    s.solve(this.origin,this.target,f.pond,f.radius,power,q.worldId===MOON?q.orbs:undefined,this.castStyle==='swing')
     if(s.orb!==this.aimed || this.rimWarning!==s.rim){
       this.aimed=s.orb
       this.rimWarning=s.rim
@@ -432,7 +459,7 @@ export class FishingSession {
       this.draw.sound.playCharge(power)
       this.tone=.14
     }
-    const p=this.arcPoint,h=this.tools.hub,c=this.camera
+    const p=this.arcPoint,c=this.camera
     this.side.set(1,0,0).applyQuaternion(c.quaternion)
     this.screenUp.set(0,1,0).applyQuaternion(c.quaternion)
     const n=19
@@ -458,8 +485,8 @@ export class FishingSession {
       fx.mote(x,y+.018,z,.079,11,0xffce44,1,time)
       if(s.rim)fx.mote(s.edge[0],s.edge[1],s.edge[2],.162+.046*pulse,8,0xff8a66,1)
     }
-    this.point.copy(h).addScaledVector(this.side,-.008).addScaledVector(this.screenUp,.006)
-    fx.mote(this.point.x,this.point.y,this.point.z,this.xr?.213:.195,14,s.rim?0xff8866:0x55ffce,1,power)
+    this.point.lerpVectors(this.tools.hub,this.tools.tip,.51).addScaledVector(this.side,.056)
+    fx.mote(this.point.x,this.point.y,this.point.z,this.xr?.109:.135,14,s.rim?0xff8866:0x55ffce,1,power)
   }
   cast(origin?:Vector3,dir?:Vector3){
     const f=this.engine
@@ -471,7 +498,7 @@ export class FishingSession {
     this.sight()
     const q=this.rules
     f.chum=this.workshop.shop.activeChum?.id
-    f.castLine(this.origin,this.target,q.worldId,f.charge,q,q.orbs)
+    f.castLine(this.origin,this.target,q.worldId,this.launchPower,q,q.orbs,this.castStyle==='swing')
     if(f.orbIndex>=0)q.orbs[f.orbIndex]!.held=true
     this.workshop.consumeCast()
     this.draw.sound.playCastWhistle()
@@ -483,16 +510,17 @@ export class FishingSession {
     const f=this.engine
     if(!f.trySetHook(speed)) return false
     this.silence()
-    this.liftQueued=false
     this.lastStrainLevel=tensionLevel(f.getLineTension())
     if(f.orbIndex<0) this.draw.pond.reef.hideHooked(f.fish.id)
     if(this.body.phase!=='hooked') this.body.hook(f,this.camera.position)
     this.draw.sound.playHook()
     this.point.fromArray(f.bobber)
-    this.fx.say('YOINK!',this.point,.405)
+
     this.fx.burst(this.point,true,9,.78)
     this.ripple()
-    this.ticks=this.pulse=this.ratchets=this.unwindCue=this.windCue=0
+    this.ticks=this.ratchets=this.unwindCue=this.windCue=this.foamBeat=this.dragBeat=this.beats=0
+    this.wasPulling=true
+    this.pulse=.084
     this.lift=.21
     this.change()
     return true
@@ -527,15 +555,15 @@ export class FishingSession {
         this.fx.burst(this.point,true,23,1.31)
       }else this.ripple()
       this.fx.burst(this.point)
-      this.fx.say(f.orbIndex>=0?'POP!':'SPLASH!',this.point,.337)
+
       audio.playSplash()
     }else if(phase==='bite_window'){
       this.ripple()
-      this.fx.say('BOOP!',this.point,.394)
+
       audio.playBiteAlert()
       this.draw.desk.bot.emote('bite')
     }else if(phase==='line_snapped' || (phase==='idle' && f.missed)){
-      this.fx.say('?!',this.point)
+      if(!this.xr)this.fx.say('?!',this.point)
       if(!f.stolen)this.draw.pond.reef.hideHooked(null)
       if(f.stolen){
         this.body.snatch(f,this.rules.ramenChopstickThreat)
@@ -547,8 +575,33 @@ export class FishingSession {
     }
     this.change()
   }
+  /** All wake sprites are immediate instances in the existing FX batch.
+   * The first rest frame has no residual white water or spray. */
+  private thrash(dt:number){
+    const f=this.engine,t=f.phaseTime,p=f.bobber,air=f.orbIndex>=0
+    const x=p[0],y=air?p[1]-.05:f.pond[1]+.015,z=p[2]
+    this.foamBeat-=dt
+    if(!air && this.foamBeat<=0){
+      this.foamBeat=.196
+      this.ripple()
+    }
+    for(let i=0;i<3;i++){
+      const u=(t*2.7+i/3)%1
+      this.fx.mote(x-.074*u*Math.sin(10.4*t),y+u*.002,z,.13+u*.55,i===2?9:16,
+        i===2?0xffffff:0x86e7fc,(1-u)*.98)
+    }
+    for(let i=0;i<15;i++){
+      const u=(t*(2.45+.21*(i%4))+i*.618)%1, a=i*2.4+t*.81
+      const r=(.04+u*(.155+.04*(i%3)))*(air?.69:1)
+      const h=(.085+(i%5)*.032)*4*u*(1-u)
+      this.fx.mote(x+Math.cos(a)*r,y+h,z+Math.sin(a)*r,.026+.024*(1-u),
+        i%3?10:12,i%3?0xedffff:0xffffff,Math.min(1,(1-u)*5),-.72*Math.cos(a))
+    }
+    this.sprayCount=18
+  }
   private fightFeedback(dt:number){
     const f=this.engine, sound=this.draw.sound
+    this.sprayCount=0
     if(this.body.phase==='hooked') this.body.track(f,this.camera.position)
     if(f.getPhase()!=='reeling_fight') return
     const tension=f.getLineTension(), lvl=tensionLevel(tension)
@@ -567,6 +620,10 @@ export class FishingSession {
       this.windCue=.15
     }
     if(this.priorReel!==this.reelState || this.wasPulling!==f.struggling){
+      if(this.wasPulling!==f.struggling){
+        this.pulse=this.dragBeat=this.foamBeat=this.beats=0
+        if(!f.struggling && f.orbIndex<0)this.draw.pond.reef.settleWake()
+      }
       this.wasPulling=f.struggling
       this.priorReel=this.reelState
       this.change()
@@ -581,11 +638,16 @@ export class FishingSession {
       else sound.playReelClick(Math.min(1,f.reelSpeed*.74))
       if(t.reelLocked) sound.pulseHaptic('left',f.payingOut?.066:this.ratchets%4?.125:.21,this.ratchets%4?25:38)
     }
-    if(t.cranking||t.reelFlash>0 || f.payingOut){
-      const size=(.134+.045*t.reelFlash)*t.spoolScale
-      const color=f.payingOut?0x73ddff:t.reelLocked?0xffba57:0x7affdc
-      this.fx.mote(t.hub.x,t.hub.y,t.hub.z,size,8,color,t.reelLocked?1:.76)
-      if(t.reelFlash>0) this.fx.mote(t.hub.x,t.hub.y,t.hub.z,size*1.36,8,color,t.reelFlash)
+    if(t.reelFlash>0){
+      const h=t.handle
+      this.fx.mote(h.x,h.y,h.z,.028+.018*t.reelFlash,11,f.payingOut?0x73ddff:0xffe6a2,t.reelFlash*.74)
+    }
+    if(f.struggling){
+      this.thrash(dt)
+      if((this.dragBeat-=dt)<=0){
+        this.dragBeat=.227
+        sound.playPull(tension)
+      }
     }
     if(lvl!==this.lastStrainLevel){
       this.lastStrainLevel=lvl
@@ -597,47 +659,60 @@ export class FishingSession {
       this.warning=.53
       sound.playLineStrain()
     }
-    if(this.pulse<=0 && lvl>=2){
-      this.pulse=lvl===3?.094:.127
-      sound.pulseHaptic('right',lvl===3?.63:.11+(tension-.48)*.72,lvl===3?47:112)
+    if(this.pulse<=0 && (f.struggling||lvl>=2)){
+      this.pulse=lvl===3?.094:f.struggling?.124:.24
+      const accent=(this.beats++%3===0)?.13:0
+      sound.pulseHaptic('right',lvl===3?.63:f.struggling?.245+accent+.18*tension:.085,lvl===3?47:f.struggling?76:38)
+    }
+  }
+  /** A short, tapered wake samples only the part of the actual parabola
+   * the float has already traversed. It shares the splash instance batch. */
+  private flightTrail(){
+    const f=this.engine,p=this.arcPoint
+    const u=f.flightFraction
+    for(let i=1;i<=8;i++){
+      const t=u-.027*i
+      if(t<=0)break
+      f.flight.sample(p,t)
+      this.fx.mote(p[0],p[1]-.038,p[2],.042-.0025*i,i%4?10:11,i%4?0x99ffed:0xffe388,1-i*.104)
+    }
+  }
+  private breakingWater(){
+    const f=this.engine,v=f.bobber,u=this.body.time/.42
+    if(u>=1||f.orbIndex>=0)return
+    const x=v[0],y=f.pond[1]+.018,z=v[2]
+    this.fx.mote(x,y,z,.22+u*.88,16,0x88f4ff,1-u*u)
+    this.fx.mote(x,y+.008,z,.17+u*.64,16,0xffffff,1-u*u)
+    for(let i=0;i<14;i++){
+      const a=i*2.4,r=.065+u*(.21+.047*(i%4))
+      const h=(.13+(i%5)*.064)*4*u*(1-u)
+      this.fx.mote(x+r*Math.cos(a),y+h,z+r*Math.sin(a),(.115-.052*u)*(i%3?.83:1),
+        i%3?10:12,0xc0fbff,Math.min(1,(1-u)*3),-Math.cos(a)*.78)
     }
   }
   private pop(record:CaughtFishInstance){
     this.caught=record
-    const part=this.engine.fish.grantsKeyPart
+    const f=this.engine,sound=this.draw.sound,part=f.fish.grantsKeyPart
     this.newPart=part&&!this.workshop.state.keyPartsCollected.includes(part)?part:0
     this.presentation='presenting_on_hook'
-    this.body.restOnHook(this.engine,this.camera.position)
     this.clearInput()
-    this.shot=false
-    this.assistTime=0
-    if(!this.xr && this.liftQueued) this.liftCatch()
-    if(this.xr) this.draw.sound.pulseHaptic('right',.25,44)
-  }
-  liftCatch(){
-    if(!this.xr && this.engine.getPhase()==='reeling_fight' && this.engine.progress>=.8){
-      this.liftQueued=true
-      return true
-    }
-    if(this.body.phase!=='lift_wait') return false
-    this.liftQueued=false
-    const f=this.engine
     this.whipTime=.45
-    this.highPose=this.xr?this.tools.presentationPitch(this.camera.position.y+.105):.222
-    this.body.launch(f,this.camera.position,this.camera.quaternion,this.xr)
+    this.highPose=this.xr?this.tools.presentationPitch():.222
+    this.body.launch(f,this.camera.position,this.tools.tip,this.xr)
     this.point.fromArray(f.bobber)
-    this.fx.burst(this.point,false,18,1.31)
-    this.fx.burst(this.point,true,12,1.5)
+    this.fx.burst(this.point,false,22,1.43)
+    this.fx.burst(this.point,true,19,1.61)
     this.ripple()
-    this.draw.sound.playFishPopOut(f.fish.rarity)
+    sound.playFishPopOut(f.fish.rarity)
+    sound.pulseHaptic('right',.96,120)
+    this.landingTail=.142
     this.say(this.body.fossil?'等到倒放，鱼骨就能复活！':this.partLine()||f.fish.boopBotQuipZh,f.fish.rarity==='legendary'?'star':'happy',false,true)
-    return true
   }
   private partLine(){
     return this.newPart?'找到零件 '+this.newPart+' · '+PARTS[this.newPart-1]+'！':''
   }
   get nearFish(){
-    return !this.body.fossil && this.body.phase==='dangling' && (!this.xr || this.tools.left.visible) && this.tools.left.position.distanceToSquared(this.body.position)<=.24*.24
+    return !this.body.fossil && this.body.phase==='dangling' && (!this.xr || this.tools.left.visible) && this.tools.left.position.distanceToSquared(this.body.position)<=.25*.25
   }
   get atTank(){
     if(!this.draw.desk.visible || this.body.phase!=='held') return false
@@ -788,7 +863,10 @@ export class FishingSession {
     const s=this.workshop.state,from=POND_WORLD_IDS.indexOf(s.selectedPond)
     for(let i=1;i<=5;i++){
       const index=(from+(step<0?-i:i)+5)%5,id=POND_WORLD_IDS[index]!
-      if(id!==s.selectedPond && s.unlockedPonds.includes(id))return this.travel(id)
+      if(id!==s.selectedPond && s.unlockedPonds.includes(id)){
+        this.stickTravel=this.travel(id)
+        return this.stickTravel
+      }
     }
     this.say('点小电脑的「通行证」，解锁下一站！','hello')
     return false
@@ -798,8 +876,9 @@ export class FishingSession {
     this.waveOrigin.set(0,.17,0).applyQuaternion(this.tools.left.quaternion).add(this.tools.left.position)
     this.waveTarget.copy(this.rules.toaster)
     this.waveTime=0
+    this.toasterAim=false
     this.fx.burst(this.rules.toaster,true,16,.91)
-    this.fx.say('BOOP!',this.rules.toaster)
+    if(!this.xr)this.fx.say('BOOP!',this.rules.toaster)
     this.draw.sound.playDeflect()
     this.change()
     return true
@@ -919,6 +998,9 @@ export class FishingSession {
       station:this.tools.station,scenery:this.draw.pond.reef.worldId,travelling:this.draw.pond.travelling,
       sleepingBone:w.sleepingBone,passes:STAR_PASS_IDS.map(id=>w.passProgress(id)),voyage:s.voyage,
       pendingFish:w.pending,dex:s.dexCatchCounts,
+      spray:this.sprayCount,tunerVisible:this.tools.tuner.root.visible,tunerMix:this.tools.tunerMix,
+      hookPoint:b.hookPoint(new Vector3()).toArray(),hookGlow:b.mesh.material.uniforms.uReach!.value,
+      lineEnd:Array.from(f.nodes.slice(-3)),focusDim:this.focusDim,curtain:this.draw.focus.curtain.visible,
       phase:f.getPhase(),body:b.phase,attached:f.attached || b.onLine,tension:f.getLineTension(),
       tensionLevel:this.strainLevel,visual:this.visual,flex:this.tools.flex.toArray(),presentation:this.presentation,
       nearFish:this.nearFish,atTank:this.atTank,kingReady:f.kingReady,kingStrike:f.kingStrike,
@@ -927,7 +1009,7 @@ export class FishingSession {
       market:this.market.snapshot(),pointingHand:this.pointingHand,hover:this.hover,
       rightGlove:this.tools.handMode,handMix:this.tools.handMix,smallestKg:s.dex.smallestKg,
       progress:f.progress,charge:f.charge,castPower:f.castPower,drawBack:f.drawBack,
-      shot:{start:f.flight.start.slice(),sight:this.target.slice(),end:f.flight.end.slice(),raw:f.flight.raw.slice(),
+      shot:{style:this.castStyle,speed:this.swingSpeed,heading:this.swingHeading.toArray(),start:f.flight.start.slice(),sight:this.target.slice(),end:f.flight.end.slice(),raw:f.flight.raw.slice(),
         rim:f.flight.rim,orb:f.flight.orb,rimAt:f.flight.rimAt,edge:f.flight.edge.slice(),bumped:f.bumpedRim,
         duration:f.flight.duration,pose:this.lift},missed:f.missed,crank:this.tools.cranking,
       reelState:this.reelState,reelLocked:this.tools.reelLocked,reelScale:this.tools.spoolScale,ratchets:this.ratchets,
@@ -950,10 +1032,6 @@ export class FishingSession {
     this.tools.morphProgress=p.morph.progress
     this.actors.visible=p.visible&&!p.travelling&&p.scale.x>.11
     if(!p.visible||p.travelling)return
-    if(this.tools.cranking && !f.attached && !this.xrMarketOpen){
-      const h=this.tools.hub
-      this.fx.mote(h.x,h.y,h.z,.138*this.tools.spoolScale,8,this.tools.reelLocked?0xffba57:0x7affdc,.93)
-    }
     if(this.travelStarted){
       this.travelStarted=false
       this.change()
@@ -975,7 +1053,7 @@ export class FishingSession {
       case 'impact':
         a.playBounce()
         a.pulseHaptic('right',.31,55)
-        this.fx.say('?!',q.toaster)
+        if(!this.xr)this.fx.say('?!',q.toaster)
         this.fx.burst(q.toaster,true,7,.6)
         break
     }
@@ -1009,6 +1087,7 @@ export class FishingSession {
   update(dt:number,time:number){
     const f=this.engine,b=this.body,a=this.draw.sound,tools=this.tools
     const phase=f.getPhase()
+    if(this.landingTail>0 && (this.landingTail-=dt)<=0)a.pulseHaptic('right',.56,86)
     if(this.squeakCooldown>0)this.squeakCooldown-=dt
     this.updatePond(dt)
     if(this.waveTime<.44){
@@ -1027,28 +1106,31 @@ export class FishingSession {
       const peak=this.highPose+(this.xr?.116:.302)
       pose=u<.43?u/.43*peak:peak+(this.highPose-peak)*(u-.43)/.57
     }else if(b.phase==='dangling'){
-      if(this.xr) this.highPose=Math.max(this.highPose,this.tools.presentationPitch(this.camera.position.y+.045))
-      pose=this.highPose+.016*Math.sin(time*2.2)
+      pose=this.highPose
     }else if(phase==='charging_cast'){
       pose=(this.xr?.255:.184)*f.charge
     }else if(phase==='bobber_flying'){
       pose=-(.41+.34*f.castPower)*Math.sin(f.phaseTime*21)*Math.exp(-f.phaseTime*7.7)
     }else if(phase==='reeling_fight'){
       const t=f.getLineTension()
-      pose=-.055-.10*t+.013*Math.sin(time*11)
+      pose=f.struggling?-.098-.07*t+.037*Math.sin(time*15):-.018-.032*t
     }
-    this.lift+=(pose-this.lift)*(1-Math.exp(-dt*(phase==='bobber_flying'?37:this.whipTime>0?22:12)))
+    if(phase==='charging_cast' && this.xr)this.lift=pose
+    else this.lift+=(pose-this.lift)*(1-Math.exp(-dt*(phase==='bobber_flying'?37:this.whipTime>0?22:12)))
     const load=f.getLineTension()
     const bend=phase==='charging_cast'?-(this.xr?.115:.076)*f.charge:phase==='bobber_flying'?
       .27*Math.sin(f.phaseTime*23)*Math.exp(-f.phaseTime*6.6):
-      phase==='reeling_fight'?.009+.122*load*load:b.onLine?.024:0
-    tools.flex.x=lineShake(load)*Math.sin(time*(41+load*34))
-    tools.flex.y+=(bend-tools.flex.y)*(1-Math.exp(-dt*17))
+      phase==='reeling_fight'?(f.struggling?.147+.021*Math.sin(time*17)+.051*load:.012+.053*load*load):b.onLine?.024:0
+    tools.flex.x=phase==='reeling_fight'?lineShake(load)*Math.sin(time*(41+load*34))+(f.struggling?.019*Math.sin(time*19):0):0
+    if(phase==='charging_cast' && this.xr)tools.flex.y=bend
+    else tools.flex.y+=(bend-tools.flex.y)*(1-Math.exp(-dt*17))
     if(Math.abs(tools.flex.y)<.0002 && bend===0) tools.flex.y=0
     tools.lift=this.lift
     tools.wind=f.rotation
     tools.busy=f.attached || b.onLine || phase==='charging_cast'
-    tools.handMode=this.xr && (this.xrMarketOpen || this.rightOver)
+    tools.handMode=this.xr && (this.xrMarketOpen || this.rightOver && phase==='idle' && b.phase==='hidden')
+    if(!this.draw.pond.travelling)this.stickTravel=false
+    tools.showTuner=this.draw.drawing || this.stickTravel || this.toasterAim && this.rules.canNudge || this.waveTime<.44
     tools.holding=b.phase==='held' || tools.handMode || this.xr && this.nearFish
     tools.update(time,dt)
     assign(f.tip,tools.tip)
@@ -1069,6 +1151,7 @@ export class FishingSession {
     const wasRim=f.bumpedRim
     const landed=f.update(dt,this.rules)
     if(phase==='charging_cast') this.preview(dt,time)
+    else if(f.getPhase()==='bobber_flying')this.flightTrail()
     if(!wasRim && f.bumpedRim){
       a.playRim()
       const v=this.point.fromArray(f.flight.edge)
@@ -1078,10 +1161,7 @@ export class FishingSession {
     }
     this.phaseEvents()
     if(landed) this.pop(landed)
-    if(b.phase==='lift_wait'){
-      this.assistTime=this.motorHeld || this.auto?this.assistTime+dt:0
-      if(this.xr?this.assistTime>=.35:b.time>=.11) this.liftCatch()
-    }
+    this.draw.focus.update(dt,f.attached&&!this.xrMarketOpen,this.draw.pond.position,this.draw.pond.scale.x)
     if(f.stolen && b.phase==='snatched'){
       b.snatch(f,this.rules.ramenChopstickThreat)
       if(!b.mesh.visible)this.draw.pond.reef.hideHooked(null)
@@ -1089,18 +1169,15 @@ export class FishingSession {
     this.fightFeedback(dt)
     if(!this.dragging) b.hold(this.xr?tools.left.position:this.camera.position,
       this.xr?tools.left.quaternion:this.camera.quaternion,dt,this.xr,this.draw.desk.visible)
-    if(b.onLine) b.followFront(this.camera.position,this.camera.quaternion,this.xr,tools.tip,dt)
+    if(b.onLine) b.followTip(this.camera.position,tools.tip)
     b.update(dt)
+    if(b.phase==='leaping')this.breakingWater()
     if(b.mesh.visible)this.details(dt)
     if(b.onLine){
       b.hookPoint(this.hookAnchor)
-      f.solveDangle(this.hookAnchor.x,this.hookAnchor.y,this.hookAnchor.z,b.phase==='leaping'?.018:.04)
+      f.solveDangle(this.hookAnchor.x,this.hookAnchor.y,this.hookAnchor.z,b.phase==='leaping'?.012:0)
     }
     this.rig.update(time,this.camera.position,b.onLine)
-    if(b.phase==='leaping' && !this.shot && !b.mesh.material.stencilWrite){
-      this.shot=true
-      this.fx.say('POP!',b.position,.362)
-    }
     if(b.phase==='dangling'){
       this.presentation='on_hook_swinging'
       if(this.earlyGrab || (this.gripRequested && this.nearFish)) this.grab()
@@ -1110,7 +1187,7 @@ export class FishingSession {
       }
     }
     const near=this.xr && this.nearFish, at=this.atTank
-    if(near) this.fx.halo(b.position,b.mesh.scale.x*3.35,false)
+    b.highlight(near,dt)
     if(at) this.fx.halo(this.tankPoint,this.draw.desk.targetScale*.662,true,this.full)
     if(near!==this.wasNear || at!==this.wasAtTank){
       this.wasNear=near

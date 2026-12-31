@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { clockTime, outputColor, caustic } from '../shaders/ToyFlatCelShader'
 import { Parts, PINE, MINT, CREAM, GOLD, ROSE } from './Parts'
 import { toyMesh } from './Handheld'
+import { focusUniforms } from '../shaders/FocusMode'
 import type { Vec3Tuple } from '../types/contracts'
 
 /** Opaque turntable plus one translucent, open-topped glass and water mesh. */
@@ -11,7 +12,7 @@ export class DeskPreview extends Group {
   private t=0
   private r=1
   get targetScale(){return this.r}
-  constructor(){
+  constructor(values=focusUniforms()){
     super()
     this.visible=false
     this.name='Desk preview'
@@ -33,7 +34,7 @@ export class DeskPreview extends Group {
     const walls=new CylinderGeometry(.227,.227,.253,36,1,true)
     const surface=new CircleGeometry(.224,36).rotateX(-Math.PI/2).translate(0,.084,0)
     const tank=new Mesh(mergeGeometries([walls,surface]),new ShaderMaterial({
-      name:'Aquarium glass',transparent:true,depthWrite:false,uniforms:{uTime:clockTime},
+      name:'Aquarium glass',transparent:true,depthWrite:false,uniforms:{uTime:clockTime,uFocusDim:values.uFocusDim},
       vertexShader:`
         varying vec3 p,n,viewDir;
         void main(){
@@ -44,7 +45,7 @@ export class DeskPreview extends Group {
           gl_Position=projectionMatrix*mv;
         }`,
       fragmentShader:`
-        uniform float uTime;
+        uniform float uTime,uFocusDim;
         varying vec3 p,n,viewDir;
         ${caustic}
         void main(){
@@ -60,6 +61,7 @@ export class DeskPreview extends Group {
             col=mix(col,vec3(.952,1.,.992),gleam);
             alpha+=.29*gleam;
           }
+          col*=1.-.55*uFocusDim;
           ${outputColor}
         }`,
     }))
@@ -68,6 +70,8 @@ export class DeskPreview extends Group {
     tank.position.y=.218
     tank.renderOrder=3
     this.base=toyMesh(base)
+    this.base.material.defines.DESK_FOCUS=1
+    this.base.material.uniforms.uFocusDim=values.uFocusDim
     this.add(this.base,tank)
   }
   place(point:Vec3Tuple,radius:number) {

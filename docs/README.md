@@ -1,6 +1,8 @@
 # 《星塘开洞 / Cosmic Pond MR》项目总控方案包
 
-**M3.5 交互手感与界面重塑**　[施工单](07_m35_feel_slingshot_dex_order.md)　[试玩手册](M3_5_试玩手册.html)　[标准交付验收单](M3_5_ACCEPTANCE.md)　[Quest 3S 实测清单](QUEST_3S_M3_5.md)　[M3 已验收留档](milestones/M3/星塘开洞.html)
+**M3.6 体感精修与聚焦模式**　[施工单](08_m36_tactile_physics_focus_order.md)　[试玩手册](M3_6_试玩手册.html)　[标准交付验收单](M3_6_ACCEPTANCE.md)　[Quest 3S 实测清单](QUEST_3S_M3_6.md)　[实拍图库](captures/m36/index.html)
+
+**M3.5 交互手感与界面重塑**　[单文件留档](milestones/M3.5/星塘开洞.html)　[施工单](07_m35_feel_slingshot_dex_order.md)　[试玩手册](M3_5_试玩手册.html)　[标准交付验收单](M3_5_ACCEPTANCE.md)　[Quest 3S 实测清单](QUEST_3S_M3_5.md)　[M3 已验收留档](milestones/M3/星塘开洞.html)
 
 > **产品定位**：面向 Meta Quest 3S（主打 `immersive-ar` 彩色透视 MR，兼顾桌面 `?sim=1` 与无透视设备自动回退）的**清爽玩具风无厘头星际画圈钓鱼 MR 游戏**。  
 > **核心一句话**：**在自家客厅地板随手画一个圈，直接把地板“剪开”成一片清澈立体的外星微缩鱼塘世界——不用跳进什么穿越门，就在自己家里拨动星际调频仪切换 6 大离谱星球鱼塘，把长脚戴皇冠的外星呆鱼直接从地板洞里钓飞进客厅！**  

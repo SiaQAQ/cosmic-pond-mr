@@ -126,7 +126,7 @@ export class ComicBubblePopFX {
             mv.xyz+=ext*(side*position.x+rise*position.y);
             vAlpha*=smoothstep(vBall.w+.015,vBall.w+.14,d);
           }
-          else if(k==9.) mv=modelViewMatrix*vec4(instanceMatrix[3].xyz+vec3(position.x,0.,-position.y)*tileInfo.y,1.);
+          else if(k==9. || k==16.) mv=modelViewMatrix*vec4(instanceMatrix[3].xyz+vec3(position.x,0.,-position.y)*tileInfo.y,1.);
           else mv.xy+=mat2(cos(a),sin(a),-sin(a),cos(a))*(position.xy*(k<8.?shape:vec2(1.)))*tileInfo.y;
           vPlane=mv.xyz;
           gl_Position=projectionMatrix*mv;
@@ -176,7 +176,7 @@ export class ComicBubblePopFX {
           }else{
             float r=length(vPoint);
             if(k==14.){
-              // A left-hand circular power meter anchored beside the spool.
+              // A compact power arc beside the rod blank, clear of the grip.
               float u=(atan(vPoint.y,-vPoint.x)+1.24)/2.48;
               float d=abs(r-.78);
               float ang=2.48*vUV.x-1.24;
@@ -188,6 +188,13 @@ export class ComicBubblePopFX {
               col=mix(vec3(.03,.095,.15),mix(vec3(.65,.8,.82),col,step(u,vUV.x)),fill*band);
               col=mix(col,vec3(1.),max(tick*fill*band*.8,core));
               alpha*=max(band*(1.-smoothstep(.069,.103,d))*.92,1.-smoothstep(.11,.135,bead));
+            }else if(k==16.){
+              float a=atan(vPoint.y,vPoint.x);
+              float foam=r+.068*sin(9.*a)+.028*cos(17.*a);
+              float edge=1.-smoothstep(.028,.097,abs(foam-.74));
+              float wash=1.-smoothstep(.03,.16,abs(foam-.58));
+              col=mix(col,vec3(1.),edge);
+              alpha*=edge+.34*wash;
             }else if(k==15.){
               float d=length(vec2(max(0.,abs(vPoint.x)-.40),vPoint.y));
               col=mix(col,vec3(.07,.22,.33),smoothstep(.23,.41,d)*.51);

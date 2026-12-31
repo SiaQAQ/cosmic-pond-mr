@@ -122,6 +122,13 @@ export class ToyComedyAudioSynth implements IToyComedyAudioHaptics {
     this.chirp(940+speedNormalized*470,355,.056,.091,0,true,.002)
     this.chirp(557,276,.044,.035,.01,false,.003)
   }
+  /** A short drag of the clutch and a damped water slap. No ambient loop:
+   * stopping the pull also stops scheduling the sound. */
+  playPull(strength:number){
+    this.spray(.15+.07*strength,.142)
+    this.chirp(173+52*strength,82,.095,.082,0,true,.004)
+    this.chirp(311,145,.071,.047,.034,false,.003)
+  }
   playUnwind(){
     this.chirp(514,262,.093,.055,0,false,.009)
     this.spray(.055,.107)
@@ -142,7 +149,6 @@ export class ToyComedyAudioSynth implements IToyComedyAudioHaptics {
     this.chirp(p,p*1.012,.35,.098,.094,true,.029)
     this.chirp(p*1.25,p*1.26,.31,.069,.123,true,.032)
     this.chirp(p*1.51,p*1.52,.37,.061,.16,true,.04)
-    this.pulseHaptic('right',.42,88)
   }
   playBounce(){
     this.chirp(243,113,.12,.08)
